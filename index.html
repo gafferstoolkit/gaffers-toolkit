@@ -314,6 +314,16 @@
   .toast{position:fixed;left:50%;top:max(env(safe-area-inset-top),14px);transform:translate(-50%,-160px);background:var(--card-hi);border:1px solid var(--line);
     padding:11px 20px;border-radius:22px;font-size:15px;font-weight:600;line-height:1.3;transition:transform .25s;z-index:9;width:max-content;max-width:92vw;text-align:center}
   .toast.show{transform:translate(-50%,8px)}
+  /* "Coming soon" card for tiles that aren't built yet: big, centred, glowing in the tile's colour */
+  .soon{--c:var(--c-patch);position:fixed;left:50%;top:44%;transform:translate(-50%,-50%) scale(.85);opacity:0;pointer-events:none;z-index:10;
+    width:min(300px,84vw);padding:26px 24px 22px;border-radius:28px;text-align:center;background:color-mix(in srgb,var(--c) 16%,#120b33);border:2px solid var(--c);
+    box-shadow:0 0 30px color-mix(in srgb,var(--c) 55%,transparent),inset 0 0 22px color-mix(in srgb,var(--c) 22%,transparent),0 20px 60px rgba(0,0,0,.65);
+    transition:opacity .18s,transform .3s cubic-bezier(.2,1.5,.4,1)}
+  .soon.show{opacity:1;transform:translate(-50%,-50%) scale(1);pointer-events:auto}
+  .soon svg{width:46px;height:46px;stroke:var(--c);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 8px var(--c))}
+  .soon b{display:block;margin-top:8px;font-size:30px;font-weight:700;letter-spacing:.08em;color:var(--c);text-shadow:0 0 16px color-mix(in srgb,var(--c) 80%,transparent)}
+  .soon strong{display:block;margin-top:4px;font-size:21px;font-weight:700;color:var(--text)}
+  .soon small{display:block;margin-top:10px;font-size:15px;line-height:1.4;color:var(--lbl-hi)}
 
   /* ---------- SHEETS ---------- */
   .scrim{position:fixed;inset:0;background:rgba(4,2,16,.68);opacity:0;pointer-events:none;transition:opacity .2s;z-index:6}
@@ -549,7 +559,8 @@
   .bh.l::after{left:5px}.bh.r::after{right:5px}
   .nodates{padding-top:12vh}
   .nodates svg{width:54px;height:54px;stroke:var(--c-crew);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;margin-bottom:14px;filter:drop-shadow(0 0 8px rgba(166,107,255,.6))}
-  .gobtn{margin-top:18px;height:54px;padding:0 28px;border-radius:999px;background:var(--grad);font-size:17px;font-weight:700}
+  .nodates{color:var(--lbl-hi)}
+  .gobtn{margin-top:18px;height:54px;padding:0 28px;border-radius:999px;background:var(--grad);font-size:17px;font-weight:700;color:#fff;text-shadow:0 1px 2px rgba(40,0,40,.35);box-shadow:0 0 18px rgba(255,46,147,.35)}
   .rpill{--k:var(--muted);height:38px;min-width:92px;padding:0 13px;border-radius:999px;font-size:13px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;text-align:center;flex:none;
     color:var(--k);background:color-mix(in srgb,var(--k) 15%,var(--bg));border:1.5px solid color-mix(in srgb,var(--k) 65%,transparent)}
   .rrow{--k:var(--muted);display:flex;align-items:center;gap:10px;background:var(--card);border-radius:18px;padding:8px 8px 8px 10px;min-height:66px;flex:none}
@@ -1243,6 +1254,7 @@ window.GT_WEB=true;
 </div>
 
 <div class="toast" id="toast"></div>
+<div class="soon" id="soon" role="status" aria-live="polite"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.2L4 16.8V20h3.2l5.3-5.3a4 4 0 0 0 5.2-5.4l-2.4 2.4-2.3-.6-.6-2.3z"/></svg><b id="soonT"></b><strong>Coming soon</strong><small>Still being built. It'll appear in a future update.</small></div>
 <!-- CREW: read-only month view -->
 <div class="cprev" id="cPrev" hidden role="dialog" aria-label="Crew calendar, month view">
   <div class="cphead">
@@ -4555,6 +4567,12 @@ const save=()=>{store.set(KEY,JSON.stringify(projects));store.set(CUR,cur);cloud
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const P=()=>projects.find(x=>x.id===cur)||projects[0];
 const lst=()=>{const p=P();if(!Array.isArray(p.lighting))p.lighting=[];return p.lighting};
+function soon(tile){   /* big glowing "Coming soon" card in the tile's colour; tap it or wait to close */
+  const el=$('soon'), c=getComputedStyle(tile).getPropertyValue('--c').trim();
+  if(c)el.style.setProperty('--c',c); $('soonT').textContent=(tile.querySelector('.t')?.textContent||'').trim();
+  el.classList.add('show'); clearTimeout(soon.t); soon.t=setTimeout(()=>el.classList.remove('show'),2600);
+  el.onclick=()=>{clearTimeout(soon.t);el.classList.remove('show')};
+}
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('show'),1800)}
 
 /* ---------- home: project sheet ---------- */
@@ -4771,7 +4789,7 @@ toolsEl.onclick=e=>{
   const t=e.target.closest('.tile');if(!t||tileGoing)return;
   tileGoing=true; t.classList.add('lit');
   setTimeout(()=>{tileGoing=false;
-    if(VIEWS[t.dataset.go]&&t.dataset.go!=='home')go(t.dataset.go); else toast('Coming soon');
+    if(VIEWS[t.dataset.go]&&t.dataset.go!=='home')go(t.dataset.go); else soon(t);
     setTimeout(()=>t.classList.remove('lit'),VIEWS[t.dataset.go]?0:180)},140);
 };
 $('backBtn').onclick=()=>go('home');
