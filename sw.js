@@ -1,7 +1,7 @@
 /* Gaffer's Toolkit offline support: keeps the app and its scripts on the phone so it opens with no signal on set.
    The page itself: network first (3 s), else the saved copy. Everything else (fonts, Firebase scripts, icons): saved copy first, refreshed in the background. */
-const CACHE='gt-20261222003222';
-const CORE=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','apple-touch-icon.png'];
+const CACHE='gt-20261222003456';
+const CORE=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','apple-touch-icon.png','gt-touch-180.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 const SAVE=/^https:\/\/(www\.gstatic\.com\/firebasejs\/|fonts\.googleapis\.com\/|fonts\.gstatic\.com\/)/;
