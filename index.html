@@ -382,6 +382,7 @@
   .cadd{flex:none;height:52px;padding:0 20px;border-radius:999px;background:var(--tint);border:1px solid var(--line);color:var(--lbl-hi);font-weight:700;font-size:15.5px}
   #catImport{background:var(--tint);border:1px solid var(--line);color:var(--lbl-hi);text-shadow:var(--lbl-glow);height:50px;font-size:15.5px;width:100%}
   #svCat{margin-bottom:18px}
+  #svCat.nocat{border-style:dashed} #svCat.nocat b{color:var(--lbl-hi)}
   .icat{cursor:pointer}
   .icat small{color:var(--muted);font-weight:600;letter-spacing:.04em;text-transform:none;font-size:12.5px}
   /* ----- category pick list (opens over the light's menu / new-item pop-up) ----- */
@@ -5251,7 +5252,7 @@ async function exportCatalog(id){
 /* ----- adding gear that isn't in a catalog: pick its category, tick catalogs to keep it in ----- */
 let sv={name:'',cat:'other',sel:new Set()};
 function openSave(name){
-  sv={name,cat:'other',sel:new Set([MINE]),vo:7,w:'',a:'',cap:'',cu:'A',gk:'gen',gu:'kW',bu:'Ah'}; $('svName').textContent=name; $('q').blur();
+  sv={name,cat:'',sel:new Set([MINE]),vo:7,w:'',a:'',cap:'',cu:'A',gk:'gen',gu:'kW',bu:'Ah'}; $('svName').textContent=name; $('q').blur();
   $('svHead').textContent='New item'; $('svName').hidden=true; $('svSug').innerHTML='';
   const ni=$('svIn'); ni.hidden=false; ni.value=name; ni.placeholder='Name'; ni.setAttribute('aria-label','Name');   /* the name you searched for, ready to change */
   document.body.classList.remove('accadd'); svShowSave(true);
@@ -5318,7 +5319,8 @@ function addAccessory(){
   const n=sel.size; closeSave(); save(); builtFor=null; renderItem();
   toast(n?`Added ${name} · saved to ${n} catalog${n===1?'':'s'}`:`Added ${name}`);
 }
-function paintSvCat(){const b=$('svCat'),c=CATS[sv.cat]||CATS.other;b.style.setProperty('--k',c.c);b.querySelector('b').textContent=c.label;renderSpec()}
+function paintSvCat(){const b=$('svCat'),c=CATS[sv.cat], none=!c;   /* New item starts with no category: you pick one */
+  b.classList.toggle('nocat',none); b.style.setProperty('--k',none?'var(--lbl)':c.c); b.querySelector('b').textContent=none?'Tap to choose category':c.label; b.querySelector('small').style.display=none?'none':''; renderSpec()}
 /* ----- New item: the details that matter for its category -----
    LED / HMI / Tungsten: which volts it runs on (any of 120, 208, 240), watts and amps (they follow each other); saved with the light,
    so AMPS fills them in. Dimmers / Distro & Connectors / Cable: a capacity limit. Generators & Batteries: which one, and its capacity. */
@@ -5415,6 +5417,7 @@ $('svAdd').onclick=()=>{
   if(sv.acc){addAccessory();return}
   if(sv.edit){saveSpecEdit();return}
   const name=$('svIn').value.trim(); if(!name){$('svIn').focus();toast('Type a name for it');return}
+  if(!CATS[sv.cat]){toast('Choose a category first'); $('svCat').click(); return}
   const {cat,sel}=sv, spec=svSpecOut(); closeSave();
   if(spec&&LIGHT_CATS.includes(cat))keepMyLight(name,spec.w,spec.vo,cat);   /* a light's volts and watts, for AMPS and every project */
   const keep=spec&&!LIGHT_CATS.includes(cat)?spec:null;
