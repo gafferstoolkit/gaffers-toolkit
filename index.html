@@ -701,6 +701,10 @@
   .tstat{--k:var(--lbl-hi);background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:9px 4px 8px;text-align:center;min-width:0}
   .tstat b{display:block;font-size:22px;font-weight:700;line-height:1.1;color:var(--k);font-variant-numeric:tabular-nums;white-space:nowrap}
   .tstat span{display:block;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--lbl);font-weight:700;margin-top:3px;white-space:nowrap}
+  /* meal penalty counter: tap to switch Non-union / Union */
+  button.tstat{font:inherit;color:inherit;cursor:pointer;width:100%}
+  .tstat i{display:block;font-style:normal;font-size:9.5px;letter-spacing:.06em;font-weight:700;margin-top:3px;color:var(--k);opacity:.9;white-space:nowrap}
+  .tstat i::after{content:' ⇄';opacity:.7}
   .trules{flex:none;display:flex;align-items:center;gap:7px;margin:8px 6px 10px;padding:4px 2px;font-size:13px;font-weight:600;color:var(--lbl);text-align:left}
   .trules b{color:var(--lbl-hi);font-weight:700}
   .trules svg{width:15px;height:15px;flex:none;stroke:var(--lbl);fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
@@ -1405,6 +1409,7 @@ window.GT_WEB=true;
     <button class="pdfb" id="tPdf" aria-label="Export PDF"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>PDF</button>
   </div>
   <div class="seg3 seg2 deptseg" id="timeDept" hidden><button data-d="electric">Electric</button><button data-d="grip">Grip</button></div>
+  <div class="locbar" id="tWeeks"></div>
   <div class="tsum" id="tSum"></div>
   <button class="trules" id="tRules"></button>
   <div class="stamprow"><button class="stamp" id="tStamp"></button><button class="stamp2" id="tStamp2" hidden>Meal 2</button></div>
@@ -1795,6 +1800,7 @@ window.GT_WEB=true;
     <div class="tdcrew" id="tdCrew" hidden></div>
     <textarea class="inote" id="tdNote" rows="1" maxlength="300" placeholder="Note for this day (optional)" aria-label="Note for this day" autocapitalize="sentences"></textarea>
     <button class="big back2 tdcopy" id="tdCopy">Copy times to the next day</button>
+    <button class="big back2 tdcopy" id="tdDeptCopy" hidden>Copy times to Grip</button>
     <div class="idel"><button class="big del" id="tdDel">Delete day</button></div>
   </div>
   <div class="idone"><button class="big save" id="tdDone">Done</button></div>
@@ -5745,7 +5751,18 @@ function paintDept(seg){
 }
 function setDept(d){const p=P(); if(p.dept===d)return; p.dept=d; save(); renderCrew(); renderTime()}
 $('crewDept').onclick=e=>{const b=e.target.closest('[data-d]'); if(b)setDept(b.dataset.d)};
-$('splitBtn').onclick=()=>{const p=P(); p.split=!p.split; if(p.split&&!p.dept)p.dept='electric'; save(); renderCrew(); renderTime();
+/* time cards made before a split belong to both departments: Grip gets its own copy of each (twin = the day it came from).
+   Joining back drops the Grip copies nobody changed, so the days don't show twice */
+function splitDays(){const T=td(); if(!Array.isArray(T.days))return;
+  const grip=T.days.filter(d=>d.dept==='grip'), add=[];
+  T.days.filter(d=>d.dept!=='grip').forEach(d=>{
+    if(grip.some(g=>g.twin===d.id||(d.date&&g.date===d.date)))return;
+    const c=JSON.parse(JSON.stringify(d)); c.id=nid(); c.dept='grip'; c.twin=d.id; delete c.fresh; add.push(c)});
+  T.days.push(...add); return add.length}
+const sameTimes=(a,b)=>TF.every(([k])=>(a[k]||'')===(b[k]||''))&&(a.note||'')===(b.note||'');
+function joinDays(){const T=td(); if(!Array.isArray(T.days))return;
+  T.days=T.days.filter(g=>{if(g.dept!=='grip')return true; const o=T.days.find(d=>d.dept!=='grip'&&(d.id===g.twin||(g.date&&d.date===g.date))); return !(o&&sameTimes(o,g))})}
+$('splitBtn').onclick=()=>{const p=P(); p.split=!p.split; if(p.split&&!p.dept)p.dept='electric'; if(p.split)splitDays(); else joinDays(); save(); renderCrew(); renderTime();
   toast(p.split?'Split into Electric and Grip. Each has its own calendar and time cards':'Departments joined back into one calendar')};
 function renderCrew(){
   const p=P(), crew=viewCrew(), days=jobDays(), sl=bd.scrollLeft, st=bd.scrollTop;
@@ -6673,28 +6690,54 @@ const projFile=s=>(P().name.replace(/[^\w\- ]+/g,'').trim()||'Project')+' - '+s+
 const NTAGS=[
   {id:'power',label:'Power',c:'#ffd23f',w:'power|panel|panels|amp|amps|amperage|breaker|breakers|outlet|outlets|circuit|circuits|plug|plugs|tie in|tie-in|tiein|house power|volt|volts|voltage|generator|genny|gennie|distro|stinger|stingers|feeder|disconnect|edison|220|208|240|120|3 phase|three phase|single phase|cam|cams|camlok|camloks'},
   {id:'sun',label:'Windows & Sun',c:'#ff8a3d',w:'window|windows|sun|sunny|sunrise|sunset|east|west|north|south|facing|faces|daylight|skylight|skylights|blinds|curtains|drapes|glass|golden hour|magic hour|shade|shadow|shadows|natural light|overcast|tint|tinted'},
-  {id:'access',label:'Access & Parking',c:'#38c8ff',w:'parking|park|truck|trucks|load in|load-in|loadin|elevator|elevators|stairs|stair|staircase|dock|loading|door|doors|doorway|gate|access|key|keys|code|lock|street|alley|basecamp|permit|hallway|freight|ramp|driveway|garage|carry|push'},
+  {id:'access',label:'Access & Parking',c:'#38c8ff',w:'parking|park|truck|trucks|load in|load-in|loadin|elevator|elevators|stairs|stair|staircase|dock|loading|door|doors|doorway|gate|access|keys|code|lock|street|alley|basecamp|permit|hallway|freight|ramp|driveway|garage|carry|push'},
   {id:'rig',label:'Rigging',c:'#a56bff',w:'rig|rigging|ceiling|ceilings|height|ft|feet|beam|beams|truss|pipe|pipes|grid|greenbed|green bed|joist|joists|drop ceiling|tile|tiles|hang|menace|mount|spreader|spreaders|speedrail|condor|lift|scissor|balcony|roof|rooftop|stud|studs|clamp|clamps'},
   {id:'prac',label:'Practicals',c:'#3dffa8',w:'practical|practicals|lamp|lamps|fixture|fixtures|sconce|sconces|chandelier|bulb|bulbs|neon|fluorescent|fluorescents|fluoro|fluoros|tube|tubes|led strip|dimmer|dimmers|switch|switches|overhead|overheads|can light|can lights|recessed|pendant|pendants|string lights'},
-  {id:'light',label:'Lighting',c:'#ff2e93',w:'light|lights|lighting|key|key light|fill|backlight|back light|rim|hair light|bounce|diffusion|diff|book light|gel|gels|cto|ctb|hmi|hmis|tungsten|led|leds|skypanel|skypanels|kino|kinos|astera|titan|titans|18k|12k|m18|m40|m90|softbox|chimera|lantern|china ball|spacelight|spacelights|balloon|condor light|moonlight|night exterior|day exterior|haze|hazer|color temp|kelvin|motivated|motivation|f stop|t stop'},
+  {id:'light',label:'Lighting',c:'#ff2e93',w:'light|lights|lighting|fill|backlight|back light|rim|hair light|bounce|diffusion|diff|book light|gel|gels|cto|ctb|hmi|hmis|tungsten|led|leds|skypanel|skypanels|kino|kinos|astera|titan|titans|18k|12k|m18|m40|m90|softbox|chimera|lantern|china ball|spacelight|spacelights|balloon|condor light|moonlight|night exterior|day exterior|haze|hazer|color temp|kelvin|motivated|motivation|f stop|t stop'},
   {id:'grip',label:'Grip',c:'#4d7cff',w:'grip|grips|dolly|dollies|track|crane|jib|slider|apple box|apple boxes|pancake|sandbag|sandbags|shot bag|shotbag|c stand|c-stand|c stands|c-stands|combo|combos|high roller|rollers|overhead frame|12x12|12 x 12|20x20|20 x 20|8x8|8 x 8|6x6|butterfly|griff|griffolyn|ultrabounce|ultra bounce|net|nets|double net|single net|cutter|cutters|gobo|wag flag|dance floor|grip truck|ratchet strap|ratchet straps|mafer|cardellini|car mount|hostess tray|hood mount|suction cup|sticks|ladder|ladders|tie off|tie-off|wind|windy|sail|rope|flag|flags|silk|silks|neg|negs|negative fill|solid|solids|floppy|floppies'},
+  /* people: crew roles and headcounts. "key" on its own is a person (the gaffer / key grip) — see keyHits() */
+  {id:'crew',label:'Crew',c:'#ff6b6b',nochk:true,w:'crew|crews|gaffer|gaffers|best boy|best boys|bb|bbe|bbg|electric|electrics|electrician|electricians|juicer|juicers|lamp op|lamp operator|board op|board operator|dimmer op|console op|programmer|programmers|swing|swings|rigging gaffer|rigging grip|key grip|key gaffer|dolly grip|genny op|generator op|generator operator|driver|drivers|dp|dop|director of photography|cinematographer|camera op|camera operator|1st ac|2nd ac|camera assistant|pa|pas|production assistant|1st ad|2nd ad|upm|producer|producers|director|coordinator|day player|day players|daily|dailies|hire|hires|hiring|book|booked|headcount|head count|people|guys|hands|union|nonunion|non union|iatse|local 728|overtime|ot|call time|crew call|rate|rates|kit fee|kit rental|man|men|person|staff'},
   {id:'gen',label:'General',c:'#8d83b8'}];
-NTAGS.forEach(g=>{if(g.w)g.re=new RegExp('(?:^|[^a-z0-9])(?:'+g.w.split('|').map(x=>x.replace(/[.*+?^${}()|[\]\\\/]/g,'\\$&')).join('|')+')(?=$|[^a-z0-9])','g')});
+/* light brands and types, on top of the Lighting words */
+NTAGS.find(g=>g.id==='light').w+='|aputure|arri|astera|nanlux|litemat|litepanels|creamsource|quasar|vortex|gemini|kinoflo|kino flo|joker|mole|fresnel|fresnels|par|pars|maxi|maxis|dino|dinos|nine light|source four|leko|lekos|ellipsoidal|tungsten|incandescent|backlit|uplight|downlight|toplight|top light|sidelight|side light|edge light|kicker|kick|fill side|keylight|keylit|key light|key lit|key side';
+/* every word also counts in the plural (backlight → backlights) */
+NTAGS.forEach(g=>{if(g.w)g.re=new RegExp('(?:^|[^a-z0-9])(?:'+g.w.split('|').map(x=>x.replace(/[.*+?^${}()|[\]\\\/]/g,'\\$&')).join('|')+')(?:e?s)?(?=$|[^a-z0-9])','g')});
 const tagOf=id=>NTAGS.find(g=>g.id===id)||NTAGS[NTAGS.length-1];
+/* two-word crew roles (dolly grip, rigging gaffer, lamp op…): taken out before the other topics count their words */
+const ROLE_RE=new RegExp('(?:^|[^a-z0-9])(?:'+NTAGS.find(g=>g.id==='crew').w.split('|').filter(x=>x.includes(' ')).map(x=>x.replace(/[.*+?^${}()|[\]\\\/]/g,'\\$&')).join('|')+')(?:e?s)?(?=$|[^a-z0-9])','g');
+/* light model names from the catalogs (1200x, 600d, s60, m18, 5k…) — a sure sign the note is about lighting.
+   Sizes like 8x8 are left out (those are frames), and so are volts / feet */
+const LBRANDS=new Set('aputure arri astera nanlux litemat litemats litepanels creamsource quasar quasars vortex gemini kinoflo kino kinos skypanel skypanels joker jokers fresnel fresnels leko lekos ellipsoidal maxi maxis dino dinos titan titans hmi hmis'.split(' '));
+const KEY_NEXT=new Set(['light','lights','lit','side','lighting','source','fixture']), KEY_LW=new Set(['led','leds','hmi','tungsten','fresnel','par','tube','tubes','panel','softbox','lantern','bounce']);
+let ltoks=null, ltoksN=-1;
+function lightToks(){ if(ltoks&&ltoksN===GEAR.length)return ltoks; ltoks=new Set(); ltoksN=GEAR.length;
+  GEAR.forEach(g=>{if(!LIGHT_CATS.includes(g.cat))return; [g.name,...g.al].forEach(a=>norm(a).split(' ').forEach(w=>{
+    if(/\d/.test(w)&&/[a-z]/.test(w)&&w.length>=2&&!/^\d+x\d+$/.test(w)&&!/^\d+(v|ft|a|hz)$/.test(w))ltoks.add(w)}))});
+  return ltoks }
 function autoTag(t){   /* the topic whose words show up most; a tie goes to the one listed first */
   const s=' '+String(t).toLowerCase()+' '; let best='gen',n=0;
-  NTAGS.forEach(g=>{if(!g.re)return; const m=s.match(g.re), k=m?m.length:0; if(k>n){n=k;best=g.id}});
+  const lt=lightToks(), ws=norm(t).split(' ');
+  const models=ws.filter(w=>lt.has(w)||LBRANDS.has(w)||/^\d+(\.\d+)?k$/.test(w)||/^\d{3,5}w$/.test(w)).length;   /* 1200x, litemat, 5k, 650w */
+  const frames=(String(t).toLowerCase().match(/\b(6|8|12|20)\s?x\s?(6|8|12|20)\b/g)||[]).length;                  /* 8x8, 12 x 12: frames are grip */
+  /* "key" is a person (gaffer / key grip) unless it's a key light: "key light", "key side", "litemat key", "1200x as key" */
+  const lightish=w=>!!w&&(lt.has(w)||LBRANDS.has(w)||/^\d+(\.\d+)?k$/.test(w)||KEY_LW.has(w)), FILL=new Set(['as','for','the','our','a','my','main','big','is']);
+  let keyL=0,keyC=0; ws.forEach((w,i)=>{if(w!=='key')return; const nx=ws[i+1]; let j=i-1; while(j>=0&&FILL.has(ws[j]))j--;
+    if(KEY_NEXT.has(nx)||lightish(nx)||lightish(ws[j]))keyL++; else keyC++});
+  const heads=(String(t).match(/\+\s?\d/g)||[]).length;                                                              /* key+2, gaffer + 3 */
+  const cg=NTAGS.find(g=>g.id==='crew'), s2=s.replace(ROLE_RE,' ');   /* a role ("dolly grip", "rigging gaffer") doesn't also count for Grip or Rigging */
+  NTAGS.forEach(g=>{if(!g.re)return; const m=(g===cg?s:s2).match(g.re); let k=m?m.length:0;
+    if(g.id==='light')k+=models*2+keyL*2; if(g.id==='grip')k+=frames; if(g===cg)k+=keyC*2+heads; if(k>n){n=k;best=g.id}});
   return best;
 }
 let nTag='auto';
-function nd(){const p=P(); if(!p.notes||!Array.isArray(p.notes.locs))p.notes={sel:null,locs:[]}; return p.notes}
+function nd(){const p=P(); if(!p.notes||!Array.isArray(p.notes.locs))p.notes={sel:null,locs:[]}; p.notes.locs.forEach(l=>{if(!Array.isArray(l.notes))l.notes=[]}); return p.notes}
 function curLoc(){const N=nd(); return N.locs.find(l=>l.id===N.sel)||N.locs[0]||null}
 const PEN='<svg viewBox="0 0 24 24"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/></svg>';
 function fmtWhen(at){ if(!at)return ''; const d=new Date(at), t=d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
   return dkey(d)===dkey(new Date())?t:d.toLocaleDateString('en-US',{month:'short',day:'numeric'})+' · '+t }
 const notesIn=(L,g)=>L.notes.filter(n=>tagOf(n.tag).id===g.id);
 function todoHtml(L){
-  const miss=NTAGS.filter(g=>g.re&&!(L&&L.notes.some(n=>n.tag===g.id))); if(!miss.length)return '';
+  const miss=NTAGS.filter(g=>g.re&&!g.nochk&&!(L&&L.notes.some(n=>n.tag===g.id))); if(!miss.length)return '';
   return '<div class="todo">Still to check'+miss.map(g=>`<button class="tchip" data-tag="${g.id}" style="--k:${g.c}"><i></i>${g.label}</button>`).join('')+'</div>';
 }
 function renderNotes(){
@@ -6779,7 +6822,9 @@ function openLoc(id){
   $('locTitle').textContent=L?'Edit location':'New location';
   $('locName').value=L?L.name:''; $('locAddr').value=L?(L.addr||''):'';
   $('locDel').hidden=!L;
-  {const A=P().amps, s=L&&A&&A.locs&&A.locs[L.id]; $('locClr').hidden=!(L&&!$('amps').hidden&&s&&((s.sets||[]).length||(s.circuits||[]).length||(s.loose||[]).length||(s.wide||[]).length||Object.values(s.direct||{}).some(a=>a&&a.length)))}   /* AMPS only: wipe this location's power and lights */
+  {const A=P().amps, s=L&&A&&A.locs&&A.locs[L.id], inN=!$('notes').hidden;
+   $('locClr').hidden=!(L&&(inN?L.notes&&L.notes.length:!$('amps').hidden&&s&&((s.sets||[]).length||(s.circuits||[]).length||(s.loose||[]).length||(s.wide||[]).length||Object.values(s.direct||{}).some(a=>a&&a.length))));   /* AMPS: its power and lights · NOTES: its notes */
+   $('locClr').textContent='Clear location'; $('locClr').classList.remove('armed')}
   document.body.classList.add('lsh'); setTimeout(fitH,60);
   if(!L)$('locName').focus({preventScroll:true});
 }
@@ -6792,7 +6837,11 @@ function saveLoc(){
 }
 $('locSave').onclick=saveLoc;
 $('locForm').onsubmit=e=>{e.preventDefault();saveLoc()};
-$('locClr').onclick=()=>{const L=nd().locs.find(l=>l.id===locEd); if(!L)return; const A=amD(), snap=JSON.stringify(amS(L));
+$('locClr').onclick=()=>{const L=nd().locs.find(l=>l.id===locEd); if(!L)return;
+  if(!$('notes').hidden){   /* NOTES: empty this location's notes (name, address and contact stay); Undo puts them back */
+    arm($('locClr'),'Clear location',()=>{const p=P(), snap=JSON.stringify(L.notes||[]), id=L.id, n=(L.notes||[]).length; L.notes=[]; save(); closeLoc(); renderNotes();
+      gUndoShow(`Cleared ${n} note${n===1?'':'s'} at ${L.name}`,()=>{if(P()!==p)return; const l=nd().locs.find(x=>x.id===id); if(!l)return; l.notes=JSON.parse(snap); save(); renderNotes()})}); return}
+  const A=amD(), snap=JSON.stringify(amS(L));
   delete A.locs[L.id]; save(); closeLoc(); renderAmps(); amRemoved(L,snap,'Cleared all power and lights at '+L.name)};
 $('locDel').onclick=()=>arm($('locDel'),'Delete location',()=>{
   const N=nd(), L=N.locs.find(l=>l.id===locEd); if(!L)return;
@@ -6825,7 +6874,7 @@ function lsOpen(kind,id){const D=lsD(kind), l=id==='new'?null:D.all.find(x=>x.id
   $('lstTitle').textContent=l?'Edit list':(kind==='eq'?'New EQ list':'New expendables list');
   $('lstName').value=l?l.name:''; $('lstName').placeholder='List '+(D.all.length+(l?0:1));
   $('lstDel').hidden=!l||D.all.length<2;
-  $('lstClr').parentNode.hidden=!l||kind!=='eq'; $('lstClr').classList.remove('armed'); $('lstClr').textContent='Clear list';
+  $('lstClr').parentNode.hidden=!l||l.id!==D.cur; $('lstClr').classList.remove('armed'); $('lstClr').textContent=lsClrLbl(kind);   /* the list you're on: EQ, or the EXPNDBLS page you're on */
   document.body.classList.add('lssh'); setTimeout(fitH,60); if(!l)$('lstName').focus({preventScroll:true})}
 function lsClose(){if(!document.body.classList.contains('lssh'))return; blurAll(); document.body.classList.remove('lssh'); lsEd=null}
 function lsSave(){if(!lsEd)return; const {kind,id}=lsEd, D=lsD(kind), name=$('lstName').value.trim()||$('lstName').placeholder;
@@ -6834,8 +6883,11 @@ function lsSave(){if(!lsEd)return; const {kind,id}=lsEd, D=lsD(kind), name=$('ls
 $('lstSave').onclick=lsSave;
 $('lstForm').onsubmit=e=>{e.preventDefault();lsSave()};
 /* empty the EQ list you're editing (the list itself stays); Undo puts it back */
-$('lstClr').onclick=()=>{if(!lsEd||lsEd.kind!=='eq')return; if(!lst().length){toast('This list is already empty');return}
-  arm($('lstClr'),'Clear list',()=>{lsClose(); gClear('eq')})};
+/* EXPNDBLS: only the page you're on — the Tab, or L&D */
+const lsClrWhat=kind=>kind==='eq'?'eq':(xMode==='ld'?'ld':'tab'), lsClrLbl=kind=>kind==='eq'?'Clear list':(xMode==='ld'?'Clear L&D':'Clear Tab');
+$('lstClr').onclick=()=>{if(!lsEd)return; const kind=lsEd.kind, w=lsClrWhat(kind), p=P();
+  if(w==='eq'?!lst().length:!(p[w==='ld'?'ld':'exp']||[]).length){toast(w==='ld'?'L&D is already empty':w==='tab'?'The Tab is already empty':'This list is already empty');return}
+  arm($('lstClr'),lsClrLbl(kind),()=>{lsClose(); gClear(w)})};
 $('lstDel').onclick=()=>arm($('lstDel'),'Delete list',()=>{if(!lsEd)return; const {kind,id}=lsEd, p=P(), D=lsD(kind); if(D.all.length<2)return;
   const snap=JSON.stringify({all:D.all,cur:D.cur,live:LSF[kind].map(f=>p[f]||[])}), name=(D.all.find(x=>x.id===id)||{}).name||'List';
   if(id===D.cur){const other=D.all.find(x=>x.id!==id); lsSwitch(kind,other.id)}
@@ -7640,10 +7692,15 @@ function calcDay(d,R){
   if(abs.wrap==null)return {state:'open',abs,mealMin};
   const worked=Math.max(0,abs.wrap-abs.call-mealMin);
   const {st,ot,dt}=tSplit(worked,R);
-  /* meal penalty: each started half hour worked past the limit without a meal */
-  let mp=0, from=abs.call; const lim=tNum(R.meal)?tNum(R.meal)*60:Infinity;
-  [...meals,[abs.wrap,null]].forEach(([stop,resume])=>{const gap=stop-from; if(gap>lim)mp+=Math.ceil((gap-lim)/30); if(resume!=null)from=resume});
-  return {state:'done',abs,mealMin,worked,st,ot,dt,mp};
+  /* meal penalties, two ways (R.mpMode):
+     union     — each started half hour worked past the limit without a meal (not in the pay estimate)
+     non-union — one if any meal period was late or missed (capped at 1 a day), paid as 1 hour of base pay (the default) */
+  let mpU=0, mpN=0, from=abs.call; const lim=tNum(R.meal)?tNum(R.meal)*60:Infinity;
+  [...meals,[abs.wrap,null]].forEach(([stop,resume])=>{const gap=stop-from;
+    if(gap>lim){mpU+=Math.ceil((gap-lim)/30); mpN+=Math.ceil(gap/lim)-1}   /* 6.5 hrs = 1 late meal; 12.5 hrs with none = 2 missed */
+    if(resume!=null)from=resume});
+  mpN=Math.min(mpN,1);   /* non-union: at most 1 meal penalty a day */
+  return {state:'done',abs,mealMin,worked,st,ot,dt,mp:isUnionMP(R)?mpU:mpN,mpU,mpN};
 }
 const money=v=>v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 const money0=v=>money(v).replace(/\.00$/,'');   /* $800, not $800.00 */
@@ -7663,14 +7720,17 @@ const hourlyFor=(day,R,g)=>g==='flat'?null:day/(paidMin(tSplit(g*60,R))/60);
 const hourly=R=>tNum(R.day)?hourlyFor(tNum(R.day),R,projG(R)):tNum(R.rate);
 const hasRate=R=>!!(tNum(R.day)||tNum(R.rate));
 /* one day's pay at a day rate: a short day still pays the full guarantee; a flat day pays the rate */
+const isUnionMP=R=>R&&R.mpMode==='union';
+/* non-union meal penalties are paid: 1 hour of base (straight-time) pay each. A flat rate has no hourly, so none are added */
+const mpPay=(c,R,hr)=>!isUnionMP(R)&&c.mp&&hr?c.mp*hr:0;
 function payAt(c,R,day,g){
   if(!day||c.state!=='done')return null;
   if(g==='flat')return day;
-  return hourlyFor(day,R,g)*paidMin(tSplit(Math.max(c.worked,g*60),R))/60;
+  const hr=hourlyFor(day,R,g); return hr*paidMin(tSplit(Math.max(c.worked,g*60),R))/60+mpPay(c,R,hr);
 }
 function payOf(c,R){
   if(tNum(R.day))return payAt(c,R,tNum(R.day),projG(R));
-  const rt=tNum(R.rate); return rt&&c.state==='done'?rt*paidMin(tSplit(c.worked,R))/60:null;   /* projects saved with an hourly rate */
+  const rt=tNum(R.rate); return rt&&c.state==='done'?rt*paidMin(tSplit(c.worked,R))/60+mpPay(c,R,rt):null;   /* projects saved with an hourly rate */
 }
 /* ---------- crew rates, shared by CREW and TIME ----------
    The top roles all get the project's top rate (rules.day / rules.guar): typing a rate on the Gaffer sets it,
@@ -7735,6 +7795,42 @@ const gSeg=(el,g)=>el.querySelectorAll('button').forEach(b=>b.classList.toggle('
 const dayDept=d=>d.dept==='grip'?'grip':'electric';
 const tDays=()=>{const T=td(); return isSplit()?T.days.filter(d=>dayDept(d)===curDept()):T.days};
 const newDay=date=>Object.assign({id:nid(),date},isSplit()&&curDept()==='grip'?{dept:'grip'}:{});
+/* ---------- weeks: time cards run Sunday to Saturday ----------
+   T.weeks = the Sundays (date keys) of the weeks added; T.wk = the week shown.
+   Week 1 = the Sun–Sat week the job's start date falls in. A week that holds a logged day is always listed. */
+const wkOf=k=>{const d=ymd(k); if(!d)return null; d.setDate(d.getDate()-d.getDay()); return dkey(d)};
+const wkAdd=(k,n)=>{const d=ymd(k); d.setDate(d.getDate()+n); return dkey(d)};
+const inWk=(date,w)=>!!date&&!!w&&date>=w&&date<=wkAdd(w,6);
+function tWeeks(){
+  const T=td(); if(!Array.isArray(T.weeks))T.weeks=[];
+  const s=new Set(T.weeks), first=wkOf(P().start);
+  if(first)s.add(first);
+  tDays().forEach(d=>{const w=wkOf(d.date); if(w)s.add(w)});
+  if(!s.size)s.add(wkOf(dkey(new Date())));
+  const all=[...s].sort(); T.weeks=all;
+  if(!all.includes(T.wk))T.wk=(all.find(w=>inWk(dkey(new Date()),w)))||all[0];
+  return all;
+}
+const curWk=()=>{tWeeks(); return td().wk};
+const wkLbl=w=>{const a=ymd(w), b=ymd(wkAdd(w,6)), m=d=>d.toLocaleDateString('en-US',{month:'short'});
+  return m(a)+' '+a.getDate()+'–'+(m(a)===m(b)?'':m(b)+' ')+b.getDate()};
+/* the week shown: days in it, with turnaround still worked out from the day before (even last week's) */
+const weekRows=()=>{const w=curWk(); return timeRows().filter(r=>inWk(r.d.date,w)||(!r.d.date&&w===tWeeks()[0]))};
+function paintWeeks(){
+  const all=tWeeks(), w=td().wk, days=tDays();
+  $('tWeeks').innerHTML=all.map((k,i)=>{const on=k===w, n=days.filter(d=>inWk(d.date,k)).length;
+    return `<button type="button" class="lchip${on?' on':''}" data-wk="${k}"${on?' aria-label="Week '+(i+1)+', tap to remove"':''}><span>Wk ${i+1} · ${wkLbl(k)}</span>${n?`<small>${n}</small>`:''}</button>`}).join('')
+    +'<button type="button" class="lchip add" data-wk="new">+ Week</button>';
+  const on=$('tWeeks').querySelector('.lchip.on'); if(on)on.scrollIntoView({block:'nearest',inline:'nearest'});
+}
+$('tWeeks').onclick=e=>{const b=e.target.closest('[data-wk]'); if(!b)return; const T=td(), k=b.dataset.wk, all=tWeeks();
+  if(k==='new'){const nw=wkAdd(all[all.length-1],7); T.weeks.push(nw); T.wk=nw; save(); renderTime(); toast('Week '+(all.length+1)+' · '+wkLbl(nw)); return}
+  if(k!==T.wk){T.wk=k; save(); renderTime(); return}
+  /* the week shown: tap twice to remove it, if it has no days and isn't week 1 */
+  if(tDays().some(d=>inWk(d.date,k))){toast('This week has days logged · delete them to remove the week'); return}
+  if(k===all[0]){toast('Week 1 starts with the job'); return}
+  if(!b.classList.contains('armed')){b.classList.add('armed'); b.querySelector('span').textContent='Tap again to remove'; setTimeout(()=>{if(b.isConnected)paintWeeks()},2500); return}
+  T.weeks=T.weeks.filter(x=>x!==k); T.wk=all[all.indexOf(k)-1]; save(); renderTime(); toast('Week removed')};
 function timeRows(){
   const T=td(), R=T.rules, days=tDays().slice().sort((a,b)=>(a.date||'').localeCompare(b.date||'')||(hm(a.call)||0)-(hm(b.call)||0));
   let prev=null;
@@ -7758,7 +7854,7 @@ function stamp(k){
   const S=stampState();
   if(!k){if(S.d)openDay(S.d.id);return}
   let d=S.d; if(!d){d=newDay(dkey(new Date()));td().days.push(d)}
-  d[k]=nowHM(); save(); renderTime(); toast(tLab(k)+' '+fmtT(d[k])+' · tap the day to change it');
+  d[k]=nowHM(); {const w=wkOf(d.date); if(w)td().wk=w} save(); renderTime(); toast(tLab(k)+' '+fmtT(d[k])+' · tap the day to change it');
 }
 $('tStamp').onclick=()=>stamp($('tStamp').dataset.k);
 $('tStamp2').onclick=()=>stamp($('tStamp2').dataset.k);
@@ -7787,7 +7883,9 @@ function removeDay(id){
   T.days=T.days.filter(x=>x!==d); tOpen=null; save(); renderTime(); toast((d.date?fmtDay(d.date):'Day')+' deleted');
 }
 /* the day after this one, in the same department */
-function nextDayOf(d){const n=ymd(d.date); if(!n)return null; n.setDate(n.getDate()+1); const k=dkey(n); return {k,ex:tDays().find(x=>x.date===k)}}
+function nextDayOf(d){const n=ymd(d.date); if(!n)return null;   /* the next working day: days marked off in CREW are skipped */
+  const off=new Set(Array.isArray(P().off)?P().off:[]); let i=0; do{n.setDate(n.getDate()+1)}while(off.has(dkey(n))&&i++<366);
+  const k=dkey(n); return {k,ex:tDays().find(x=>x.date===k)}}
 const hasTimes=d=>!!d&&TF.some(([k])=>d[k]);
 /* copy call, meals and wrap onto the next day (made if it isn't there); returns the next day */
 function copyNext(id){
@@ -7827,12 +7925,13 @@ function copyTap(btn,id,idle,go,long){
 }
 function renderTime(){
   liftTopRate();
-  const T=td(), R=T.rules, rows=timeRows(), done=rows.filter(r=>r.c.state==='done'), sum=k=>done.reduce((s,r)=>s+r.c[k],0);
+  const T=td(), R=T.rules, rows=weekRows(), done=rows.filter(r=>r.c.state==='done'), sum=k=>done.reduce((s,r)=>s+r.c[k],0);
   $('tsub').textContent=P().name+(isSplit()?' · '+DEPT_N[curDept()]:'');
-  paintDept($('timeDept'));
+  paintDept($('timeDept')); paintWeeks();
   const mp=sum('mp');
-  $('tSum').innerHTML=[[h1(sum('worked')),'Hours','var(--lbl-hi)'],[h1(sum('ot')),'At 1.5x','var(--c-time)'],[h1(sum('dt')),'At 2x','var(--c-patch)'],[String(mp),'Meal pen.',mp?'#ff6b6b':'var(--lbl-hi)']]
-    .map(([v,l,k])=>`<div class="tstat" style="--k:${k}"><b>${v}</b><span>${l}</span></div>`).join('');
+  $('tSum').innerHTML=[[h1(sum('worked')),'Hours','var(--lbl-hi)'],[h1(sum('ot')),'At 1.5x','var(--c-time)'],[h1(sum('dt')),'At 2x','var(--c-patch)']]
+    .map(([v,l,k])=>`<div class="tstat" style="--k:${k}"><b>${v}</b><span>${l}</span></div>`).join('')
+    +`<button type="button" class="tstat" id="tMp" style="--k:${mp?'#ff6b6b':'var(--lbl-hi)'}" aria-label="Meal penalties ${mp}, ${isUnionMP(R)?'union':'non-union'}. Tap to switch"><b>${mp}</b><span>Meal pen.</span><i>${isUnionMP(R)?'Union':'Non-union'}</i></button>`;
   const pay=hasRate(R)?done.reduce((s,r)=>s+(payOf(r.c,R)||0),0):null, hr=v=>tNum(v)?`<b>${tNum(v)}</b>`:'<b>off</b>';
   $('tRules').innerHTML='<svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg><span>'
     +(pay!=null?`Est. pay <b>$${Math.round(pay).toLocaleString('en-US')}</b> · `:'')
@@ -7845,8 +7944,8 @@ function renderTime(){
   const add='<button class="addacc" id="tAdd">+ Add a day</button>';
   tOpen=null;
   $('tbody').innerHTML=(rows.length?rows.map(dayCard).join('')+'<div class="bcap lcap" style="margin:2px 0 10px">Swipe a day left to copy it to the next day or delete it</div>'+add
-    :'<div class="note">Tap <b>Stamp call</b> when you start, then meals and wrap as the day goes, or add a day by hand.<br><br>Hours, overtime, meal penalties and short turnarounds work themselves out.</div>'+add)
-    +crewPayHtml(rows)+(rows.length?`<button type="button" class="clrall" data-clr="time">Clear ${isSplit()?DEPT_N[curDept()]+' days':'all days'}</button>`:'');
+    :(tDays().length?`<div class="note">No days logged in this week (${wkLbl(T.wk)}) yet.</div>`:'<div class="note">Tap <b>Stamp call</b> when you start, then meals and wrap as the day goes, or add a day by hand.<br><br>Hours, overtime, meal penalties and short turnarounds work themselves out.</div>')+add)
+    +crewPayHtml(rows)+(tDays().length?`<button type="button" class="clrall" data-clr="time">Clear ${isSplit()?DEPT_N[curDept()]+' days':'all days'}</button>`:'');
 }
 /* everyone on the crew schedule, with their day rate and what they've earned on the logged days */
 function crewPayHtml(rows){
@@ -7870,6 +7969,9 @@ $('tbody').onclick=e=>{
   const r=e.target.closest('.tday'); if(r){ if(tOpen&&tOpen.contains(r)){setSw(tOpen,0);tOpen=null;return} return openDay(r.dataset.d) }
   const c=e.target.closest('.tcrew'); if(c)openCrew(c.dataset.a)};
 $('timeBack').onclick=()=>go('home');
+/* tap the meal penalty counter: Non-union (1 per late/missed meal, paid 1 hr base) ⇄ Union (half hours, not in pay) */
+$('tSum').onclick=e=>{if(!e.target.closest('#tMp'))return; const R=td().rules; R.mpMode=isUnionMP(R)?'nonunion':'union'; save(); renderTime();
+  toast(isUnionMP(R)?'Union meal penalties: each half hour late counts · not in the pay estimate':'Non-union meal penalties: 1 a day if a meal is late or missed · 1 hr base pay, in the estimate')};
 
 /* one day */
 let dayId=null, show2=false;
@@ -7878,10 +7980,13 @@ function fitTdNote(){const t=$('tdNote');t.style.height='auto';t.style.height=Ma
 function openDay(id){
   const T=td();
   if(id==='new'){
-    /* first day = the job's start date (today if no job dates); after that, the day after the latest one */
-    const ds=tDays().map(x=>x.date).filter(Boolean).sort(); let date;
+    /* inside the week shown: first day = the job's start date (or the week's Sunday); after that, the day after the latest one */
+    const w=curWk(), all=tDays().map(x=>x.date).filter(Boolean).sort(), ds=all.filter(k=>inWk(k,w)); let date;
     if(ds.length){const l=ymd(ds[ds.length-1]);l.setDate(l.getDate()+1);date=dkey(l)}
-    else date=ymd(P().start)?P().start:dkey(new Date());
+    else date=inWk(P().start,w)?P().start:w;
+    /* skip days marked off in CREW (and any day already in TIME) */
+    {const off=new Set(Array.isArray(P().off)?P().off:[]), have=new Set(all); let n=0;
+     while((off.has(date)||have.has(date))&&n++<366){const x=ymd(date);x.setDate(x.getDate()+1);date=dkey(x)}}
     const d=Object.assign(newDay(date),{fresh:true}); T.days.push(d); id=d.id;
   }
   dayId=id; const d=dayFind(); if(!d)return; show2=!!(d.m2o||d.m2i);
@@ -7896,6 +8001,7 @@ function renderDay(){
     return `<div class="tfrow"><label class="dfield"><span>${l}</span><strong class="${v?'':'none'}">${v?fmtT(v):'Set time'}</strong><input type="time" data-k="${k}" value="${v}" aria-label="${l}"></label>`
       +`<button type="button" class="nowb" data-now="${k}">Now</button><button type="button" class="clrb" data-clr="${k}" aria-label="Clear ${l}"${v?'':' hidden'}>×</button></div>`}).join('');
   $('td2nd').hidden=show2;
+  {const b=$('tdDeptCopy'); b.hidden=!isSplit(); b.classList.remove('armed'); b.textContent='Copy times to '+DEPT_N[otherDept()]}
   const cw=crewOnDate(d.date), cb=$('tdCrew'); cb.hidden=!cw.length;
   if(cw.length)cb.innerHTML=`<b>CREW THIS DAY · ${cw.length}</b>`+cw.map(a=>`<div><span>${esc(person(a).name)}</span><small>${esc(a.role)}</small></div>`).join('')+'<p>From the CREW schedule. Change who works which days there.</p>';
   renderCalc();
@@ -7905,7 +8011,8 @@ function renderCalc(){
   let h='';
   if(c.state==='done'){
     h=`<b>${h1(c.worked)} hrs worked</b>${c.mealMin?` · ${h1(c.mealMin)} hrs of meals`:''}<br>${h1(c.st)} straight${c.ot?` · ${h1(c.ot)} at 1.5x`:''}${c.dt?` · ${h1(c.dt)} at 2x`:''}`;
-    if(c.mp)h+=`<br><span class="warn">Meal penalties: ${c.mp}</span>`;
+    if(c.mp){const hr=hourly(R), u=isUnionMP(R);
+      h+=`<br><span class="warn">Meal penalties: ${c.mp} · ${u?'union':'non-union'}${!u&&hr&&projG(R)!=='flat'?` · +$${money0(Math.round(c.mp*hr*100)/100)} (1 hr base pay)`:''}</span>`}
     const pay=payOf(c,R); if(pay!=null)h+=`<br>Est. pay $${money(pay)}`;
   }else if(c.state==='open')h=`On the clock since ${fmtT(d.call)}`;
   if(row&&row.turn!=null)h+=(h?'<br>':'')+(row.short?`<span class="warn">Short turnaround: ${h1(row.turn)} hrs</span>`:`Turnaround ${h1(row.turn)} hrs`);
@@ -7930,13 +8037,23 @@ $('tdNote').addEventListener('input',()=>{fitTdNote();const d=dayFind();if(!d)re
 function closeDay(){
   if(!document.body.classList.contains('dsh'))return;
   const T=td(), d=dayFind();
-  if(d){ if(d.fresh&&!TF.some(([k])=>d[k])&&!d.note)T.days=T.days.filter(x=>x!==d); delete d.fresh }
+  if(d){ if(d.fresh&&!TF.some(([k])=>d[k])&&!d.note)T.days=T.days.filter(x=>x!==d); else{const w=wkOf(d.date); if(w)T.wk=w}   /* follow the day to its week */
+    delete d.fresh }
   blurAll(); document.body.classList.remove('dsh'); dayId=null; save(); renderTime();
 }
 $('tdDone').onclick=closeDay;
 $('tdCopy').onclick=()=>{const id=dayId, b=$('tdCopy');
   copyTap(b,id,'Copy times to the next day',()=>{const d=dayById(id); if(!hasTimes(d)){toast('No times on this day to copy yet');return}
     delete d.fresh; closeDay(); copyNext(id)},true)};
+/* departments split: put this day's times on the other department's card for the same date (made if it isn't there) */
+const otherDept=()=>curDept()==='grip'?'electric':'grip';
+$('tdDeptCopy').onclick=()=>{const d=dayFind(), b=$('tdDeptCopy'); if(!d||!isSplit())return;
+  if(!hasTimes(d)){toast('No times on this day to copy yet');return}
+  const od=otherDept(), T=td(), ex=T.days.find(x=>dayDept(x)===od&&x.date===d.date&&x!==d), lbl='Copy times to '+DEPT_N[od];
+  const doIt=()=>{let n=ex; if(!n){n=Object.assign({id:nid(),date:d.date},od==='grip'?{dept:'grip'}:{}); T.days.push(n)}
+    TF.forEach(([k])=>{if(d[k])n[k]=d[k]; else delete n[k]}); delete d.fresh; save(); b.textContent=lbl;
+    toast(`Times copied to ${DEPT_N[od]}${d.date?' · '+fmtDay(d.date):''}`)};
+  if(ex&&hasTimes(ex))arm(b,lbl,doIt); else doIt()};
 $('tdDel').onclick=()=>arm($('tdDel'),'Delete day',()=>{const T=td(); T.days=T.days.filter(x=>x.id!==dayId);
   blurAll(); document.body.classList.remove('dsh'); dayId=null; save(); renderTime(); toast('Day deleted')});
 
@@ -7972,7 +8089,7 @@ Object.keys(RU).forEach(id=>{
 $('tRules').onclick=openRules; $('rulesDone').onclick=closeRules;
 
 function timeText(){
-  const p=P(), R=td().rules, rows=timeRows(), out=[p.name+' – Hours'+(isSplit()?' – '+DEPT_N[curDept()]:'')+(p.start?' ('+fmtRange(p.start,p.end)+')':'')];
+  const p=P(), R=td().rules, rows=weekRows(), wi=tWeeks().indexOf(td().wk)+1, out=[p.name+' – Hours'+(isSplit()?' – '+DEPT_N[curDept()]:'')+' – Week '+wi+' ('+wkLbl(td().wk)+')'];
   rows.forEach(r=>{const d=r.d, c=r.c, dt=ymd(d.date);
     const parts=[];
     if(d.call)parts.push('Call '+fmtT(d.call));
@@ -7994,7 +8111,7 @@ function timeText(){
   return out.join('\n');
 }
 function timePDF(){
-  const PW=612,PH=792,M=40,TOP=PH-54,BOT=62,TW=PW-2*M, doc=new PDFDoc(PW,PH), p=P(), R=td().rules, rows=timeRows();
+  const PW=612,PH=792,M=40,TOP=PH-54,BOT=62,TW=PW-2*M, doc=new PDFDoc(PW,PH), p=P(), R=td().rules, rows=weekRows(), wi=tWeeks().indexOf(td().wk)+1;
   const GREY='0.38 0.38 0.42', DARK='0.07 0.07 0.1'; let y;
   const cols=[['Date',80,'l'],['Call',52,'l'],['Meal 1',94,'l'],['Meal 2',94,'l'],['Wrap',52,'l'],['Hours',38,'r'],['Str.',34,'r'],['1.5x',32,'r'],['2x',30,'r'],['MP',24,'r']];
   const xs=[]; {let x=M; cols.forEach(c=>{xs.push(x);x+=c[1]})}
@@ -8003,7 +8120,7 @@ function timePDF(){
   const np=()=>{doc.page();y=TOP};
   const t=s=>s?fmtT(s).replace(' AM','a').replace(' PM','p'):'';
   np();
-  doc.txt(M,y-8,'HOURS'+(isSplit()?' - '+DEPT_N[curDept()].toUpperCase():''),9,true,GREY); y-=34;
+  doc.txt(M,y-8,'HOURS - WEEK '+wi+' - '+wkLbl(td().wk).replace('–','-').toUpperCase()+(isSplit()?' - '+DEPT_N[curDept()].toUpperCase():''),9,true,GREY); y-=34;
   wrapTxt(p.name,24,TW,true).slice(0,2).forEach(l=>{doc.txt(M,y,l,24,true,DARK);y-=28});
   const rv=v=>tNum(v)?tNum(v)+' hrs':'off';
   const sub=(p.start?fmtRange(p.start,p.end,true)+'   ·   ':'')+`1.5x after ${rv(R.ot)} · 2x after ${rv(R.dt)} · meal every ${rv(R.meal)} · turnaround ${rv(R.turn)}`;
@@ -8046,12 +8163,12 @@ function timePDF(){
   }
   doc.pages.forEach((c,i)=>{doc.c=c; doc.txt(M,34,"Gaffer's Toolkit",8,false,'0.55 0.55 0.6');
     const g=`Page ${i+1} of ${doc.pages.length}`; doc.txt(PW-M-strW(g,8,false),34,g,8,false,'0.55 0.55 0.6')});
-  return doc.finish(p.name+' - Hours'+(isSplit()?' - '+DEPT_N[curDept()]:''));
+  return doc.finish(p.name+' - Hours - Week '+wi+(isSplit()?' - '+DEPT_N[curDept()]:''));
 }
-$('tCopy').onclick=()=>{if(!tDays().length){toast('No days logged yet');return} copyOut($('tCopy'),timeText(),'Copied hours')};
-$('tPdf').onclick=()=>{if(!tDays().length){toast('No days logged yet');return}
+$('tCopy').onclick=()=>{if(!weekRows().length){toast('No days logged this week');return} copyOut($('tCopy'),timeText(),'Copied hours')};
+$('tPdf').onclick=()=>{if(!weekRows().length){toast('No days logged this week');return}
   let b; try{b=timePDF()}catch(err){console.error(err);toast('Could not build the PDF');return}
-  deliverPDF(b,projFile(isSplit()?'Hours - '+DEPT_N[curDept()]:'Hours'))};
+  deliverPDF(b,projFile('Hours'+(isSplit()?' - '+DEPT_N[curDept()]:'')+' - Week '+(tWeeks().indexOf(td().wk)+1)))};
 
 /* =====================================================================
    EXPNDBLS — the expendables order: search with shorthand, add quantities, grouped by category.
