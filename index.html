@@ -4813,13 +4813,14 @@ const CKEY='gt.catalogs', CTS='gt.catalogsTs', HP_NAME='Hot Points Lighting';
 var catalogs=[]; try{catalogs=JSON.parse(store.get(CKEY)||'[]')||[]}catch(e){catalogs=[]}
 if(!Array.isArray(catalogs))catalogs=[];
 /* built-in catalogs: always listed, in this order, ahead of your own */
-const BUILTINS=[{id:'hp',name:HP_NAME},{id:'lsi',name:'LSI Denver'},{id:'cl',name:'Cinelease'}];
+/* My Gear: your own catalog — always there, searched on every project, where new gear is saved by default */
+const MINE='mine', BUILTINS=[{id:MINE,name:'My Gear'},{id:'hp',name:HP_NAME},{id:'lsi',name:'LSI Denver'},{id:'cl',name:'Cinelease'}];
 function ensureBuiltins(){BUILTINS.slice().reverse().forEach(b=>{const c=catalogs.find(x=>x.id===b.id);
   if(c){c.builtin=true;c.name=b.name;catalogs.splice(catalogs.indexOf(c),1);catalogs.unshift(c)} else catalogs.unshift({id:b.id,name:b.name,builtin:true,add:[]})})}
 ensureBuiltins();
 function saveCatalogs(){store.set(CKEY,JSON.stringify(catalogs));store.set(CTS,String(Date.now()));cloudSoon()}
 /* a project you haven't picked catalogs for searches all three built-in ones (Hot Points, LSI Denver, Cinelease) */
-const projCats=()=>{const p=P();return Array.isArray(p.cats)?p.cats:BUILTINS.map(b=>b.id)};
+const projCats=()=>{const p=P(), s=Array.isArray(p.cats)?p.cats:BUILTINS.map(b=>b.id); return s.includes(MINE)?s:[MINE,...s]};   /* My Gear is on every project */
 const catName=id=>(catalogs.find(c=>c.id===id)||{}).name||'Catalog';
 const catCount=id=>GEAR.filter(g=>g.cats.has(id)).length;
 buildCatalogs();
@@ -5112,7 +5113,7 @@ function renderLighting(){
       return `<button class="res" style="--k:${c.c}" data-mylt="${esc(m.n)}"><div class="it"><div class="in">${esc(m.n)}</div><div class="ia">${esc(c.label)} · your light${m.w?' · '+m.w.toLocaleString('en-US')+' W':''}</div></div>`+
         (inl?`<span class="inl">×${inl.qty}</span>`:'')+`<span class="plus">${PLUS}</span></button>`}).join('')+h;   /* yours first */
     if(!res.length&&!mine.length)h+=`<div class="note">No match for <b>“${esc(q)}”</b></div>`;
-    if(!mine.some(m=>m.n.toLowerCase()===q.toLowerCase()))h+=`<button class="res custom" data-custom="1"><div class="it"><div class="in">Add “${esc(q)}” </div><div class="ia">Not in your catalogs · you can save it to one</div></div><span class="plus">${PLUS}</span></button>`;
+    if(!mine.some(m=>m.n.toLowerCase()===q.toLowerCase()))h+=`<button class="res custom" data-custom="1"><div class="it"><div class="in">Add “${esc(q)}” </div><div class="ia">New item · saves to My Gear</div></div><span class="plus">${PLUS}</span></button>`;
     B.innerHTML=h; return;
   }
   if(!L.length){
@@ -5176,7 +5177,7 @@ function renderCats(){
   const on=new Set(projCats());
   $('catList').innerHTML=catalogs.map(c=>{const id=esc(c.id),n=catCount(c.id);
     return `<div class="arow crow${on.has(c.id)?' on':''}"><button class="atog" data-ctog="${id}"><span class="chk">${on.has(c.id)?CHECK:''}</span>`+
-      `<span class="an">${esc(c.name)}<small>${n} item${n===1?'':'s'}${c.builtin?' · built in':''}</small></span></button>`+
+      `<span class="an">${esc(c.name)}<small>${n} item${n===1?'':'s'}${c.id===MINE?' · on every project':c.builtin?' · built in':''}</small></span></button>`+
       `<button class="cbtn" data-cexp="${id}" aria-label="Export ${esc(c.name)}">${EXP_ICON}</button>`+
       (c.builtin?'':`<button class="cbtn${catArm===c.id?' armed':''}" data-cdel="${id}" aria-label="Delete ${esc(c.name)}">${catArm===c.id?'Delete?':TRASH}</button>`)+`</div>`}).join('');
 }
@@ -5186,6 +5187,7 @@ $('catBtn').onclick=openCats;
 $('catDone').onclick=closeCats;
 $('catList').onclick=ev=>{
   const t=ev.target.closest('button');if(!t)return; const p=P();
+  if(t.dataset.ctog===MINE){toast('My Gear is always on');return}
   if(t.dataset.ctog){const id=t.dataset.ctog, s=projCats().slice(), i=s.indexOf(id);
     if(i<0)s.push(id); else s.splice(i,1); p.cats=s; save(); renderCats(); paintCatBtn(); return}
   if(t.dataset.cexp){exportCatalog(t.dataset.cexp);return}
@@ -5243,7 +5245,7 @@ async function exportCatalog(id){
 /* ----- adding gear that isn't in a catalog: pick its category, tick catalogs to keep it in ----- */
 let sv={name:'',cat:'other',sel:new Set()};
 function openSave(name){
-  sv={name,cat:'other',sel:new Set(),vo:7,w:'',a:'',cap:'',cu:'A',gk:'gen',gu:'kW',bu:'Ah'}; $('svName').textContent=name; $('q').blur();
+  sv={name,cat:'other',sel:new Set([MINE]),vo:7,w:'',a:'',cap:'',cu:'A',gk:'gen',gu:'kW',bu:'Ah'}; $('svName').textContent=name; $('q').blur();
   $('svHead').textContent='New item'; $('svName').hidden=true; $('svSug').innerHTML='';
   const ni=$('svIn'); ni.hidden=false; ni.value=name; ni.placeholder='Name'; ni.setAttribute('aria-label','Name');   /* the name you searched for, ready to change */
   document.body.classList.remove('accadd'); svShowSave(true);
@@ -7416,7 +7418,8 @@ function amLib(){
   const eq=lst().filter(e=>isL(info(e).cat)&&hit(info(e).name)).map(e=>{const nm=info(e).name, key=e.custom?'x:'+nm:e.id; seen.add(e.custom?'x:'+slug(nm):key); return row(key,nm,e.custom?mineW(nm):amPw(nm,e.id))});
   if(eq.length)h+=`<div class="amsec">On this job's EQ list</div>`+eq.join('');
   const my=myLights.filter(m=>!seen.has('x:'+slug(m.n))&&!BYID[slug(m.n)]&&(!toks.length||hit(m.n)));
-  if(my.length)h+=`<div class="amsec">Your lights</div>`+my.map(m=>row('x:'+m.n,m.n,m.w?[m.w]:null)).join('');
+  const myG=GEAR.filter(g=>isL(g.cat)&&g.cats.has(MINE)&&!seen.has(g.id)&&(!toks.length||hit(g.name))); myG.forEach(g=>seen.add(g.id));   /* lights in My Gear */
+  if(my.length||myG.length)h+=`<div class="amsec">Your lights</div>`+myG.map(g=>row(g.id,g.name,amPw(g.name,g.id))).join('')+my.map(m=>row('x:'+m.n,m.n,m.w?[m.w]:null)).join('');
   const all=GEAR.filter(g=>isL(g.cat)&&!seen.has(g.id)&&(!toks.length||hit(g.name+' '+g.al.join(' ')))).slice(0,toks.length?80:400);
   if(all.length)h+=`<div class="amsec">${toks.length?'Lights':'All lights'}</div>`+all.map(g=>row(g.id,g.name,amPw(g.name,g.id))).join('');
   if(q&&!GEAR.some(g=>g.name.toLowerCase()===q.toLowerCase())&&!myLight(q))h+=`<button type="button" class="amrow" data-amsel="x:${esc(q)}"><span class="n">+ Add “${esc(q)}” as your own light</span><small>its volts and watts · saved for next time</small></button>`;
