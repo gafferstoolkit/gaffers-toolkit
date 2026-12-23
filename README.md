@@ -2,7 +2,7 @@
 
 Tools for gaffers on set, made for the phone: EQ lists from rental-house catalogs, crew schedule and rolodex, power planning (AMPS), scout notes, time cards and expendables.
 
-**Open it:** https://nivalis00.github.io/gaffers-toolkit/
+**Open it:** https://gafferstoolkit.github.io/gaffers-toolkit/
 
 On iPhone, open it in Safari, tap Share, then **Add to Home Screen**. It then opens full screen like an app and works with no signal.
 
