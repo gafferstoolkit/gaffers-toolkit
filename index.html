@@ -397,6 +397,9 @@
   .inote:focus{border-color:var(--c-patch)}
   /* ----- truck package contents (folded up until tapped) ----- */
   #pkgWrap{margin-bottom:20px}
+  .ispec{margin-bottom:20px}
+  .ispec[hidden],#accWrap[hidden]{display:none}
+  .ispec small{max-width:55%;text-align:right;line-height:1.25}
   #pkgWrap[hidden]{display:none}
   .pkgtog{display:flex;align-items:center;gap:10px;width:100%;min-height:56px;padding:0 18px;border-radius:18px;background:var(--card);border:1.5px solid var(--line);text-align:left;font-weight:700;font-size:16px;color:var(--text)}
   .pkgtog span{flex:1}
@@ -416,6 +419,23 @@
   .svin[hidden]{display:none}
   .svsug{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
   .svsug:empty{display:none}
+  /* New item: power details for lights, capacity for dimmers / distro / cable, generator or battery */
+  .svspec{margin:-6px 0 14px}
+  .svspec:empty{display:none}
+  #saveSheet [hidden]{display:none!important}
+  .svspec .sl{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--lbl);font-weight:700;margin:12px 4px 8px}
+  .svspec .sl small{letter-spacing:.02em;text-transform:none;font-weight:600;opacity:.8}
+  .svspec .seg{display:flex;flex-wrap:wrap;gap:6px}
+  .svspec .seg button{flex:1 1 0;min-width:56px;height:44px;border-radius:12px;background:var(--card);border:1.5px solid var(--line);font-weight:700;font-size:14.5px;color:var(--text)}
+  .svspec .seg button.on{border-color:var(--k,var(--c-patch));background:color-mix(in srgb,var(--k,var(--c-patch)) 16%,var(--card));color:var(--k,var(--c-patch))}
+  .svspec .row{display:flex;gap:8px;align-items:flex-end}
+  .svspec .row label{flex:1;min-width:0;display:block}
+  .svspec .row label span{display:block;font-size:12px;color:var(--muted);font-weight:600;margin:0 6px 4px}
+  .svspec .row .svin{margin:0;height:50px;font-size:17px;border-color:var(--line)}
+  .svspec .row .seg{flex:none}
+  .svspec .row .seg button{flex:none;min-width:52px;padding:0 10px;height:50px}
+  .svspec .hint{font-size:12.5px;color:var(--muted);margin:8px 6px 0;line-height:1.35}
+  .item .spec{margin:4px 0 0 46px;font-size:12.5px;color:var(--muted);font-weight:600}
   .svsug button{--k:var(--muted);display:flex;align-items:center;gap:10px;min-height:46px;padding:6px 14px;border-radius:14px;background:var(--card);text-align:left;font-size:15px;font-weight:600}
   .svsug button i{width:10px;height:10px;border-radius:50%;background:var(--k);flex:none}
   .svsug button span{flex:1;min-width:0}
@@ -423,12 +443,13 @@
   .svsug button.on{outline:1.5px solid var(--k);background:color-mix(in srgb,var(--k) 14%,var(--card))}
   .item .nt{margin:6px 0 1px 46px;font-size:13.5px;font-style:italic;line-height:1.35;color:var(--muted);white-space:pre-wrap;word-break:break-word}
   body.catpick #pickSheet{transform:none}
-  .pkgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-bottom:4px}
-  .pk{--k:var(--muted);display:flex;align-items:center;gap:10px;min-height:52px;padding:6px 12px;border-radius:16px;background:var(--card);border:1.5px solid transparent;
-    text-align:left;font-size:15px;font-weight:600;line-height:1.2;color:var(--text)}
-  .pk i{width:12px;height:12px;border-radius:50%;background:var(--k);box-shadow:0 0 8px var(--k);flex:none}
-  .pk.on{border-color:var(--k);background:color-mix(in srgb,var(--k) 16%,var(--card));color:var(--k)}
-  .pk:active{background:var(--card-hi)}
+  /* category picker: small pills, each category its own colour (like crew roles) */
+  .pkgrid{display:flex;flex-wrap:wrap;gap:8px;padding-bottom:4px}
+  .pk{--k:var(--muted);height:38px;padding:0 14px;border-radius:999px;font-size:12.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap;line-height:1;
+    color:var(--k);background:color-mix(in srgb,var(--k) 14%,var(--bg));border:1.5px solid color-mix(in srgb,var(--k) 60%,transparent)}
+  .pk i{display:none}
+  .pk.on{background:var(--k);color:#170b26;border-color:var(--k);box-shadow:0 0 12px color-mix(in srgb,var(--k) 55%,transparent)}
+  .pk:active{transform:scale(.96)}
   .new{margin-top:12px;height:58px;border-radius:999px;background:var(--grad);font-weight:700;font-size:17px;
     display:flex;align-items:center;justify-content:center;gap:8px;flex:none}
   .newform{display:none;margin-top:12px;gap:8px}
@@ -847,6 +868,8 @@
   .amb.full{display:block;width:100%;flex:none;margin-top:10px}
   .amgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
   .amgrid.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .amgrid.one{grid-template-columns:minmax(0,1fr)}
+  .amsec small{letter-spacing:.02em;text-transform:none;font-weight:600;opacity:.8}
   .amopt{min-height:48px;border-radius:12px;background:var(--card);border:1.5px solid var(--line);font-weight:700;font-size:14.5px;padding:6px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2}
   .amopt small{font-size:11.5px;color:var(--muted);font-weight:600;margin-top:2px}
   .amopt.on{border-color:var(--c-load);background:var(--card-hi);box-shadow:0 0 12px rgba(255,210,63,.25)}
@@ -933,7 +956,7 @@
   #cards .ltitle strong{background:linear-gradient(90deg,var(--gold),#ff8a3d);-webkit-background-clip:text;background-clip:text;color:transparent}
   .cdshop{display:flex;gap:16px;align-items:center;padding:16px;border-radius:22px;border:1px solid rgba(255,210,63,.35);
     background:linear-gradient(160deg,rgba(255,210,63,.08),rgba(122,77,255,.08));box-shadow:0 0 22px rgba(255,210,63,.08)}
-  .cdshop .pk{flex:none;border-radius:8px;font-size:3.9px}
+  .cdshop .gpk{flex:none;border-radius:8px;font-size:3.9px}
   .cdshop .t{flex:1;min-width:0}
   .cdshop .t b{display:block;font-size:19px;letter-spacing:.03em}
   .cdshop .t small{display:block;font-size:13.5px;color:var(--lbl-hi);margin:3px 0 12px;line-height:1.35}
@@ -1046,19 +1069,19 @@
   .lback>div{visibility:hidden}
   .lcard.bdlock{background:linear-gradient(rgba(12,7,34,.8),rgba(12,7,34,.8)),#0c0722 var(--cardback) center/cover no-repeat}
   /* a pack */
-  .pk{position:relative;width:20em;height:28em;border-radius:1.2em;overflow:hidden;font-size:11px;
+  .gpk{position:relative;width:20em;height:28em;border-radius:1.2em;overflow:hidden;font-size:11px;
     background:linear-gradient(155deg,#ff2e93,#7a4dff 55%,#2a1a66);box-shadow:0 0 2.4em rgba(255,46,147,.45),inset 0 0 0 .2em rgba(255,255,255,.18)}
-  .pk::before{content:'';position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.35) 48%,transparent 60%);background-size:260% 100%;animation:lshine 3.2s linear infinite}
-  .pk .pkb{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding-top:2em}
-  .pk .pkb b{font-size:6.2em;font-weight:800;line-height:1;color:#fff;text-shadow:0 0 .18em #fff,0 0 .45em #ffb3dd}
-  .pk .pkb strong{font-size:1.7em;letter-spacing:.22em;color:#fff;margin-top:.5em}
-  .pk .pkb small{font-size:1.15em;letter-spacing:.16em;color:#ffe2f2;margin-top:.5em}
-  .pk .tear{position:absolute;left:0;right:0;top:0;height:4.6em;background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.06));
+  .gpk::before{content:'';position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.35) 48%,transparent 60%);background-size:260% 100%;animation:lshine 3.2s linear infinite}
+  .gpk .pkb{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding-top:2em}
+  .gpk .pkb b{font-size:6.2em;font-weight:800;line-height:1;color:#fff;text-shadow:0 0 .18em #fff,0 0 .45em #ffb3dd}
+  .gpk .pkb strong{font-size:1.7em;letter-spacing:.22em;color:#fff;margin-top:.5em}
+  .gpk .pkb small{font-size:1.15em;letter-spacing:.16em;color:#ffe2f2;margin-top:.5em}
+  .gpk .tear{position:absolute;left:0;right:0;top:0;height:4.6em;background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.06));
     border-bottom:.16em dashed rgba(255,255,255,.7);transition:transform .45s cubic-bezier(.3,1.3,.5,1),opacity .45s}
-  .pk .tear i{position:absolute;left:0;bottom:-.16em;height:.3em;width:calc(var(--p,0)*100%);background:#fff;box-shadow:0 0 .8em #fff,0 0 1.6em #ffd23f}
-  .pk .tear span{position:absolute;inset:0;display:grid;place-items:center;font-size:1.15em;font-weight:800;letter-spacing:.16em;color:#fff}
-  .pk.torn .tear{transform:translate(30%,-140%) rotate(14deg);opacity:0}
-  .pk.wiggle{animation:pkw .4s}
+  .gpk .tear i{position:absolute;left:0;bottom:-.16em;height:.3em;width:calc(var(--p,0)*100%);background:#fff;box-shadow:0 0 .8em #fff,0 0 1.6em #ffd23f}
+  .gpk .tear span{position:absolute;inset:0;display:grid;place-items:center;font-size:1.15em;font-weight:800;letter-spacing:.16em;color:#fff}
+  .gpk.torn .tear{transform:translate(30%,-140%) rotate(14deg);opacity:0}
+  .gpk.wiggle{animation:pkw .4s}
   @keyframes pkw{25%{transform:rotate(-3deg)}75%{transform:rotate(3deg)}}
 
   /* the rip overlay */
@@ -1131,6 +1154,12 @@
   .sheet.kbtop{top:var(--vvTop,0px);bottom:auto;max-height:var(--kbtopH,52%);border-radius:0 0 28px 28px;border-top:0;border-bottom:1px solid var(--line);
     padding-top:max(env(safe-area-inset-top),14px);padding-bottom:14px;transition:none}
   .sheet.kbtop .grab{display:none}
+  /* its scrolling part fits the lifted sheet, so the field being typed in can be scrolled into view */
+  .sheet.kbtop .sbody{max-height:calc(var(--kbtopH,52vh) - max(env(safe-area-inset-top),14px) - 96px)}
+  /* New item / details while typing: just the name and the numbers, plus the Save button (the rest comes back when the keyboard goes) */
+  #saveSheet.kbtop #svCat,#saveSheet.kbtop .svh,#saveSheet.kbtop #svList,#saveSheet.kbtop .svspec .hint{display:none}
+  #saveSheet.kbtop .svspec .sl{margin-top:8px}
+  #saveSheet.kbtop .idone{padding-top:8px}
   /* the Rolodex form fits the lifted sheet and scrolls, so every field can be reached above the keyboard */
   #rdxSheet.kbtop .rform{max-height:calc(var(--kbtopH,52vh) - max(env(safe-area-inset-top),14px) - 18px);touch-action:pan-y;padding-bottom:8px}
   .sheet.kbtop{transform:translateY(-105%)}   /* closed while lifted: leave by the top (an open sheet's own rule wins) */
@@ -1623,6 +1652,7 @@ window.GT_WEB=true;
       <button class="qb p" id="qp" aria-label="More">+</button>
     </div>
     <div class="qlabel">Tap the number to type a quantity</div>
+    <button type="button" class="pkgtog ispec" id="iSpec" hidden><span id="iSpecT">Power details</span><small id="iSpecN"></small><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
     <div id="pkgWrap" hidden>
       <button type="button" class="pkgtog" id="pkgTog" aria-expanded="false" aria-controls="pkgList"><span>What's included</span><small id="pkgN"></small><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
       <div class="pkglist" id="pkgList" hidden></div>
@@ -1707,6 +1737,7 @@ window.GT_WEB=true;
     <input class="svin" id="svIn" placeholder="Accessory name" maxlength="80" autocapitalize="words" autocomplete="off" enterkeyhint="done" aria-label="Accessory name" hidden>
     <div class="svsug" id="svSug"></div>
     <button type="button" class="rbig" id="svCat"><b></b><small>tap to change</small></button>
+    <div class="svspec" id="svSpec"></div>
     <h2 class="svh">Save it to your catalogs?</h2>
     <div id="svList"></div>
   </div>
@@ -4734,6 +4765,8 @@ function search(q){
     if(![...x.g.cats].some(c=>use.has(c)))continue;   /* only the catalogs this project uses */
     const r=scoreX(x,qn,qc,tk); if(r.s>0)out.push(r);
   }
+  /* typing just a frame size (6x6, 8x8, 12x12, 20x20): the frames come first, then the rags */
+  if(/^(6x6|8x8|12x12|20x20)$/.test(qc))out.forEach(r=>{if(r.g.cat==='sq'&&norm(r.g.name).startsWith(qc+' '))r.s+=norm(r.g.name)===qc+' frame'?1100:1000});
   out.sort((a,b)=>b.s-a.s||a.g.name.localeCompare(b.g.name));
   return out.slice(0,10);
 }
@@ -4800,7 +4833,7 @@ Object.assign(LEGACY_NAMES,{
   'LiteGear LiteTile Plus (2x8, 4x8, 8x8)':'LiteGear LiteTile Plus 2x8','LiteGear Hybrid LiteStix 24", 12", 6"':'LiteGear Hybrid LiteStix 24"'});
 const LEGACY={}; Object.keys(LEGACY_NAMES).forEach(o=>{const a=slug(o),b=slug(LEGACY_NAMES[o]); if(a!==b&&BYID[b])LEGACY[a]=b});
 projects.forEach(p=>Array.isArray(p.lighting)&&p.lighting.forEach(e=>{if(!e.custom&&!BYID[e.id]&&LEGACY[e.id])e.id=LEGACY[e.id]}));
-let CLOUD=null,UID=null,cloudT=0,cloudReady=false,pushedTs=null,pushed={},pushedCTs=null,pushedGTs=null;   /* private cloud copy, see "cloud copy" below */
+let CLOUD=null,UID=null,cloudT=0,cloudReady=false,pushedTs=null,pushed={},pushedCTs=null,pushedGTs=null,pushedMTs=null;   /* private cloud copy, see "cloud copy" below */
 const save=()=>{store.set(KEY,JSON.stringify(projects));store.set(CUR,cur);cloudSoon()};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const P=()=>projects.find(x=>x.id===cur)||projects[0];
@@ -4965,7 +4998,7 @@ $('newForm').onsubmit=e=>{e.preventDefault();const n=$('newName').value.trim();i
 $('expBtn').onclick=async()=>{
   const photos={};   /* loss & damage photos live on this phone, so the backup carries them */
   for(const p of projects)for(const r of (Array.isArray(p.ld)?p.ld:[]))if(r.ph&&!photos[r.ph]){const v=await phGet(r.ph); if(v)photos[r.ph]=v}
-  const data=JSON.stringify({app:'gaffers-toolkit',version:3,current:cur,projects,rolodex,catalogs,photos,game:G},null,2);
+  const data=JSON.stringify({app:'gaffers-toolkit',version:3,current:cur,projects,rolodex,catalogs,photos,game:G,myLights},null,2);
   const name='gaffers-toolkit-backup-'+new Date().toISOString().slice(0,10)+'.json';
   const file=new File([data],name,{type:'application/json'});
   try{
@@ -4994,6 +5027,7 @@ $('file').onchange=async e=>{
         if(!b){mine.add.push(a);cats++;return}
         (a.acc||[]).forEach(x=>{b.acc=b.acc||[]; if(!b.acc.some(y=>slug(y)===slug(x))){b.acc.push(x);cats++}}) }) });
     if(cats){saveCatalogs();buildCatalogs()}
+    if(Array.isArray(d.myLights)){let ml=0; d.myLights.forEach(m=>{if(m&&m.n&&!myLight(m.n)){myLights.push({n:String(m.n),w:+m.w||0,vo:+m.vo||7});ml++}}); if(ml)saveMyLights()}   /* your own AMPS lights */
     let gm=false;   /* coins + Light Cards: keep the bigger coin count and every card from both */
     if(d.game&&typeof d.game==='object'){const g=gameFix(JSON.parse(JSON.stringify(d.game)));
       if(g.c>G.c){G.c=g.c;gm=true}
@@ -5041,8 +5075,8 @@ $('backBtn').onclick=()=>go('home');
 
 /* ---------- lighting list ---------- */
 const info=e=>{ if(e.custom)return {name:e.name,cat:e.cat||'other',acc:[]};
-  const g=BYID[e.id]; if(!g)return {name:e.name||e.id,cat:e.catOv||e.cat||'other',acc:[]};
-  return e.catOv?Object.assign({},g,{cat:e.catOv}):g };   /* catOv = category changed on this project */
+  const g=BYID[e.id]; if(!g)return {name:e.nameOv||e.name||e.id,cat:e.catOv||e.cat||'other',acc:[]};
+  return e.catOv||e.nameOv?Object.assign({},g,e.catOv?{cat:e.catOv}:{},e.nameOv?{name:e.nameOv}:{}):g };   /* catOv / nameOv = category or name changed on this project */
 const catOf=e=>CATS[info(e).cat]||CATS.other;
 const PLUS='<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>';
 const accName=a=>BYID[a]?BYID[a].name:a;
@@ -5073,8 +5107,12 @@ function renderLighting(){
       return `<button class="res" style="--k:${c.c}" data-add="${esc(r.g.id)}"><div class="it"><div class="in">${esc(r.g.name)}</div>`+
         `<div class="ia">${esc(c.label)}${r.via?' · “'+esc(r.via)+'”':''}</div></div>`+
         (inl?`<span class="inl">×${inl.qty}</span>`:'')+`<span class="plus">${PLUS}</span></button>`}).join('');
-    if(!res.length)h+=`<div class="note">No match for <b>“${esc(q)}”</b></div>`;
-    h+=`<button class="res custom" data-custom="1"><div class="it"><div class="in">Add “${esc(q)}” </div><div class="ia">Not in your catalogs · you can save it to one</div></div><span class="plus">${PLUS}</span></button>`;
+    const ql=q.toLowerCase().split(/\s+/).filter(Boolean), mine=myLights.filter(m=>!BYID[slug(m.n)]&&ql.every(k=>m.n.toLowerCase().includes(k)));   /* lights you added yourself, in EQ or AMPS */
+    h=mine.map(m=>{const c=CATS[m.cat]||CATS.led, inl=L.find(x=>x.custom&&slug(x.name)===slug(m.n));
+      return `<button class="res" style="--k:${c.c}" data-mylt="${esc(m.n)}"><div class="it"><div class="in">${esc(m.n)}</div><div class="ia">${esc(c.label)} · your light${m.w?' · '+m.w.toLocaleString('en-US')+' W':''}</div></div>`+
+        (inl?`<span class="inl">×${inl.qty}</span>`:'')+`<span class="plus">${PLUS}</span></button>`}).join('')+h;   /* yours first */
+    if(!res.length&&!mine.length)h+=`<div class="note">No match for <b>“${esc(q)}”</b></div>`;
+    if(!mine.some(m=>m.n.toLowerCase()===q.toLowerCase()))h+=`<button class="res custom" data-custom="1"><div class="it"><div class="in">Add “${esc(q)}” </div><div class="ia">Not in your catalogs · you can save it to one</div></div><span class="plus">${PLUS}</span></button>`;
     B.innerHTML=h; return;
   }
   if(!L.length){
@@ -5092,6 +5130,7 @@ function renderLighting(){
       h+=`<div class="sw${e.id===lastId?' flash':''}" data-id="${esc(e.id)}" data-cat="${esc(g.cid)}" style="--k:${c.c}"><button class="del" data-del="${esc(e.id)}" aria-label="Delete">Delete</button>`+
         `<button class="item" style="--k:${c.c}" data-open="${esc(e.id)}"><div class="it"><div class="ihead"><span class="q">${e.qty}×</span><div class="in">${esc(info(e).name)}</div></div>`+
         (al.length?`<div class="acl">${al.map(a=>`<div><b>${a.q}×</b><span>${esc(a.n)}</span></div>`).join('')}</div>`:'')+
+        (()=>{const sp=specLine(e); return sp?`<div class="spec">${esc(sp)}</div>`:''})()+
         (e.note?`<div class="nt">${esc(e.note)}</div>`:'')+`</div></button></div>`;
     });
   });
@@ -5105,9 +5144,18 @@ function addGear(id){
   if(e){e.qty++; syncScrim(e,e.qty-1)} else{e={id,name:g.name,cat:g.cat,qty:1,acc:{}}; syncScrim(e,0); L.push(e)}   /* name + category kept in case its catalog is deleted later */
   lastId=id; save(); clearSearch(); toast(e.qty>1?`${g.name} ×${e.qty}`:`Added ${g.name}`);
 }
-function addCustom(name,cat){
-  const e={id:'c'+Date.now(),custom:true,name,cat:cat||'other',qty:1,acc:{}};
-  lst().push(e); lastId=e.id; save(); clearSearch(); toast('Added '+name);
+function addCustom(name,cat,spec){
+  const L=lst(), had=L.find(x=>x.custom&&slug(x.name)===slug(name));   /* the same light of your own again = one more of it */
+  if(had){had.qty++; if(spec)had.spec=spec; lastId=had.id; save(); clearSearch(); toast(`${had.name} ×${had.qty}`); return}
+  const e={id:'c'+Date.now(),custom:true,name,cat:cat||'other',qty:1,acc:{}}; if(spec)e.spec=spec;
+  L.push(e); lastId=e.id; save(); clearSearch(); toast('Added '+name);
+  if(LIGHT_CATS.includes(e.cat))keepMyLight(name,0,0,e.cat);   /* a light: AMPS and your other projects can find it too */
+}
+/* a light from AMPS onto this project's EQ list (if it isn't there yet) */
+function eqFromAmps(x,cat){
+  const L=lst();
+  if(x.g){if(BYID[x.g]&&!L.some(e=>e.id===x.g)){const g=BYID[x.g], e={id:g.id,name:g.name,cat:g.cat,qty:x.q||1,acc:{}}; syncScrim(e,0); L.push(e)}}
+  else if(!L.some(e=>e.custom&&slug(e.name)===slug(x.n)))L.push({id:'c'+Date.now(),custom:true,name:x.n,cat:cat||'led',qty:x.q||1,acc:{}});
 }
 function clearSearch(){$('q').value='';renderLighting();$('q').focus({preventScroll:true})}
 
@@ -5195,9 +5243,10 @@ async function exportCatalog(id){
 /* ----- adding gear that isn't in a catalog: pick its category, tick catalogs to keep it in ----- */
 let sv={name:'',cat:'other',sel:new Set()};
 function openSave(name){
-  sv={name,cat:'other',sel:new Set()}; $('svName').textContent=name; $('q').blur();
-  $('svHead').textContent='New item'; $('svName').hidden=false; $('svIn').hidden=true; $('svSug').innerHTML='';
-  document.body.classList.remove('accadd');
+  sv={name,cat:'other',sel:new Set(),vo:7,w:'',a:'',cap:'',cu:'A',gk:'gen',gu:'kW',bu:'Ah'}; $('svName').textContent=name; $('q').blur();
+  $('svHead').textContent='New item'; $('svName').hidden=true; $('svSug').innerHTML='';
+  const ni=$('svIn'); ni.hidden=false; ni.value=name; ni.placeholder='Name'; ni.setAttribute('aria-label','Name');   /* the name you searched for, ready to change */
+  document.body.classList.remove('accadd'); svShowSave(true);
   paintSvCat(); renderSv(); document.body.classList.add('savecat');
 }
 function closeSave(){document.body.classList.remove('savecat','accadd');$('svIn').blur();accFor=null}
@@ -5206,21 +5255,34 @@ function closeSave(){document.body.classList.remove('savecat','accadd');$('svIn'
    LED → LED Accessories, HMI → HMI Accessories, Tungsten → Tungsten Accessories; anything else keeps its own category.
    Ticked catalogs remember both the accessory and that it goes with this light. ----- */
 let accFor=null;
-const accCatFor=cat=>CATS[cat+'acc']?cat+'acc':(CATS[cat]?cat:'other');
+/* who can take accessories, and what: lights (and Other) take light accessories, dimmers, softboxes and grids;
+   a 6x6 / 8x8 / 12x12 / 20x20 frame takes rags of its own size only */
+const ACC_HOST=['led','hmi','tung','other'], ACC_OK=['ledacc','hmiacc','tungacc','dim','soft','grid','gen'], RAG_SIZES=['6x6','8x8','12x12','20x20'];   /* 'gen': batteries and plates only, never a generator */
+function frameSize(e){const gi=info(e); if(gi.cat!=='sq')return ''; const m=/^(\d+x\d+)\b/.exec(gi.name||''); return m&&RAG_SIZES.includes(m[1])?m[1]:''}
+function canAcc(e){return ACC_HOST.includes(info(e).cat)||!!frameSize(e)}
+function accOk(e,catId,name){const fs=frameSize(e); if(fs)return catId==='rags'&&new RegExp('^'+fs+'\\b').test((name||'').trim());
+  return ACC_OK.includes(catId)&&!(catId==='gen'&&/generator/i.test(name||''))}
+function accCats(e){return frameSize(e)?['rags']:ACC_OK}
+const accCatFor=cat=>CATS[cat+'acc']?cat+'acc':'ledacc';
 function openAccAdd(){
-  const e=cur_e(); if(!e)return; const gi=info(e);
-  accFor=e; sv={name:'',cat:accCatFor(gi.cat),sel:new Set(),acc:true,pick:null};
-  $('svHead').textContent='New accessory · '+gi.name; $('svName').hidden=true;
-  $('svIn').hidden=false; $('svIn').value=''; $('svSug').innerHTML='';
-  paintSvCat(); renderSv(); document.body.classList.add('savecat','accadd');
+  const e=cur_e(); if(!e||!canAcc(e))return; const gi=info(e);
+  accFor=e; sv={name:'',cat:frameSize(e)?'rags':accCatFor(gi.cat),sel:new Set(),acc:true,pick:null};
+  $('svHead').textContent=(frameSize(e)?'Add rags · ':'New accessory · ')+gi.name; $('svName').hidden=true;
+  $('svIn').hidden=false; $('svIn').value=''; $('svIn').placeholder='Accessory name'; $('svIn').setAttribute('aria-label','Accessory name'); $('svSug').innerHTML='';
+  svShowSave(true); paintSvCat(); renderSv(); document.body.classList.add('savecat','accadd'); renderSug();
+  $('svCat').hidden=!!frameSize(e);   /* a frame only takes rags: nothing to choose */
+  if(frameSize(e)){$('svIn').placeholder=frameSize(e)+' rag — or pick one below'; return}   /* a frame: its rags are listed, no need to type */
   setTimeout(()=>{if(accFor)$('svIn').focus({preventScroll:true})},320);
 }
 $('accAdd').onclick=openAccAdd;
 /* typing shows up to 4 matches from your catalogs; tap one to use it */
 function renderSug(){
-  const v=$('svIn').value.trim(), e=accFor; if(!v||!e){$('svSug').innerHTML='';return}
-  const have=new Set([e.id,...(info(e).acc||[]),...(e.xacc||[])]);
-  $('svSug').innerHTML=search(v).filter(r=>!have.has(r.g.id)).slice(0,4).map(r=>{const c=CATS[r.g.cat]||CATS.other;
+  const v=$('svIn').value.trim(), e=accFor, fs=e&&frameSize(e); if(!e||(!v&&!fs)){$('svSug').innerHTML='';return}
+  const have=new Set([e.id,...(e.xacc||[])]), ok=g=>!have.has(g.id)&&accOk(e,g.cat,g.name);
+  /* a frame with nothing typed: every rag of its size from this project's catalogs */
+  const pc=projCats().filter(id=>catalogs.some(c=>c.id===id)), inUse=g=>!pc.length||pc.some(id=>g.cats.has(id));
+  const rows=!v?GEAR.filter(g=>ok(g)&&inUse(g)).map(g=>({g})):search(v).filter(r=>ok(r.g)).slice(0,fs?12:4);
+  $('svSug').innerHTML=rows.map(r=>{const c=CATS[r.g.cat]||CATS.other;
     return `<button type="button" data-sg="${esc(r.g.id)}" class="${sv.pick===r.g.id?'on':''}" style="--k:${c.c}"><i></i><span>${esc(r.g.name)}</span><small>${esc(c.label)}</small></button>`}).join('');
 }
 $('svIn').addEventListener('input',()=>{sv.pick=null;renderSug()});
@@ -5228,8 +5290,11 @@ $('svIn').addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault
 $('svSug').onclick=ev=>{const b=ev.target.closest('[data-sg]');if(!b)return;const g=BYID[b.dataset.sg];if(!g)return;
   sv.pick=g.id; sv.cat=g.cat; $('svIn').value=g.name; $('svIn').blur(); paintSvCat(); renderSug()};
 function addAccessory(){
-  const e=accFor, name=$('svIn').value.trim(); if(!e)return closeSave();
+  const e=accFor; let name=$('svIn').value.trim(); if(!e)return closeSave();
   if(!name){$('svIn').focus();toast('Type a name for the accessory');return}
+  const fs=frameSize(e); if(fs&&!accOk(e,'rags',name)){   /* a frame only takes rags of its own size */
+    if(/^\d+x\d+\b/.test(name)){toast(`This frame takes ${fs} rags only`);return} name=fs+' '+name; sv.cat='rags'}
+  if(!accOk(e,sv.cat,name)){toast(sv.cat==='gen'?'Batteries only — not generators':'Pick an accessory category');return}
   const {cat,sel}=sv, sid=slug(name), light=!e.custom&&BYID[e.id];
   if(sel.size){
     catalogs.forEach(c=>{ if(!sel.has(c.id))return; c.add=c.add||[];
@@ -5245,8 +5310,93 @@ function addAccessory(){
   const n=sel.size; closeSave(); save(); builtFor=null; renderItem();
   toast(n?`Added ${name} · saved to ${n} catalog${n===1?'':'s'}`:`Added ${name}`);
 }
-function paintSvCat(){const b=$('svCat'),c=CATS[sv.cat]||CATS.other;b.style.setProperty('--k',c.c);b.querySelector('b').textContent=c.label}
-$('svCat').onclick=()=>openPick(sv.cat,id=>{sv.cat=id;paintSvCat()});
+function paintSvCat(){const b=$('svCat'),c=CATS[sv.cat]||CATS.other;b.style.setProperty('--k',c.c);b.querySelector('b').textContent=c.label;renderSpec()}
+/* ----- New item: the details that matter for its category -----
+   LED / HMI / Tungsten: which volts it runs on (any of 120, 208, 240), watts and amps (they follow each other); saved with the light,
+   so AMPS fills them in. Dimmers / Distro & Connectors / Cable: a capacity limit. Generators & Batteries: which one, and its capacity. */
+const SPEC_CAP=['dim','distro','cable'], GEN_U=['W','kW','kVA'], BAT_U=['Ah','mAh','Wh','kWh'];
+const svLowV=vo=>vo&1?120:vo&2?208:240;   /* amps are counted at the lowest volts it runs on */
+function renderSpec(){
+  const box=$('svSpec'); if(!box)return; if(!sv||sv.acc){box.innerHTML='';return}
+  const k=(CATS[sv.cat]||CATS.other).c, seg=(attr,opts,cur)=>`<div class="seg" style="--k:${k}">${opts.map(o=>`<button type="button" data-${attr}="${o[0]}" class="${cur(o[0])?'on':''}">${o[1]}</button>`).join('')}</div>`;
+  const num=(key,label,ph)=>`<label><span>${label}</span><input class="svin" data-svk="${key}" inputmode="decimal" enterkeyhint="done" placeholder="${ph}" value="${esc(sv[key]||'')}"></label>`;
+  if(LIGHT_CATS.includes(sv.cat)){
+    box.innerHTML=`<div class="sl">Runs on<small> · tap each one it can take</small></div>${seg('svvo',[[1,'120V'],[2,'208V'],[4,'240V']],b=>sv.vo&b)}
+      <div class="row" style="margin-top:12px">${num('w','Watts','e.g. 1200')}${num('a','Amps at '+svLowV(sv.vo)+'V','e.g. 10')}</div>
+      <div class="hint">Fill in either one and the other follows. AMPS uses these when you add this light there.</div>`;
+  }else if(SPEC_CAP.includes(sv.cat)){
+    box.innerHTML=`${sv.cat==='dim'?`<div class="sl">Runs on<small> · tap each one it can take</small></div>${seg('svvo',[[1,'120V'],[2,'208V'],[4,'240V']],b=>sv.vo&b)}`:''}<div class="sl">Capacity limit</div><div class="row">${num('cap','Most it can carry','e.g. 100')}${sv.cat==='dim'?seg('svcu',[['A','A'],['W','W']],u=>sv.cu===u):seg('svcu',[['A','A']],()=>true)}</div>`;
+  }else if(sv.cat==='gen'){
+    const g=sv.gk==='gen';
+    box.innerHTML=`<div class="sl">Which is it?</div>${seg('svgk',[['gen','Generator'],['bat','Battery']],x=>sv.gk===x)}
+      <div class="sl">Capacity</div><div class="row">${num('cap',g?'Rating':'Capacity',g?'e.g. 100':'e.g. 150')}${g?seg('svgu',GEN_U.map(u=>[u,u]),u=>sv.gu===u):seg('svbu',BAT_U.map(u=>[u,u]),u=>sv.bu===u)}</div>`;
+  }else box.innerHTML='';
+}
+$('svSpec').addEventListener('click',ev=>{const b=ev.target.closest('button'); if(!b||!sv)return; const d=b.dataset;
+  if(d.svvo){const nv=sv.vo^+d.svvo; if(!nv){toast('It has to run on at least one');return} sv.vo=nv; const w=parseFloat(sv.w); if(w>0)sv.a=amF(w/svLowV(nv))}
+  else if(d.svcu)sv.cu=d.svcu; else if(d.svgk)sv.gk=d.svgk; else if(d.svgu)sv.gu=d.svgu; else if(d.svbu)sv.bu=d.svbu; else return;
+  renderSpec()});
+$('svSpec').addEventListener('input',ev=>{const k=ev.target.dataset.svk; if(!k||!sv)return; sv[k]=ev.target.value;
+  if(k==='w'||k==='a'){const n=parseFloat(ev.target.value), V=svLowV(sv.vo); if(n>0){if(k==='w')sv.a=amF(n/V); else sv.w=String(Math.round(n*V)); const o=$('svSpec').querySelector(`[data-svk="${k==='w'?'a':'w'}"]`); if(o)o.value=k==='w'?sv.a:sv.w}}});
+$('svSpec').addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.matches('input')){ev.preventDefault();ev.target.blur()}});
+/* what was typed, as it's kept on the item: null when there's nothing to keep */
+function svSpecOut(){const n=parseFloat(sv.cap);
+  if(LIGHT_CATS.includes(sv.cat)){const w=parseFloat(sv.w), a=parseFloat(sv.a); return {vo:sv.vo, w:w>0?Math.round(w):(a>0?Math.round(a*svLowV(sv.vo)):0), a:a>0?a:0}}
+  if(sv.cat==='dim'){const o={}; if(n>0){o.cap=n;o.u=sv.cu} if(sv.vo!==7)o.vo=sv.vo; return Object.keys(o).length?o:null}   /* dimmers: capacity and the volts it runs on */
+  if(SPEC_CAP.includes(sv.cat))return n>0?{cap:n,u:'A'}:null;
+  if(sv.cat==='gen')return n>0?{kind:sv.gk,cap:n,u:sv.gk==='gen'?sv.gu:sv.bu}:{kind:sv.gk};
+  return null}
+/* ----- change those details later: a button in the item's menu opens the same fields ----- */
+const specKind=cat=>LIGHT_CATS.includes(cat)?'light':SPEC_CAP.includes(cat)?'cap':cat==='gen'?'gen':'';
+function specOf(e){   /* what's saved for this item now */
+  const nm=info(e).name, cat=info(e).cat;
+  if(specKind(cat)==='light'){const m=myLight(nm)||{}, pw=!e.custom&&PWRBY[e.id]; const vo=m.vo||(!e.custom&&VOLTBY[e.id])||7, w=m.w||(pw&&pw[0])||0;
+    return {vo,w,a:m.a||(w?Math.round(w/svLowV(vo)*10)/10:0)}}
+  let s=e.spec; if(!s&&!e.custom)catalogs.some(c=>(c.add||[]).some(a=>{if(slug(a.name)===e.id&&a.spec){s=a.spec;return true}})); return s||null}
+function paintISpec(e){
+  let k=''; try{k=specKind(info(e).cat)}catch(x){}
+  const b=$('iSpec'); b.hidden=!k; if(!k)return;
+  $('iSpecT').textContent=k==='light'?'Power details':k==='cap'?(info(e).cat==='dim'?'Volts & capacity':'Capacity limit'):'Generator or battery';
+  let line=''; try{if(k==='light'){const s=specOf(e); line=[s.w?s.w.toLocaleString('en-US')+' W':'',s.w||s.vo!==7?amVLbl(s.vo):''].filter(Boolean).join(' · ')} else line=specLine(e)}catch(x){}
+  $('iSpecN').textContent=line||'tap to add';
+}
+function svShowSave(on){$('svCat').hidden=!on; $('svList').hidden=!on; document.querySelector('#saveSheet .svh').hidden=!on}
+$('iSpec').onclick=()=>{
+  const e=cur_e(); if(!e)return; const gi=info(e), s=specOf(e)||{};
+  sv={edit:e,name:gi.name,cat:gi.cat,sel:new Set(),vo:s.vo||7,w:s.w?String(s.w):'',a:s.a?amF(s.a):'',cap:s.cap?String(s.cap):'',cu:s.u==='W'?'W':'A',
+    gk:s.kind||'gen',gu:GEN_U.includes(s.u)?s.u:'kW',bu:BAT_U.includes(s.u)?s.u:'Ah'};
+  $('svHead').textContent=$('iSpecT').textContent; $('svName').hidden=true; $('svSug').innerHTML='';
+  const ni=$('svIn'); ni.hidden=false; ni.value=gi.name; ni.placeholder='Name'; ni.setAttribute('aria-label','Name');   /* rename it here too */
+  svShowSave(false); renderSpec(); $('svAdd').textContent='Save';
+  document.body.classList.add('savecat','accadd');
+};
+function renameGear(e,old,nn){   /* this project's item, your saved light, and the lights already in AMPS follow the new name */
+  if(e.custom)e.name=nn; else e.nameOv=nn;
+  const m=myLight(old); if(m&&!myLight(nn)){m.n=nn; saveMyLights()} else if(m&&slug(old)===slug(nn)){m.n=nn; saveMyLights()}
+  const A=P().amps; if(A&&A.locs)Object.values(A.locs).forEach(s=>{if(!s)return;
+    const all=[...(s.circuits||[]).flatMap(c=>c.items||[]),...Object.values(s.direct||{}).flat(),...(s.wide||[]).map(w=>w.item),...(s.loose||[])];
+    all.forEach(x=>{if(x&&(e.custom?!x.g&&slug(x.n)===slug(old):x.g===e.id))x.n=nn})});
+}
+function saveSpecEdit(){
+  const e=sv.edit, old=sv.name, nn=$('svIn').value.trim()||old, cat=sv.cat, k=specKind(cat), sp=svSpecOut(); closeSave();
+  if(nn!==old)renameGear(e,old,nn); const nm=nn;
+  if(k==='light'){const w=sp.w||0; let m=myLight(nm); if(!m){m={n:nm,w:0,vo:7,cat};myLights.push(m)} m.w=w; m.vo=sp.vo||7; m.a=sp.a||0; m.cat=cat; saveMyLights()}
+  else{
+    let inCat=false; catalogs.forEach(c=>(c.add||[]).forEach(a=>{if(e.custom?slug(a.name)===slug(old):slug(a.name)===e.id){if(sp)a.spec=sp; else delete a.spec; inCat=true}}));
+    if(inCat){saveCatalogs();buildCatalogs()}
+    if(sp)e.spec=sp; else delete e.spec;
+  }
+  save(); builtFor=null; renderItem(); renderLighting(); toast('Saved');
+}
+/* one short line for the EQ list */
+function specLine(e){try{return specLine0(e)}catch(x){return ''}}   /* the EQ list can draw before AMPS's helpers are set up */
+function specLine0(e){const nm=info(e).name, cat=info(e).cat;
+  if(LIGHT_CATS.includes(cat)){const m=myLight(nm); if(!m||!(m.w||m.vo!==7))return ''; return [m.w?m.w.toLocaleString('en-US')+' W':'', amVLbl(m.vo||7)].filter(Boolean).join(' · ')}
+  let s=e.spec; if(!s&&!e.custom)catalogs.some(c=>(c.add||[]).some(a=>{if(slug(a.name)===e.id&&a.spec){s=a.spec;return true}}));
+  if(!s)return ''; const cap=s.cap?(+s.cap).toLocaleString('en-US')+' '+s.u:'';
+  if(s.kind)return [s.kind==='bat'?'Battery':'Generator',cap].filter(Boolean).join(' · ');
+  return [cap?'Capacity '+cap:'',s.vo&&s.vo!==7?amVLbl(s.vo):''].filter(Boolean).join(' · ')}
+$('svCat').onclick=()=>openPick(sv.cat,id=>{sv.cat=id;paintSvCat()},sv.acc&&accFor?accCats(accFor):null);   /* an accessory: only the accessory categories */
 function renderSv(){
   $('svList').innerHTML=catalogs.map(c=>{const on=sv.sel.has(c.id);
     return `<div class="arow${on?' on':''}"><button class="atog" data-stog="${esc(c.id)}"><span class="chk">${on?CHECK:''}</span><span class="an">${esc(c.name)}</span></button></div>`}).join('');
@@ -5255,20 +5405,25 @@ function renderSv(){
 $('svList').onclick=ev=>{const t=ev.target.closest('[data-stog]');if(!t)return;const id=t.dataset.stog;sv.sel.has(id)?sv.sel.delete(id):sv.sel.add(id);renderSv()};
 $('svAdd').onclick=()=>{
   if(sv.acc){addAccessory();return}
-  const {name,cat,sel}=sv; closeSave();
-  if(!sel.size){addCustom(name,cat);return}
+  if(sv.edit){saveSpecEdit();return}
+  const name=$('svIn').value.trim(); if(!name){$('svIn').focus();toast('Type a name for it');return}
+  const {cat,sel}=sv, spec=svSpecOut(); closeSave();
+  if(spec&&LIGHT_CATS.includes(cat))keepMyLight(name,spec.w,spec.vo,cat);   /* a light's volts and watts, for AMPS and every project */
+  const keep=spec&&!LIGHT_CATS.includes(cat)?spec:null;
+  if(!sel.size){addCustom(name,cat,keep);return}
   const sid=slug(name);
-  catalogs.forEach(c=>{if(sel.has(c.id)){c.add=c.add||[]; if(!c.add.some(a=>slug(a.name)===sid))c.add.push({name,cat})}});
+  catalogs.forEach(c=>{if(sel.has(c.id)){c.add=c.add||[]; const had=c.add.find(a=>slug(a.name)===sid); if(!had)c.add.push(keep?{name,cat,spec:keep}:{name,cat}); else if(keep)had.spec=keep}});
   saveCatalogs(); buildCatalogs();
-  if(BYID[sid]){addGear(sid);toast(`Added ${name} · saved to ${sel.size} catalog${sel.size===1?'':'s'}`)} else addCustom(name,cat);
+  if(BYID[sid]){addGear(sid);toast(`Added ${name} · saved to ${sel.size} catalog${sel.size===1?'':'s'}`)} else addCustom(name,cat,keep);
 };
 
 /* ----- category pick list: tap a category to choose it ----- */
 let pickCb=null;
-function openPick(curCat,cb){
+const pkCol=i=>`hsl(${Math.round((i*137.508+195)%360)} 95% 68%)`;   /* a different colour for every category, neighbours far apart */
+function openPick(curCat,cb,only){
   pickCb=cb;
-  $('pkGrid').innerHTML=CAT_ORDER.map(id=>{const c=CATS[id];
-    return `<button type="button" class="pk${id===curCat?' on':''}" data-pk="${esc(id)}" style="--k:${c.c}"><i></i>${esc(c.label)}</button>`}).join('');
+  $('pkGrid').innerHTML=CAT_ORDER.filter(id=>!only||only.includes(id)).map(id=>{const c=CATS[id];
+    return `<button type="button" class="pk${id===curCat?' on':''}" data-pk="${esc(id)}" style="--k:${pkCol(CAT_ORDER.indexOf(id))}"><i></i>${esc(c.label)}</button>`}).join('');
   $('pickSheet').querySelector('.sbody').scrollTop=0;
   document.body.classList.add('catpick');
   const on=$('pkGrid').querySelector('.pk.on'); if(on)requestAnimationFrame(()=>on.scrollIntoView({block:'center'}));
@@ -5283,7 +5438,7 @@ $('iCat').onclick=()=>{
   const e=cur_e(); if(!e)return; openPick(info(e).cat,nc=>setItemCat(e,nc));
 };
 function setItemCat(e,nc){
-  if(e.custom)e.cat=nc;
+  if(e.custom){e.cat=nc; if(LIGHT_CATS.includes(nc))keepMyLight(e.name,0,0,nc)}
   else{
     let mine=false; catalogs.forEach(c=>(c.add||[]).forEach(a=>{if(slug(a.name)===e.id){a.cat=nc;mine=true}}));
     if(mine){saveCatalogs();buildCatalogs()} e.catOv=nc;
@@ -5301,6 +5456,7 @@ function removeGear(id){
 $('lbody').onclick=e=>{
   if(Date.now()-swipedAt<400||Date.now()-swallowAt<500)return;   /* the tap that ended a swipe / closed a row */
   const a=e.target.closest('[data-add]');if(a){addGear(a.dataset.add);return}
+  const ml=e.target.closest('[data-mylt]');if(ml){const m=myLight(ml.dataset.mylt); if(m)addCustom(m.n,m.cat||'led');return}
   if(e.target.closest('[data-custom]')){const n=$('q').value.trim();if(n)openSave(n);return}
   const d=e.target.closest('[data-del]');if(d){removeGear(d.dataset.del);return}
   const o=e.target.closest('[data-open]');
@@ -5417,8 +5573,9 @@ function accRows(e){
      plus anything already ticked or added by hand */
   const pc=projCats(), use=pc.filter(id=>catalogs.some(c=>c.id===id));
   const inUse=a=>{const g=BYID[a];return !g||!use.length||use.some(id=>g.cats.has(id))};
-  const base=(info(e).acc||[]).filter(a=>inUse(a)||(e.acc&&e.acc[a]>0));
-  return [...base,...(e.xacc||[]).filter(k=>!base.includes(k))]}
+  const ticked=a=>e.acc&&e.acc[a]>0, fits=a=>{const g=BYID[a]; return !g||accOk(e,g.cat,g.name)};   /* hand-typed ones are checked when added */
+  const base=(info(e).acc||[]).filter(a=>(inUse(a)&&fits(a))||ticked(a));
+  return [...base,...(e.xacc||[]).filter(k=>!base.includes(k)&&(fits(k)||ticked(k)))]}
 /* notes: saved as you type; the box grows to fit */
 let noteT=0;
 function fitNote(){const t=$('iNote');t.style.height='auto';t.style.height=Math.max(58,t.scrollHeight+3)+'px'}
@@ -5436,7 +5593,9 @@ function renderItem(){
   if(builtFor!==e){
     builtFor=e;
     $('iCat').innerHTML=esc(c.label)+'<small> · tap to change</small>'; $('iCat').style.color=c.c; $('iName').textContent=gi.name;
-    $('iNote').value=e.note||''; fitNote();
+    $('iNote').value=e.note||''; fitNote(); paintISpec(e);
+    $('accWrap').hidden=!canAcc(e)&&!accRows(e).length;   /* accessories: lights, Other, and frames (same-size rags) */
+    {const fr=!!frameSize(e); $('accAdd').textContent=fr?'+ Add rags':'+ Add accessory'; $('accWrap').querySelector('h2').textContent=fr?'Rags':'Accessories'}
     /* a truck package lists what's in it, folded up until tapped */
     const pk=PACKAGES[gi.name]; $('pkgWrap').hidden=!pk; $('pkgList').hidden=true; $('pkgTog').setAttribute('aria-expanded','false');
     if(pk){ $('pkgN').textContent=pk.reduce((s,x)=>s+x.rows.length,0)+' items';
@@ -6304,6 +6463,8 @@ async function cloudPush(){
     if(pushedTs!==ts){await CLOUD.doc(base+'/rolodex').set({list:JSON.parse(JSON.stringify(rolodex)),ts:+ts});pushedTs=ts}
     const cts=store.get(CTS)||'0';
     if(pushedCTs!==cts){await CLOUD.doc(base+'/catalogs').set({list:JSON.parse(JSON.stringify(catalogs)),ts:+cts});pushedCTs=cts}
+    const mts=store.get(MLTS)||'0';   /* your own AMPS lights */
+    if(pushedMTs!==mts&&mts!=='0'){await CLOUD.doc(base+'/lights').set({list:JSON.parse(JSON.stringify(myLights)),ts:+mts});pushedMTs=mts}
     const gts=store.get(GTS)||'0';   /* coins + Light Cards */
     if(pushedGTs!==gts&&gts!=='0'){await CLOUD.doc(base+'/game').set({g:JSON.parse(JSON.stringify(G)),ts:+gts});pushedGTs=gts}
     const col=CLOUD.doc(base+'/app').collection('projects'), ids=new Set();
@@ -6332,6 +6493,10 @@ async function cloudInit(attempt){
       if(sts>lts2&&list.length){catalogs=JSON.parse(JSON.stringify(list)); ensureBuiltins();
         store.set(CKEY,JSON.stringify(catalogs)); store.set(CTS,String(sts)); pushedCTs=String(sts); buildCatalogs(); if(!lvEl.hidden)renderLighting()}
       else if(sts===lts2)pushedCTs=String(lts2) }
+    const ms=await CLOUD.doc(base+'/lights').get();   /* your own AMPS lights: newest copy wins */
+    if(ms.exists){ const d=ms.data()||{}, sts=+d.ts||0, lts4=+store.get(MLTS)||0, list=Array.isArray(d.list)?d.list:[];
+      if(sts>lts4){myLights=JSON.parse(JSON.stringify(list)); store.set(MLKEY,JSON.stringify(myLights)); store.set(MLTS,String(sts)); pushedMTs=String(sts)}
+      else if(sts===lts4)pushedMTs=String(lts4) }
     const gs=await CLOUD.doc(base+'/game').get();   /* coins + Light Cards: newest copy wins */
     if(gs.exists){ const d=gs.data()||{}, sts=+d.ts||0, lts3=+store.get(GTS)||0;
       if(sts>lts3&&d.g&&typeof d.g==='object'){G=gameFix(JSON.parse(JSON.stringify(d.g))); store.set(GKEY,JSON.stringify(G)); store.set(GTS,String(sts)); pushedGTs=String(sts); paintCoins(); if(!$('cards').hidden)renderCards()}
@@ -6704,6 +6869,20 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-clr]'); if
    Locations are the project's NOTES locations. Wattages come from Catalog Builder's light data (max watts). */
 const PWR={"Aputure STORM XT52":[5600,0],"Aputure STORM 1200x":[1550,0],"Aputure MC Pro (8-Light Kit)":[7,0],"Aputure MT Pro 12\"":[9,0],"ARRI SkyPanel S120-C":[400,0],"ARRI SkyPanel S360-C":[1500,0],"ARRI SkyPanel S60-C":[400,0],"ARRI SkyPanel S30-C":[200,0],"Astera Titan Tube (4-Light Kit)":[48,0],"Astera Titan Tube (8-Light Kit)":[48,0],"Astera Helios (4-Light Kit)":[24,0],"Astera Helios (8-Light Kit)":[24,0],"Astera AX5 (4-Light Kit)":[45,0],"Astera AX5 (8-Light Kit)":[45,0],"Astera PixelBrick (8-Light Kit)":[20,0],"Astera NYX (8-Light Kit)":[10,0],"Astera LunaBulb (8-Light Kit)":[4.25,0],"Creamsource Vortex 8":[650,0],"DMG DASH":[10,0],"Fiilex G3 Color Ellipsoidal":[90,0],"Fiilex Q5 Color Fresnel":[175,0],"Fiilex Q8 Color Fresnel":[320,0],"Fiilex Q10 Color Fresnel":[900,0],"LiteGear LiteMat 8 Plus DUO":[400,0],"LiteGear LiteMat 4 Plus DUO":[200,1],"LiteGear LiteMat 2L Plus DUO":[100,0],"LiteGear LiteMat 8 SPECTRUM":[400,0],"LiteGear LiteMat 4 SPECTRUM":[200,0],"LiteGear LiteMat 2L SPECTRUM":[100,0],"LiteGear LiteMat 2 SPECTRUM":[100,0],"LiteGear LiteMat 1 SPECTRUM":[50,0],"Martin Atomic 3000 LED Strobe":[740,0],"Nanlite Forza 720B":[800,0],"Nanlite Forza 60C":[88,0],"Nanlux 5000B":[5000,0],"Nanlux Evoke 2400B":[2400,0],"Nanlux Evoke 1200B":[1200,0],"Nanlux Evoke 900C":[940,0],"Nanlux Evoke 600C":[600,0],"Nanlux Evoke 150C":[150,0],"2\u0027 Quasar Science X-Crossfade":[25,0],"4\u0027 Quasar Science X-Crossfade":[50,0],"ARRI ARRIMAX 18K (1000Hz ballast)":[18000,1],"LTM 18K Fresnel (300Hz ballast)":[18000,1],"Filmgear F9K (M90-style, 300Hz ballast)":[9000,1],"ARRI M40 (1000Hz ballast)":[4000,0],"Filmgear F4K (M40-style, 300Hz ballast)":[4000,0],"ARRI M18 (1000Hz ballast)":[1800,0],"K5600 Joker 1600W (1000Hz ballast)":[1600,0],"K5600 Joker 800W (1000Hz ballast)":[800,0],"K5600 Joker 400W (300Hz ballast)":[400,0],"Jo-leko 400w HMI (300hz Ballast)":[400,0],"Jo-leko 800w HMI (1000hz Ballast)":[800,0],"Jo-leko 1600w HMI (1000hz Ballast)":[1600,0],"20K Fresnel":[20000,1],"12K Fresnel":[12000,0],"5K Fresnel":[5000,0],"2K Open Face":[2000,0],"2K Fresnel":[2000,0],"1K Fresnel":[1000,0],"750W Open Face":[750,0],"650W Fresnel":[650,0],"300W Fresnel":[300,0],"150W Fresnel":[150,0],"1K PAR 64":[1000,0],"Source Four Leko":[750,0],"Dedo 4-Light Kit":[150,0],"30\" Jem Ball Kit":[1500,0],"22\" Jem Ball Kit":[1000,0],"ARRI SkyPanel X21":[800,0],"ARRI L7-C Fresnel":[220,0],"Creamsource Vortex 4":[325,0],"Creamsource Micro Colour":[80,0],"Creamsource Sky 1.2K":[1200,0],"Aputure LS 1200d Pro":[1440,0],"Aputure LS 600c Pro":[720,0],"Aputure LS 600d Pro":[720,0],"Aputure LS 300x":[350,0],"Aputure LS C300d II":[350,0],"Aputure LS 60d":[90,0],"Aputure MC":[5,0],"Aputure Nova P300c":[360,0],"Nanlux Evoke 1200 (Daylight)":[1200,0],"Nanlux Dyno 650C":[700,0],"Nanlux Dyno 1200C":[1400,0],"Nanlite Forza 60C (3-Light Kit)":[88,0],"Nanlite PavoTube II 30XR (4-Light Kit)":[70,0],"DMG DASH (4-Light Kit)":[10,0],"LiteGear LiteMat 2 Plus DUO":[100,0],"LiteGear LiteMat 2 (Original)":[100,0],"Litepanels Gemini 2x1 Soft":[325,0],"Litepanels Gemini 1x1 Soft":[200,0],"Litepanels Caliber (3-Light Kit)":[17,0],"Litepanels Astra 1x1":[105,0],"Litepanels 1x1 Bi-Color":[45,0],"Litepanels Mini Ringlight":[40,0],"ETC ColorSource Spot":[185,0],"Kino Flo FreeStyle 4 LED (DMX)":[150,0],"Kino Flo Select 30":[150,0],"Kino Flo Select 20":[150,0],"Kino Flo Celeb 200":[100,0],"Kino Flo Diva-Lite 400":[216,0],"Kino Flo 4ft 4-Bank":[600,0],"Kino Flo 2ft 4-Bank":[420,0],"Kino Flo 4ft 2-Bank":[156,0],"Kino Flo 2ft 2-Bank":[144,0],"Kino Flo 4ft Single":[72,0],"Kino Flo 2ft Single":[72,0],"Kino Flo 8ft Mega Double":[264,0],"18K HMI Fresnel":[18000,1],"12K HMI Fresnel":[12000,1],"6K HMI Fresnel":[6000,1],"4K HMI Fresnel":[4000,0],"2.5K HMI Fresnel":[2500,0],"1.2K HMI Fresnel":[1200,0],"575W HMI Fresnel":[575,0],"200W HMI Fresnel":[200,0],"12K HMI PAR":[12000,1],"6K HMI PAR":[6000,1],"4K HMI PAR":[4000,0],"2.5K HMI PAR":[2500,0],"1.2K HMI PAR":[1200,0],"575W HMI PAR":[575,0],"ARRI M90 (9K HMI)":[9000,1],"K5600 Joker 200W":[200,0],"K5600 Joker-Bug Bron 800W (Weather Resistant)":[800,0],"Desisti Sungun 200W HMI":[200,0],"Xenotech Britelite 4K Xenon":[4000,0],"10K Big Eye Tener":[10000,0],"10K Baby Tener":[10000,0],"1K Baby 407 Fresnel":[1000,0],"1K Baby Baby Fresnel":[1000,0],"1K Open Face (Mickey)":[1000,0],"1K Molette":[1000,0],"650W Tweenie Fresnel":[650,0],"300W Betweenie Fresnel":[300,0],"200W Inbetweenie Fresnel":[200,0],"200W Midget Fresnel":[200,0],"200W Mini Fresnel":[200,0],"100W Pepper Fresnel":[100,0],"12-Light Molefay (7.8K)":[7800,0],"4-Light Molefay (2.6K)":[2600,0],"2-Light Molefay (1.3K)":[1300,0],"1-Light Molefay (650W)":[650,0],"24-Light Dino (24K Maxi Brute)":[24000,0],"9-Light Dino (9K Maxi Brute)":[9000,0],"6-Light Molepar (6K)":[6000,0],"Ruby 7 (7K)":[7000,0],"1K Rock \u0026 Roll PAR Can":[1000,0],"5K Sky Pan":[5000,0],"2K Sky Pan":[2000,0],"4K Studio Softlight":[4000,0],"4K Baby Softlight":[4000,0],"2K Zip Softlight":[2000,0],"750W Zip Softlight":[750,0],"420W Zip Softlight":[420,0],"1K Nooklite":[1000,0],"750W Nooklite":[750,0],"500W Nooklite":[500,0],"Source Four Leko 750W":[750,0],"100W Clamp Light":[100,0],"Cineo Maverick":[135,0],"Chroma-Q Studio Force II 72":[800,0],"Chroma-Q Space Force":[333,0],"Sumolight SumoMax":[1350,0],"Creamsource Vortex 24":[1950,0],"DMG SL1 Mix":[200,0],"DMG Maxi Mix":[360,0],"LRX Scorpion 36-Light (Automated Stirrup)":[23400,0]};   /* light name -> [max watts, 1 = runs on 220 V only] */
 const PWRBY={}; Object.keys(PWR).forEach(n=>{PWRBY[slug(n)]=PWR[n]});
+/* the voltages a light can run on, as bits: 1 = 120 V, 2 = 208 V, 4 = 240 V. From Catalog Builder's input voltage for each light;
+   only lights that can't run on all three are listed (1 = 120 V only, 6 = 208/240 V only). Anything not listed offers all three. */
+const VOLT={"2\u0027 Quasar Science X-Crossfade":1,"4\u0027 Quasar Science X-Crossfade":1,"ARRI ARRIMAX 18K (1000Hz ballast)":6,"LTM 18K Fresnel (300Hz ballast)":6,"Filmgear F9K (M90-style, 300Hz ballast)":6,"20K Fresnel":6,"12K Fresnel":1,"2K Open Face":1,"2K Fresnel":1,"1K Fresnel":1,"750W Open Face":1,"Dedo 4-Light Kit":1,"Kino Flo 4ft 2-Bank":1,"Kino Flo 2ft 2-Bank":1,"Kino Flo 4ft Single":1,"Kino Flo 2ft Single":1,"18K HMI Fresnel":6,"12K HMI Fresnel":6,"6K HMI Fresnel":6,"12K HMI PAR":6,"6K HMI PAR":6,"ARRI M90 (9K HMI)":6,"12-Light Molefay (7.8K)":1,"4-Light Molefay (2.6K)":1,"2-Light Molefay (1.3K)":1,"1-Light Molefay (650W)":1,"1K Rock \u0026 Roll PAR Can":1,"Source Four Leko 750W":1};
+const VOLTBY={}; Object.keys(VOLT).forEach(n=>{VOLTBY[slug(n)]=VOLT[n]});
+/* your own lights: added in AMPS once, kept for every project (on this device, in the backup and the cloud copy). [{n, w, vo}] */
+const MLKEY='gt.myLights', MLTS='gt.myLightsTs';
+var myLights=[]; try{myLights=JSON.parse(store.get(MLKEY)||'[]')||[]}catch(e){myLights=[]} if(!Array.isArray(myLights))myLights=[];
+function saveMyLights(){store.set(MLKEY,JSON.stringify(myLights));store.set(MLTS,String(Date.now()));cloudSoon()}
+const myLight=n=>myLights.find(m=>slug(m.n)===slug(n));
+/* one list for the whole app: a light you add yourself in EQ or AMPS lands here, so the other screen and every project can find it.
+   {n, w (watts, 0 = not known yet), vo (volts bits), cat ('led' | 'hmi' | 'tung')}. vo / cat left out = keep what's there. */
+const LIGHT_CATS=['led','hmi','tung'];
+function keepMyLight(n,w,vo,cat){n=String(n||'').trim(); if(!n)return; const m=myLight(n);
+  if(m){m.n=n; if(w>0)m.w=Math.round(w); if(vo)m.vo=vo; if(cat)m.cat=cat} else myLights.push({n,w:w>0?Math.round(w):0,vo:vo||7,cat:cat||'led'}); saveMyLights()}
 const AML=[{k:'R',n:'Red'},{k:'B',n:'Blue'},{k:'K',n:'Black'}], AMN={R:'Red',B:'Blue',K:'Black'};
 const AMSTOP=[[0,[61,255,168]],[.6,[255,210,63]],[.8,[255,138,61]],[1,[255,61,90]]];
 function amHeat(p){p=Math.max(0,Math.min(1,p||0));for(let i=1;i<AMSTOP.length;i++){const[a,ca]=AMSTOP[i-1],[b,cb]=AMSTOP[i];if(p<=b){const t=(p-a)/(b-a);return'rgb('+ca.map((v,j)=>Math.round(v+(cb[j]-v)*t)).join(',')+')'}}return'rgb(255,61,90)'}
@@ -6767,16 +6946,22 @@ const amA1=x=>amPaper()?amWof(x)/(x.v===220?200:100):(+x.a||0);   /* amps each, 
 const amIA=x=>amA1(x)*(+x.q||1), amSum=a=>a.reduce((t,x)=>t+amIA(x),0), amCL=c=>c.pp&&c.v!==220?c.items.reduce((t,x)=>t+amTot(x),0):c.v===220?c.items.reduce((t,x)=>t+amIA(x)*(x.v===220?1:.5),0):amSum(c.items);   /* on a 220 V circuit a 120 V light is split across its two legs */
 function amLeg(s,k){const st0=s.sets.find(x=>x.k===String(k).slice(1)); return (st0&&+st0.used||0)+s.circuits.filter(c=>c.legs.includes(k)).reduce((t,c)=>t+amCL(c),0)+amSum(s.direct[k])+s.wide.filter(w=>w.legs.includes(k)).reduce((t,w)=>t+amIA(w.item),0)}
 const amAmps=(w,v,s)=>w?w/(v===220?(amPh1(s)?240:208):120):0;   /* 220 V: on each leg, 208 V three phase / 240 V single */
-const amPw=(name,id)=>PWRBY[id]||PWRBY[slug(name)]||null;
+const amPw=(name,id)=>{const m=myLight(name); return m&&m.w?[m.w]:PWRBY[id]||PWRBY[slug(name)]||null};   /* watts you entered for a light win */
+const AMVB={120:1,208:2,240:4};   /* volts -> bit */
+const amVO=(name,id)=>{const m=myLight(name); return m?(m.vo||7):(VOLTBY[id]||VOLTBY[slug(name)]||7)};   /* volts you picked for a light win */
+const amVOx=x=>x.vo||amVO(x.n,x.g||'x:');   /* an item's voltages (saved on it for your own lights) */
+function amVDef(vo,s){   /* the volts a light starts on: 120 if it can, else 208 on three phase / 240 on single phase */
+  if(vo&1)return 120; const want=amPh1(s)?240:208; return vo&AMVB[want]?want:(vo&2?208:240)}
+const amVLbl=vo=>[120,208,240].filter(v=>vo&AMVB[v]).join('/')+'V';
 
 const amMeter=(a,cap)=>`<div class="ammeter"><i style="width:${cap?Math.min(100,a/cap*100):0}%;background:${amHeat(cap?a/cap:0)}"></i></div>`;
 const amAmpT=(a,cap,sfx='')=>`<span class="amamp${cap&&a/cap>=.95?' amhot':''}" style="color:${amHeat(cap?a/cap:0)}">${amF(a)}<small> / ${cap}A${sfx}</small></span>`;
 const amTot=x=>amPaper()?amWof(x)*(+x.q||1)/100:x.v===220?(x.w?x.w*(+x.q||1)/120:amIA(x)*amVV(x)/120):amIA(x);   /* a 220 V light's total amps = watts / 120 (each leg carries watts / volts) */
 const amSw=(k,h,cls='')=>`<div class="amsw${cls}" data-amsw="${k}"><button type="button" class="amdel" data-amdel="${k}" tabindex="-1">Delete</button>${h}</div>`;
 const amPill=x=>amSw('i:'+x.id,amPill0(x));
-const amPill0=x=>`<div class="ampill${x.v===220?' hl':''}" data-dg="i:${x.id}" data-amit="${x.id}"><span class="n">${esc(x.n)}</span><span class="r"><span class="amq${x.q>1?'':' one'}">×${x.q}</span><b>${amF(amTot(x))}A</b></span></div>`;
+const amPill0=x=>`<div class="ampill${x.v===220?' hl':''}" data-dg="i:${x.id}" data-amit="${x.id}"><span class="n">${esc(x.n)}</span><span class="r"><span class="amq${x.q>1?'':' one'}">×${x.q}</span><b>${x.v===220?amF(amIA(x))+'A<small> each leg</small>':amF(amTot(x))+'A'}</b></span></div>`;
 const amWide=x=>amSw('i:'+x.id,amWide0(x));
-const amWide0=x=>`<div class="amwide" data-dg="i:${x.id}" data-amit="${x.id}"><span class="amq">×${x.q}</span><span class="t2"><span class="n">${esc(x.n)}</span><small>220V · ${amF(amIA(x))}A each leg · ${amF(amTot(x))}A total</small></span></div>`;
+const amWide0=x=>`<div class="amwide" data-dg="i:${x.id}" data-amit="${x.id}"><span class="amq">×${x.q}</span><span class="t2"><span class="n">${esc(x.n)}</span><small>${amVV(x,amLoc()&&amS(amLoc()))}V · ${amF(amIA(x))}A each leg</small></span></div>`;
 const AMCH=/ · ch (\d+)$/;
 function amPk(c){   /* which pack a channel belongs to (channels added before packs were grouped get one now) */
   if(c.pk)return c.pk; if(!c.dimId||!AMCH.test(c.n))return '';
@@ -7008,8 +7193,8 @@ function amPDF(){
   const row=(ind,label,right,col,b,sz=10)=>{need(15); y-=14; const rw=right?strW(right,sz,b):0;
     doc.txt(M+ind,y,fit(label,sz,TW-ind-rw-14,b),sz,b,DARK); if(right)doc.txt(PW-M-rw,y,right,sz,b,col||DARK)};
   const head=(label,col)=>{need(34); y-=20; if(col){doc.box(M,y-0.5,7,7,col); doc.txt(M+12,y,label,9.5,true,DARK)} else doc.txt(M,y,label,9.5,true,DARK); y-=2};
-  const amtOf=x=>x.v===220?amF(amIA(x))+'A each leg  ·  '+amF(amTot(x))+'A total':amF(amTot(x))+'A';
-  const light=(ind,x,pre='')=>row(ind,pre+(x.q>1?x.q+' × ':'')+x.n+(x.v===220?'  (220V)':''),amtOf(x),GREY);
+  const amtOf=x=>x.v===220?amF(amIA(x))+'A each leg':amF(amTot(x))+'A';
+  const light=(ind,x,pre='')=>row(ind,pre+(x.q>1?x.q+' × ':'')+x.n+(x.v===220?'  ('+amVV(x)+'V)':''),amtOf(x),GREY);
   const circ=(ind,c,pre='')=>{const a=amCL(c); row(ind,pre+c.n+(c.pp?(c.p240?(c.v===220?'  ·  240V':'  ·  120V'):''):c.v===220&&!/220V/.test(c.n)?'  (220V)':''),amF(a)+' / '+c.cap+'A'+(c.v===220?' each leg':''),heat(a,c.cap),true);
     c.items.forEach(x=>light(ind+14,x)); if(!c.items.length){need(13);y-=12.5;doc.txt(M+ind+14,y,'No lights yet',9,false,GREY)}};
   np();
@@ -7105,8 +7290,9 @@ function amOpenLegs(){const L=amLoc(); if(!L)return; const s=amS(L), last=s.sets
 let amSh=null;
 function amOpen(st){amSh=st; amDraw(); document.body.classList.add('amsh'); setTimeout(fitH,60)}
 function closeAmps(){if(!document.body.classList.contains('amsh'))return; blurAll(); document.body.classList.remove('amsh'); amSh=null}
-function amOpenIt(id){const L=amLoc(); if(!L)return; const s=amS(L), f=amFind(s,id); if(!f)return; const w=s.wide.find(y=>y.item.id===id), vv=amVV(f.x,s);
-  amOpen({mode:'it',id,n:f.x.n,a:amF(f.x.a),v:f.x.v,vv,w:String(f.x.w||Math.round(f.x.a*vv)),q:f.x.q,pr:w?w.legs.join('+'):''})}
+function amOpenIt(id){const L=amLoc(); if(!L)return; const s=amS(L), f=amFind(s,id); if(!f)return; const w=s.wide.find(y=>y.item.id===id), vv0=amVV(f.x,s), vo=amVOx(f.x);
+  const W=f.x.w||Math.round(f.x.a*vv0), vv=vo&AMVB[vv0]?vv0:amVDef(vo,s);   /* a light saved at a voltage it can't run on (or the old 220) moves to one it can */
+  amOpen({mode:'it',id,n:f.x.n,a:amF(vv===vv0?f.x.a:W/vv),v:vv>=180?220:120,vv,vo,own:!f.x.g,cat:(myLight(f.x.n)||{}).cat||'led',w:String(W),q:f.x.q,pr:w?w.legs.join('+'):''})}
 function amOpenCk(id){const L=amLoc(); if(!L)return; const c=amS(L).circuits.find(y=>y.id===id); if(!c)return; amOpen({mode:'ck',id,n:c.n,cap:String(c.cap),v:c.v||120,pr:c.legs.length===2?c.legs.join('+'):''})}
 function amTg(s,tg){
   if(tg==='open')return {label:'open space',sub:'Not on a leg or circuit yet'};
@@ -7123,10 +7309,14 @@ function amPrLeg(s,S){   /* the leg a 220 V light is being added to, when its pa
   if(t==='l')return id; if(t==='c'){const c=s.circuits.find(y=>y.id===id); if(c&&c.legs.length===1)return c.legs[0]} return null;
 }
 const amPrSel=(s,S)=>{const k=amPrLeg(s,S); if(!k)return ''; if(!S.pr||!AMPRS(s).some(p=>p.join('+')===S.pr))S.pr=amAuto(s,k).join('+'); return S.pr};
-const AMVV=[120,208,220,240];
+const AMVV=[120,208,240];
 const amVV=(x,s)=>x.vv||(x.v===220?(amPh1(s)?240:208):120);   /* lights saved before volts were kept */
-const amFields=S=>`<div class="amsec">Volts</div><div class="amgrid four">${AMVV.map(n=>`<button type="button" class="amopt${S.vv===n?' on':''}${n>=180?' hlo':''}" data-amvv="${n}">${n}V<small>${n>=180?'2 legs':'1 leg'}</small></button>`).join('')}</div>
-  <div class="amrowf" style="margin-top:10px"><label class="amfld"><span>Watts each</span><input class="svin" id="amW" data-amk="w" inputmode="decimal" enterkeyhint="done" value="${esc(S.w)}" placeholder="0"></label><label class="amfld"><span>Amps each${S.v===220?' (per leg)':''}</span><input class="svin" id="amA" data-amk="a" inputmode="decimal" enterkeyhint="done" value="${esc(S.a)}" placeholder="0.0"></label></div>`;
+/* volts: only the ones this light can run on. Your own lights get a "Runs on" row first, to say which they can. */
+const amFields=S=>{const vo=S.vo||7, ok=AMVV.filter(n=>vo&AMVB[n]);
+  return `${S.own?`<div class="amsec">Type</div><div class="amgrid three">${[['led','LED'],['hmi','HMI'],['tung','Tungsten']].map(t=>`<button type="button" class="amopt${(S.cat||'led')===t[0]?' on':''}" data-amcat="${t[0]}">${t[1]}</button>`).join('')}</div>`:''}
+  ${S.own?`<div class="amsec">Runs on<small> · tap each one it can take</small></div><div class="amgrid three">${AMVV.map(n=>`<button type="button" class="amopt${vo&AMVB[n]?' on':''}" data-amvo="${AMVB[n]}" aria-pressed="${!!(vo&AMVB[n])}">${n}V</button>`).join('')}</div>`:''}
+  <div class="amsec">${S.own?'Running on':'Volts'}${!S.own&&ok.length<3?`<small> · this light runs on ${amVLbl(vo)}</small>`:''}</div><div class="amgrid ${ok.length===1?'one':ok.length===2?'two':'three'}">${ok.map(n=>`<button type="button" class="amopt${S.vv===n?' on':''}${n>=180?' hlo':''}" data-amvv="${n}">${n}V<small>${n>=180?'2 legs':'1 leg'}</small></button>`).join('')}</div>
+  <div class="amrowf" style="margin-top:10px"><label class="amfld"><span>Watts each</span><input class="svin" id="amW" data-amk="w" inputmode="decimal" enterkeyhint="done" value="${esc(S.w)}" placeholder="0"></label><label class="amfld"><span>Amps each${S.v===220?' (per leg)':''}</span><input class="svin" id="amA" data-amk="a" inputmode="decimal" enterkeyhint="done" value="${esc(S.a)}" placeholder="0.0"></label></div>`};
 const AMCK=[['15','15A',15,120],['20','20A',20,120],['60','60A',60,120],['100','100A',100,120],['220','100A 220V',100,220],['cu','Custom',0,120]];
 function amDraw(){
   const S=amSh, L=amLoc(), el=$('amSh'); if(!S||!L)return; const s=amS(L);
@@ -7141,8 +7331,18 @@ function amDraw(){
       ${amFields(S)}
       ${S.pr&&S.v===220&&AMPRS(s).length>1?amPrs(s,S.pr):''}
       ${amStep(S.q)}<div class="amprev" id="amPv"></div>
+      ${f.x.q>1?`<button type="button" class="amb full" data-amact="splitopen">Split ${f.x.q} across legs or circuits</button>`:''}
       <div class="amrowb"><button type="button" class="amb warn" data-amact="idel">Remove</button><button type="button" class="amb" data-amact="close">Cancel</button><button type="button" class="amb pri" data-amact="isave">Done</button></div>`;
     amPrev(); return}
+  if(S.mode==='split'){const f=amFind(s,S.id); if(!f||f.x.q<2){closeAmps();return}
+    const ts=amSplitTo(s,f.x,S.id); if(!ts.some(t=>t[0]===S.to))S.to=(ts[0]||[''])[0]; S.sq=Math.max(1,Math.min(f.x.q-1,S.sq||1));
+    el.innerHTML=`<h2>Split ${esc(f.x.n)}<small>${f.x.q} here now · move some of them somewhere else</small></h2>
+      <div class="amstep"><span>How many to move</span><button type="button" data-amsq="-1" aria-label="One fewer">−</button><output id="amSqo">${S.sq}</output><button type="button" data-amsq="1" aria-label="One more">+</button></div>
+      <div class="amprev" id="amSpv">${f.x.q-S.sq} stay · ${S.sq} move</div>
+      <div class="amsec">Move them to</div>
+      ${ts.length?`<div class="amgrid two">${ts.map(t=>`<button type="button" class="amopt${S.to===t[0]?' on':''}" data-amto="${esc(t[0])}">${t[1]}${t[2]?`<small>${t[2]}</small>`:''}</button>`).join('')}</div>`:'<div class="amprev">Add a set of legs or a circuit first.</div>'}
+      <div class="amrowb"><button type="button" class="amb" data-amact="close">Cancel</button><button type="button" class="amb pri" data-amact="splitgo"${ts.length?'':' disabled'}>Move ${S.sq}</button></div>`;
+    return}
   if(S.mode==='ck'){const c=s.circuits.find(y=>y.id===S.id); if(!c){closeAmps();return}
     el.innerHTML=`<h2>${c.pp?'Putt putt':c.dim?'Dimmer':'Circuit'}<small>${c.pp?amPPsub(c).replace('Putt putt · ',''):c.legs.length?c.legs.map(amN).join(' + '):'Not on a leg'} · ${c.items.length} light group${c.items.length===1?'':'s'}</small></h2>
       <label class="amfld"><span>Name</span><input class="svin" data-amk="n" value="${esc(S.n)}" maxlength="60" autocapitalize="words"></label>
@@ -7191,6 +7391,15 @@ function amDraw(){
       <div class="amprev">Removing a set moves its circuits and lights to open space.</div>`;
   }
 }
+/* where part of a light group can go: legs (or leg pairs for a two-leg light), circuits that can take it, or open space; never where it is now */
+function amSplitTo(s,x,id){
+  const w=s.wide.find(y=>y.item.id===id), f=amFind(s,id), here=w?'p:'+w.legs.join('+'):f?f.tg:'', two=x.v===220, out=[];
+  if(two)AMPRS(s).forEach(pr=>out.push(['p:'+pr.join('+'),amPN(pr),amF(amLeg(s,pr[0]))+' + '+amF(amLeg(s,pr[1]))+'A now']));
+  else amLegs(s).forEach(g=>out.push(['l:'+g.k,amN(g.k)+' leg',amF(amLeg(s,g.k))+'A now']));
+  s.circuits.forEach(c=>{if(two&&c.v!==220)return; out.push(['c:'+c.id,esc(c.n),amF(amCL(c))+' / '+c.cap+'A'])});
+  out.push(['open','Open space','']);
+  return out.filter(t=>t[0]!==here);
+}
 function amGenHint(){const S=amSh, h=$('amGh'); if(!h||!S)return; const r=parseFloat(S.r), c=parseFloat(S.cap);
   h.innerHTML=S.capEd?(c>0?`<b>${amF(c)}A on each leg</b>, from the amps you typed.`:'Type the amps per leg from the generator plate.')
     :r>0?`${r} ${S.u}${S.u==='kW'?' (counted at the usual 0.8 power factor)':''} at ${S.ph===1?'120/240V':'120/208V'} = <b>${S.cap}A on each leg</b> · calculated. If the plate says different, type its amps per leg.`
@@ -7200,13 +7409,17 @@ function amLib(){
   const S=amSh, box=$('amLib'); if(!box||!S)return;
   const s=amS(amLoc()), q=S.qt.trim(), toks=q.toLowerCase().split(/\s+/).filter(Boolean);
   const isL=c=>c==='led'||c==='hmi'||c==='tung', hit=t=>toks.every(k=>t.toLowerCase().includes(k));
-  const row=(key,n,pw)=>`<button type="button" class="amrow${S.sel===key?' on':''}${pw&&pw[1]?' hlb':''}" data-amsel="${esc(key)}"><span class="n">${esc(n)}</span><small>${pw?(pw[1]?'220V · '+amF(pw[0]/120)+'A total':amF(pw[0]/120)+'A'):'no wattage yet'}</small></button>`;
+  const row=(key,n,pw)=>{const vo=amVO(n,key), two=!(vo&1), V=amVDef(vo,s);
+    return `<button type="button" class="amrow${S.sel===key?' on':''}${two?' hlb':''}" data-amsel="${esc(key)}"><span class="n">${esc(n)}</span><small>${pw&&pw[0]?(two?amVLbl(vo)+' · '+amF(pw[0]/V)+'A each leg':amF(pw[0]/120)+'A'+(vo!==1&&vo!==7?' · '+amVLbl(vo):'')):'no wattage yet'}</small></button>`};
   const seen=new Set(); let h='';
-  const eq=lst().filter(e=>isL(info(e).cat)&&hit(info(e).name)).map(e=>{const nm=info(e).name, key=e.custom?'x:'+nm:e.id; seen.add(key); return row(key,nm,e.custom?null:amPw(nm,e.id))});
+  const mineW=n=>{const m=myLight(n); return m&&m.w?[m.w]:null};
+  const eq=lst().filter(e=>isL(info(e).cat)&&hit(info(e).name)).map(e=>{const nm=info(e).name, key=e.custom?'x:'+nm:e.id; seen.add(e.custom?'x:'+slug(nm):key); return row(key,nm,e.custom?mineW(nm):amPw(nm,e.id))});
   if(eq.length)h+=`<div class="amsec">On this job's EQ list</div>`+eq.join('');
+  const my=myLights.filter(m=>!seen.has('x:'+slug(m.n))&&!BYID[slug(m.n)]&&(!toks.length||hit(m.n)));
+  if(my.length)h+=`<div class="amsec">Your lights</div>`+my.map(m=>row('x:'+m.n,m.n,m.w?[m.w]:null)).join('');
   const all=GEAR.filter(g=>isL(g.cat)&&!seen.has(g.id)&&(!toks.length||hit(g.name+' '+g.al.join(' ')))).slice(0,toks.length?80:400);
   if(all.length)h+=`<div class="amsec">${toks.length?'Lights':'All lights'}</div>`+all.map(g=>row(g.id,g.name,amPw(g.name,g.id))).join('');
-  if(q&&!GEAR.some(g=>g.name.toLowerCase()===q.toLowerCase()))h+=`<button type="button" class="amrow" data-amsel="x:${esc(q)}"><span class="n">+ Add “${esc(q)}” as your own light</span><small>enter its amps</small></button>`;
+  if(q&&!GEAR.some(g=>g.name.toLowerCase()===q.toLowerCase())&&!myLight(q))h+=`<button type="button" class="amrow" data-amsel="x:${esc(q)}"><span class="n">+ Add “${esc(q)}” as your own light</span><small>its volts and watts · saved for next time</small></button>`;
   box.innerHTML=h||'<div class="amsec">No lights found</div>';
 }
 function amPick(){
@@ -7222,15 +7435,15 @@ function amPick(){
 function amPrev(){
   const S=amSh, pv=$('amPv'); if(!pv||!S)return;
   const s=amS(amLoc()), a=parseFloat(S.a)||0, tot=a*(S.q||1);
-  const W=parseFloat(S.w)||0, T=n=>W>0&&a>0?n/a*W/120:n*(S.vv||120)/120;   /* 220 V total = watts / 120 */
-  if(S.mode==='it'){pv.innerHTML=S.v===220?`${S.q} × ${amF(T(a))}A = <b>${amF(T(tot))}A total</b> · ${amF(tot)}A on each leg`:`${S.q} × ${amF(a)}A = <b>${amF(tot)}A</b>`;return}
+  /* a two-leg light shows only what it draws on each leg (no "total", which read as if it added up to more) */
+  if(S.mode==='it'){pv.innerHTML=S.v===220?`${S.q} × ${amF(a)}A = <b>${amF(tot)}A on each leg</b>`:`${S.q} × ${amF(a)}A = <b>${amF(tot)}A</b>`;return}
   if(!a){pv.textContent='Enter the amps for one light.';return}
   const ti=amTg(s,S.tg);
-  if(S.v===220&&s.sets.length&&S.tg!=='open'&&!(ti.c&&ti.c.legs.length!==1)){const leg=ti.leg||ti.c.legs[0], pr=amPrSel(s,S); pv.innerHTML=`220V: on <b>${amPN(pr?pr.split('+'):amAuto(s,leg))}</b>, ${amF(tot)}A on each`; return}
+  if(S.v===220&&s.sets.length&&S.tg!=='open'&&!(ti.c&&ti.c.legs.length!==1)){const leg=ti.leg||ti.c.legs[0], pr=amPrSel(s,S); pv.innerHTML=`${S.vv}V: on <b>${amPN(pr?pr.split('+'):amAuto(s,leg))}</b>, ${amF(tot)}A on each`; return}
   if(S.v===220){
     if(ti.c&&ti.c.v!==220){pv.textContent='220V lights can’t go on a 120V circuit; it will sit on its own.';return}
-    if(ti.c){const after=ti.cur+tot; pv.innerHTML=`${S.q} × ${amF(T(a))}A total → <b style="color:${amHeat(after/ti.cap)}">${amF(after)} / ${ti.cap}A each leg</b>${after>ti.cap?' · over capacity':''}`}
-    else pv.innerHTML=`${S.q} × ${amF(T(a))}A = <b>${amF(T(tot))}A total</b>`;
+    if(ti.c){const after=ti.cur+tot; pv.innerHTML=`${S.q} × ${amF(a)}A each leg → <b style="color:${amHeat(after/ti.cap)}">${amF(after)} / ${ti.cap}A each leg</b>${after>ti.cap?' · over capacity':''}`}
+    else pv.innerHTML=`${S.q} × ${amF(a)}A = <b>${amF(tot)}A on each leg</b>`;
     return}
   if(ti.cap){const e=ti.c&&ti.c.v===220, after=ti.cur+(e?tot/2:tot); pv.innerHTML=`${S.q} × ${amF(a)}A = ${amF(tot)}A → <b style="color:${amHeat(after/ti.cap)}">${amF(after)} / ${ti.cap}A${e?' each leg':''}</b>${after>ti.cap?' · over capacity':''}`}
   else pv.innerHTML=`${S.q} × ${amF(a)}A = <b>${amF(tot)}A</b>`;
@@ -7248,9 +7461,17 @@ $('amSh').addEventListener('click',e=>{
   const S=amSh, L=amLoc(); if(!S||!L)return; const s=amS(L);
   const sb=e.target.closest('[data-amsel]');
   if(sb){const key=sb.dataset.amsel, own=key.startsWith('x:'), g=own?null:BYID[key]; const e2=own?null:lst().find(x=>x.id===key);
-    S.sel=key; S.n=own?key.slice(2):(g?g.name:(e2&&info(e2).name)||key); const pw=own?null:amPw(S.n,key);
-    S.vv=pw&&pw[1]?(amPh1(s)?240:208):120; S.v=S.vv>=180?220:120; S.pr=''; S.w=pw?String(pw[0]):''; S.a=pw?amF(pw[0]/S.vv):''; S.q=1;
+    S.sel=key; S.n=own?key.slice(2):(g?g.name:(e2&&info(e2).name)||key); const m=own?myLight(S.n):null, pw=own?(m&&m.w?[m.w]:null):amPw(S.n,key);
+    if(m)S.n=m.n; S.own=own; S.cat=m&&m.cat||(e2&&LIGHT_CATS.includes(info(e2).cat)?info(e2).cat:(lst().find(x=>x.custom&&slug(x.name)===slug(S.n))||{}).cat)||'led'; if(!LIGHT_CATS.includes(S.cat))S.cat='led'; S.vo=amVO(S.n,key); S.vv=amVDef(S.vo,s); S.v=S.vv>=180?220:120; S.pr=''; S.w=pw?String(pw[0]):''; S.a=pw?amF(pw[0]/S.vv):''; S.q=1;
     if(S.a)blurAll(); amLib(); amPick(); if(!S.a)setTimeout(()=>{const a=$('amW'); if(a)a.focus()},60); return}
+  const ct=e.target.closest('[data-amcat]'); if(ct){S.cat=ct.dataset.amcat; if(S.mode==='add')amPick(); else amDraw(); return}
+  const vo=e.target.closest('[data-amvo]');
+  if(vo){const b=+vo.dataset.amvo, nv=(S.vo||7)^b; if(!nv){toast('It has to run on at least one');return} S.vo=nv;
+    if(!(nv&AMVB[S.vv])){const n=amVDef(nv,s), w=parseFloat(S.w), a=parseFloat(S.a), W=w>0?w:(a>0?a*(S.vv||120):0); S.vv=n; S.v=n>=180?220:120; if(W>0){S.w=String(Math.round(W)); S.a=amF(W/n)}}
+    if(S.mode==='add')amPick(); else amDraw(); return}
+  const sq=e.target.closest('[data-amsq]');
+  if(sq){const f=amFind(s,S.id); if(!f)return; S.sq=Math.max(1,Math.min(f.x.q-1,(S.sq||1)+(+sq.dataset.amsq))); amDraw(); return}
+  const to=e.target.closest('[data-amto]'); if(to){S.to=to.dataset.amto; amDraw(); return}
   const vb=e.target.closest('[data-amvv]');
   if(vb){const n=+vb.dataset.amvv, w=parseFloat(S.w), a=parseFloat(S.a), W=w>0?w:(a>0?a*(S.vv||120):0);
     S.vv=n; S.v=n>=180?220:120; if(W>0){S.w=String(Math.round(W)); S.a=amF(W/n)}
@@ -7281,12 +7502,20 @@ $('amSh').addEventListener('click',e=>{
   if(act==='close'){closeAmps();return}
   if(act==='add'){const a=parseFloat(S.a); if(!S.sel)return; if(!(a>0)){toast('Enter the amps for one light');return}
     const x={id:nid(),g:S.sel.startsWith('x:')?'':S.sel,n:S.n,a:Math.round(a*100)/100,v:S.v,vv:S.vv||120,w:Math.round(parseFloat(S.w)||a*(S.vv||120)),q:S.q||1};
+    if(!x.g){x.vo=S.vo||7; keepMyLight(x.n,x.w,x.vo,S.cat||'led')}   /* your own light is kept for next time, with its volts and watts */
+    eqFromAmps(x,S.cat);   /* and it goes on this job's EQ list too, if it isn't there yet */
     const pr=amPrSel(s,S), m=amPut(s,x,pr?'p:'+pr:S.tg); save(); closeAmps(); renderAmps(); toast(m||('Added '+(x.q>1?x.q+' × ':'')+x.n+(pr?' on '+amPN(pr.split('+')):''))); return}
   if(act==='isave'){const f=amFind(s,S.id); if(!f){closeAmps();return} const a=parseFloat(S.a);
-    f.x.n=S.n.trim()||f.x.n; if(a>0)f.x.a=Math.round(a*100)/100; f.x.q=S.q||1; f.x.vv=S.vv; {const w=parseFloat(S.w); if(w>0)f.x.w=Math.round(w)}
+    const old=f.x.n; f.x.n=S.n.trim()||f.x.n; if(a>0)f.x.a=Math.round(a*100)/100; f.x.q=S.q||1; f.x.vv=S.vv; {const w=parseFloat(S.w); if(w>0)f.x.w=Math.round(w)}
+    if(!f.x.g){f.x.vo=S.vo||7; const m=myLight(old); if(m&&slug(old)!==slug(f.x.n)&&!myLight(f.x.n))m.n=f.x.n; keepMyLight(f.x.n,f.x.w,f.x.vo,S.cat)}
     if(f.x.v!==S.v){const x=amTake(s,S.id); x.v=S.v; const m=amPut(s,x,f.tg); if(m)toast(m)}
     else if(S.pr){const w=s.wide.find(y=>y.item.id===S.id); if(w)w.legs=amOrd(S.pr.split('+'))}
     save(); closeAmps(); renderAmps(); return}
+  if(act==='splitopen'){const f=amFind(s,S.id); if(!f||f.x.q<2)return; amOpen({mode:'split',id:S.id,sq:Math.floor(f.x.q/2),to:''}); return}
+  if(act==='splitgo'){const f=amFind(s,S.id); if(!f||f.x.q<2||!S.to){closeAmps();return} const n=Math.max(1,Math.min(f.x.q-1,S.sq||1));
+    const snap=JSON.stringify(s), x=JSON.parse(JSON.stringify(f.x)); x.id=nid(); x.q=n; f.x.q-=n;
+    const lbl=(amSplitTo(s,f.x,S.id).find(t=>t[0]===S.to)||[0,'there'])[1], m=amPut(s,x,S.to); save(); closeAmps(); renderAmps();
+    amRemoved(L,snap,m||('Moved '+n+' × '+x.n+' to '+lbl.replace(/<[^>]+>/g,''))); return}
   if(act==='idel'){const snap=JSON.stringify(s), x=amTake(s,S.id); save(); closeAmps(); renderAmps(); if(x)amRemoved(L,snap,'Removed '+(x.q>1?x.q+' × ':'')+x.n); return}
   if(act==='csave'){const c=s.circuits.find(y=>y.id===S.id); if(!c){closeAmps();return} const cap=parseFloat(S.cap);
     c.n=S.n.trim()||c.n; if(cap>0)c.cap=cap;
@@ -9430,7 +9659,7 @@ function renderCards(){
   $('cdSub').textContent='Light Trading Cards';
   paintCoins();
   const have=CARDS.filter(c=>G.own[c.id]).length, can=G.c>=PACK_COST;
-  let h=`<div class="cdshop"><div class="pk"><div class="pkb"><b>GT</b><strong>LIGHT CARDS</strong><small>${PACK_N} CARDS</small></div></div>
+  let h=`<div class="cdshop"><div class="gpk"><div class="pkb"><b>GT</b><strong>LIGHT CARDS</strong><small>${PACK_N} CARDS</small></div></div>
     <div class="t"><b>Light Card Pack</b><small>${PACK_N} real lights · at least one Rare or better. Doubles turn into ${DUP_COINS} coins.</small>
     <button type="button" class="cdbuy" id="cdBuy"${can?'':' disabled'}>${can?`Buy pack · <i class="coin"></i>${PACK_COST}`:`Earn ${PACK_COST-G.c} more coins`}</button></div></div>`;
   h+=`<div class="cdsec">Your collection<span>${have} of ${CARDS.length}</span></div><div class="cdbar"><i style="width:${have/CARDS.length*100}%"></i></div>`;
@@ -9483,7 +9712,7 @@ function buyPack(){
 const RIP=$('rip'); let rp=null;
 function ripOpen(res,dup){
   rp={res,dup,i:0,st:'pack'};
-  RIP.innerHTML=`<button type="button" class="rskip">Skip</button><div class="rpack"><div class="pk" id="rPk"><div class="pkb"><b>GT</b><strong>LIGHT CARDS</strong><small>${PACK_N} CARDS</small></div><div class="tear"><i></i><span>SWIPE TO RIP  ➜</span></div></div></div><div class="rhint">Swipe across the pack to rip it open</div>`;
+  RIP.innerHTML=`<button type="button" class="rskip">Skip</button><div class="rpack"><div class="gpk" id="rPk"><div class="pkb"><b>GT</b><strong>LIGHT CARDS</strong><small>${PACK_N} CARDS</small></div><div class="tear"><i></i><span>SWIPE TO RIP  ➜</span></div></div></div><div class="rhint">Swipe across the pack to rip it open</div>`;
   RIP.hidden=false; document.body.classList.add('ripon');
 }
 function ripTear(){
