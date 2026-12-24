@@ -5081,7 +5081,7 @@ $('file').onchange=async e=>{
     if(d.game&&typeof d.game==='object'){const g=gameFix(JSON.parse(JSON.stringify(d.game)));
       if(g.c>G.c){G.c=g.c;gm=true}
       for(const [k,n] of Object.entries(g.own))if((+n||0)>(G.own[k]||0)){G.own[k]=+n;gm=true}
-      Object.keys(g.m).forEach(k=>{if(!G.m[k]){G.m[k]=1;gm=true}}); if(g.w&&!G.w){G.w=1;gm=true}
+      Object.keys(g.m).forEach(k=>{const n=+g.m[k]||0; if(n>(+G.m[k]||0)){G.m[k]=n;gm=true}}); if(g.w&&!G.w){G.w=1;gm=true}
       if(gm){saveGame();paintCoins()}}
     if(d.photos&&typeof d.photos==='object')for(const [id,v] of Object.entries(d.photos)){   /* loss & damage photos */
       if(v&&typeof v.d==='string'&&v.d.startsWith('data:image/')&&!(await phGet(id)))try{await phPut(id,v)}catch(e){}}
@@ -5658,7 +5658,7 @@ function closeItem(){
     /* a light-only accessory you unticked is dropped when the menu closes (catalog ones stay listed) */
     if(e.xacc){e.xacc=e.xacc.filter(k=>e.acc[k]>0||BYID[k]); if(!e.xacc.length)delete e.xacc}
     mergeLen(e); save() }
-  document.body.classList.remove('itemsh');openId=null;iDisarm();if(!lvEl.hidden)renderLighting()}
+  document.body.classList.remove('itemsh');openId=null;iDisarm();if(!lvEl.hidden)renderLighting(); if(e)coinLights()}
 const cur_e=()=>lst().find(x=>x.id===openId);
 /* the light's accessory rows: its catalog accessories, then any you added */
 function accRows(e){
@@ -6390,80 +6390,88 @@ function crewPDF(){
   doc.txt(PW-M-strW(gen,8,false),24,gen,8,false,'0.55 0.55 0.6');
   return doc.finish(pj.name+' - Crew Schedule'+dn);
 }
-/* ---------- sound effects: soft 8-bit chiptune blips, made in the app (no sound files) ----------
+/* ---------- sound effects: "Neon mix", made in the app (no sound files) ----------
+   Arcade tunes and slides, but every note is struck like a small mallet, and the 8-bit part sits behind a filter that closes as it rings, so it never buzzes.
    Off by default. The speaker button on the home screen turns them on (remembered on this device).
    iPhone: they play as "ambient" sound, so the ring/silent switch mutes them and they never stop your music. */
-const SFX={on:store.get('gt.sfx')==='on', ctx:null, out:null};   /* off until you turn it on */
+const SFX={on:store.get('gt.sfx')==='on', ctx:null};   /* off until you turn it on */
+/* how loud each sound plays: measured, so a tap is quiet, everyday sounds match, and rare cards stand out */
+const SFX_VOL={tick:.31,add:.33,del:.36,undo:.31,arm:.3,warn:.56,open:.29,back:.23,drop:.78,stamp:.48,coin:.35,on:.48,tear:2.1,rip:.63,cardC:.32,cardR:.3,cardE:.33,cardL:.43};
+const hz=n=>440*Math.pow(2,({C:0,D:2,E:4,F:5,G:7,A:9,B:11}[n[0]]+(+n.slice(1)+1)*12-69)/12), semi=(f,s)=>f*Math.pow(2,s/12);
 function sfxCtx(){
   if(!SFX.ctx){const AC=window.AudioContext||window.webkitAudioContext; if(!AC)return null;
     try{if(navigator.audioSession)navigator.audioSession.type='ambient'}catch(e){}
-    SFX.ctx=new AC(); const c=SFX.ctx;
-    /* soft 8-bit pulse waves: 12.5% (thin, sparkly), 25% (the classic handheld sound), 50% (round, hollow) */
-    const pw=d=>{const N=24, re=new Float32Array(N), im=new Float32Array(N); for(let n=1;n<N;n++)re[n]=Math.sin(n*Math.PI*d)/n; return c.createPeriodicWave(re,im)};
-    SFX.pw={p12:pw(.125),p25:pw(.25),p50:pw(.5)};
-    /* sounds -> soft low-pass -> speaker, plus a short, dark slap-back echo that gives every blip a little room to ring */
-    const lp=c.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=3400; lp.Q.value=.3;
-    const comp=c.createDynamicsCompressor(); comp.threshold.value=-18; comp.knee.value=12; comp.ratio.value=3; comp.attack.value=.003; comp.release.value=.12;
-    SFX.out=c.createGain(); SFX.out.gain.value=2.2; SFX.out.connect(lp); lp.connect(comp); comp.connect(c.destination);
-    const dl=c.createDelay(.5), fb=c.createGain(), dk=c.createBiquadFilter(), wet=c.createGain();
-    dl.delayTime.value=.075; fb.gain.value=.28; dk.type='lowpass'; dk.frequency.value=1600; wet.gain.value=.22;
-    lp.connect(dl); dl.connect(dk); dk.connect(fb); fb.connect(dl); dk.connect(wet); wet.connect(comp)}
-  if(SFX.ctx.state==='suspended')SFX.ctx.resume().catch(()=>{});
+    SFX.ctx=new AC(); sfxKit(SFX.ctx)}
+  if(SFX.ctx.state!=='running')SFX.ctx.resume().catch(()=>{});
   return SFX.ctx}
-/* one chiptune note. o.bend: start this many semitones sharp and drop onto the note in ~25 ms (the "bloop" old consoles used);
-   o.decay: fade straight away (a plucked feel) instead of holding */
-function sfxNote(f,at,len,vol,wave,o){o=o||{}; const c=SFX.ctx, t0=c.currentTime+.005+(at||0), osc=c.createOscillator(), g=c.createGain();
-  if(wave==='tri')osc.type='triangle'; else osc.setPeriodicWave(SFX.pw[wave||'p25']);
-  if(o.bend){osc.frequency.setValueAtTime(f*Math.pow(2,o.bend/12),t0); osc.frequency.exponentialRampToValueAtTime(f,t0+(o.bt||.025))} else osc.frequency.setValueAtTime(f,t0);
-  g.gain.setValueAtTime(0,t0); g.gain.linearRampToValueAtTime(vol,t0+.004);
-  if(o.decay){g.gain.exponentialRampToValueAtTime(vol*.25,t0+len*.5); g.gain.linearRampToValueAtTime(0,t0+len)}
-  else{g.gain.setValueAtTime(vol,t0+len*.45); g.gain.linearRampToValueAtTime(0,t0+len)}
-  osc.connect(g); g.connect(SFX.out); osc.start(t0); osc.stop(t0+len+.02)}
-/* old handheld noise channel: a 15-bit shift register, clocked from hi to lo so the hiss falls in pitch. Used for thuds and tiny clicks */
-function sfxThud(len,vol,at,hi,lo,cut){const c=SFX.ctx, sr=c.sampleRate, n=Math.floor(sr*len), b=c.createBuffer(1,n,sr), d=b.getChannelData(0);
-  hi=hi||4500; lo=lo||650; let r=0x7fff, ph=0, v=1;
-  for(let i=0;i<n;i++){const p=i/n, rate=hi*Math.pow(lo/hi,p);
-    ph+=rate/sr; while(ph>=1){ph--; const bit=(r^(r>>1))&1; r=(r>>1)|(bit<<14); v=(r&1)?1:-1}
-    const env=p<.12?Math.sin(p/.12*Math.PI/2):Math.pow(1-(p-.12)/.88,1.8);   /* eased start, so no hard click at the front */
-    d[i]=v*env}
-  const s=c.createBufferSource(), g=c.createGain(), f=c.createBiquadFilter(); f.type='lowpass'; f.frequency.value=cut||1300; f.Q.value=.2;
-  g.gain.value=vol; s.buffer=b; s.connect(f); f.connect(g); g.connect(SFX.out); s.start(c.currentTime+.005+(at||0))}
+/* the parts every sound is built from. Each takes (…, at, length, level): at = seconds after the tap */
+let sxTone, sxPluck, sxHiss, sxHit, sxThump, sxNote, sxNow=0, sxAmp=1;
+function sfxKit(c){
+  /* everything -> trim the rumble and the very top -> a limiter that only catches peaks; plus a small room for things to ring in */
+  const inp=c.createGain(), hp=c.createBiquadFilter(), lp=c.createBiquadFilter(), lim=c.createDynamicsCompressor(), sr=c.sampleRate;
+  hp.type='highpass'; hp.frequency.value=70; hp.Q.value=.5; lp.type='lowpass'; lp.frequency.value=10500; lp.Q.value=.3;
+  lim.threshold.value=-7; lim.knee.value=6; lim.ratio.value=8; lim.attack.value=.004; lim.release.value=.09;
+  inp.connect(hp); hp.connect(lp); lp.connect(lim); lim.connect(c.destination);
+  const room=c.createConvolver(), rs=c.createGain(), rl=Math.floor(sr*.42), ir=c.createBuffer(2,rl,sr);
+  for(let ch=0;ch<2;ch++){const d=ir.getChannelData(ch); let y=0; for(let i=0;i<rl;i++){const t=i/rl; y+=((Math.random()*2-1)-y)*(.55-.4*t); d[i]=i<sr*.006?0:y*Math.pow(1-t,3.2)}}
+  room.buffer=ir; rs.gain.value=.5; room.connect(rs); rs.connect(lp);
+  const nb=c.createBuffer(1,sr,sr); {const d=nb.getChannelData(0); for(let i=0;i<sr;i++)d[i]=Math.random()*2-1}   /* a second of noise for clicks and swishes */
+  const pulse=d=>{const N=40, re=new Float32Array(N), im=new Float32Array(N); for(let n=1;n<N;n++)re[n]=Math.sin(n*Math.PI*d)/n/(1+Math.pow(n/18,2)); return c.createPeriodicWave(re,im)};
+  const PW={p25:pulse(.25),p50:pulse(.5)};
+  const send=(g,wet)=>{g.connect(inp); if(wet){const s=c.createGain(); s.gain.value=wet; g.connect(s); s.connect(room)}};
+  const env=(g,t,v,len,a,hold)=>{g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(v*sxAmp,t+a); if(hold)g.gain.setValueAtTime(v*sxAmp,t+a+hold); g.gain.setTargetAtTime(0,t+a+(hold||0),len/4.6)};
+  /* a plain note. to/st: slide to this pitch over st seconds; wet: how much room */
+  sxTone=(f,at,len,v,o)=>{o=o||{}; const t=sxNow+at, os=c.createOscillator(), g=c.createGain(); os.type=o.w||'sine';
+    os.frequency.setValueAtTime(f,t); if(o.to)os.frequency.exponentialRampToValueAtTime(o.to,t+(o.st||.03));
+    env(g,t,v,len,.0015); os.connect(g); send(g,o.wet); os.start(t); os.stop(t+len*1.6+.05)};
+  /* the 8-bit note: two pulse waves a hair apart, behind the closing filter */
+  sxPluck=(f,at,len,v,o)=>{o=o||{}; const t=sxNow+at, q=c.createBiquadFilter(), g=c.createGain();
+    q.type='lowpass'; q.Q.value=.6; q.frequency.setValueAtTime(Math.max(f*1.35,Math.min(2900,f*4.2)),t); q.frequency.exponentialRampToValueAtTime(Math.max(300,(o.up?o.to:f)*1.1),t+len*.45); env(g,t,v,len,.003,o.hold);
+    [-6,6].forEach(d=>{const os=c.createOscillator(); os.setPeriodicWave(PW[o.w||'p25']); os.detune.value=d; os.frequency.setValueAtTime(f,t); if(o.to)os.frequency.exponentialRampToValueAtTime(o.to,t+(o.st||.03));
+      os.connect(q); os.start(t); os.stop(t+len*1.6+(o.hold||0)+.05)}); q.connect(g); send(g,o.wet)};
+  /* a click or swish: noise through a band that can slide */
+  sxHiss=(f,at,len,v,o)=>{o=o||{}; const t=sxNow+at, s=c.createBufferSource(), b=c.createBiquadFilter(), g=c.createGain(); s.buffer=nb; s.loop=true; b.type='bandpass'; b.Q.value=o.q||1;
+    b.frequency.setValueAtTime(f,t); if(o.to)b.frequency.exponentialRampToValueAtTime(o.to,t+len); env(g,t,v,len,o.att||.0005); s.connect(b); b.connect(g); send(g,o.wet);
+    s.start(t,Math.random()*.4); s.stop(t+len*1.6+.05)};
+  /* something struck: a few partials that each die at their own speed, [pitch ratio, level, length] */
+  const MAT={wood:[[1,1,1],[2.57,.45,.45],[4.95,.22,.22]],bar:[[1,1,1],[3.98,.3,.3],[9.6,.1,.1]],glass:[[1,1,1],[2.01,.28,.7],[5.4,.12,.25]]};
+  sxHit=(m,f,at,len,v,wet)=>MAT[m].forEach(([r,l,d])=>{if(f*r<9500)sxTone(f*r,at,len*d,v*l,{wet})});
+  /* low weight; its second layer sits high enough for a phone speaker to play */
+  sxThump=(f,at,len,v)=>{sxTone(f*2.4,at,len,v,{to:f,st:.035}); sxTone(f*4.6,at,len*.45,v*.4,{to:f*2,w:'triangle'})};
+  /* the Neon mix note: mallet + 8-bit together */
+  sxNote=(n,at,len,v,wet,s)=>{const f=semi(typeof n==='number'?n:hz(n),s||0); sxHit('bar',f,at,len,v*.6,wet); sxPluck(f,at,len*.9,v*.95,{wet})}}
+const sxTap=(at,l)=>sxHiss(2600,at,.006,l,{q:.7});
 /* everything in C major, so sounds that land together never clash */
-const NT={G3:196,C4:262,D4:294,E4:330,G4:392,A4:440,B4:494,C5:523,D5:587,E5:659,G5:784,A5:880,B5:988,C6:1047,E6:1319,G6:1568,C7:2093};
 const SFX_KIND={
-  /* every button: a tiny soft "tock" (a dropped-pitch triangle plus a whisper of noise), felt more than heard */
-  tick:()=>{sfxNote(NT.G5,0,.035,.03,'tri',{bend:7,bt:.012,decay:1}); sfxThud(.012,.012,0,7000,3000,2500)},
-  /* add: the classic coin pickup, a short note then a ringing one a fourth up, with a sparkle on top and body underneath */
-  add:()=>{sfxNote(NT.B5,0,.06,.03,'p25',{bend:2}); sfxNote(NT.E6,.055,.26,.034,'p25',{decay:1});
-           sfxNote(NT.E5,.055,.18,.03,'tri',{decay:1}); sfxNote(NT.C7,.07,.12,.006,'p12',{decay:1})},
-  /* delete: a soft "bwoop" down, pitch falling like something sinking, landing on a little thud */
-  del:()=>{sfxNote(NT.G4,0,.06,.05,'tri',{bend:5}); sfxNote(NT.C4,.06,.16,.055,'tri',{bend:3,decay:1});
-           sfxNote(NT.C5,.06,.1,.01,'p50',{decay:1}); sfxThud(.09,.014,.06,2500,500,900)},
-  /* undo: a bright run back up that settles on a ringing top note */
-  undo:()=>{['C5','E5','G5'].forEach((n,i)=>sfxNote(NT[n],i*.04,.05,.026,'p25',{bend:2}));
-            sfxNote(NT.C6,.12,.24,.03,'p25',{decay:1}); sfxNote(NT.C5,.12,.2,.028,'tri',{decay:1})},
-  /* first tap of "tap again to confirm": a single soft questioning blip that rises a little */
-  arm:()=>{sfxNote(NT.A4,0,.05,.03,'p50',{bend:-3}); sfxNote(NT.D5,.055,.09,.028,'p50',{decay:1})},
-  /* AMPS overload: two low round bonks, noticeable without being an alarm */
-  warn:()=>{[0,.15].forEach(t=>{sfxNote(NT.D4,t,.12,.06,'tri',{bend:4,decay:1}); sfxNote(NT.D5,t,.08,.012,'p50',{decay:1})})},
-  /* opening a screen: a quick bloop up that pops onto its top note */
-  open:()=>{sfxNote(NT.G4,0,.04,.03,'tri',{bend:-5}); sfxNote(NT.C5,.035,.04,.03,'tri'); sfxNote(NT.G5,.07,.14,.034,'tri',{bend:2,decay:1});
-            sfxNote(NT.G5,.07,.08,.008,'p12',{decay:1})},
-  /* back: the same idea folding down, softer */
-  back:()=>{sfxNote(NT.G5,0,.04,.026,'tri'); sfxNote(NT.C5,.035,.12,.03,'tri',{bend:3,decay:1})},
-  /* drop (AMPS and CREW): handheld-console door "fwump" as it lands */
-  drop:()=>{sfxThud(.18,.03); sfxNote(98,0,.08,.04,'tri')},
-  /* time card stamp: a soft "ka-chunk", a click and a low knock */
-  stamp:()=>{sfxThud(.03,.02,0,6000,2000,2400); sfxNote(NT.E5,0,.05,.028,'p50',{bend:5,bt:.015,decay:1}); sfxNote(NT.C4,.03,.12,.05,'tri',{bend:4,decay:1})},
-  /* sound switched back on: a little power-up fanfare */
-  on:()=>{['C5','E5','G5'].forEach((n,i)=>sfxNote(NT[n],i*.06,.06,.026,'p25',{bend:2}));
-          sfxNote(NT.C6,.18,.3,.03,'p25',{decay:1}); sfxNote(NT.G4,.18,.26,.028,'tri',{decay:1})}};
+  /* every button: a tiny soft knock, never quite the same twice */
+  tick:()=>{const k=1+(Math.random()-.5)*.014; sxTap(0,.14); sxHit('wood',820*k,0,.034,.18); sxPluck(620*k,0,.035,.285,{to:470*k,st:.02,w:'p50'})},
+  /* add: two notes up a fourth. Several in a row climb a scale (sfxStep), then it rests back at the start */
+  add:()=>{const s=sfxStep(); sxTap(0,.14); sxNote('G5',0,.09,.26,.2,s); sxNote('C6',.07,.38,.36,.5,s); sxTone(semi(hz('C5'),s),.07,.24,.14,{w:'triangle'}); sxHit('glass',semi(hz('C7'),s),.08,.26,.035,.8)},
+  /* delete: slides down and lands with a thump */
+  del:()=>{sxTap(0,.18); sxPluck(hz('A4'),0,.13,.285,{to:hz('C4'),st:.1,hold:.03}); sxHit('bar',hz('G4'),0,.1,.18,.1); sxNote('C4',.095,.22,.38,.2); sxThump(68,.095,.16,.45)},
+  /* undo: a quick run back up that rings on top */
+  undo:()=>{['C5','E5','G5'].forEach((n,i)=>sxNote(n,i*.045,.09,.24,.25)); sxNote('C6',.135,.42,.34,.6); sxTone(hz('C5'),.135,.26,.12,{w:'triangle'})},
+  /* first tap of "tap again to confirm": a question */
+  arm:()=>{sxNote('A4',0,.08,.3,.15); sxNote('D5',.085,.2,.34,.3)},
+  /* AMPS overload: two low knocks with a sour note in them */
+  warn:()=>{[0,.18].forEach(t=>{sxThump(90,t,.12,.38); sxNote('D4',t,.15,.36,.15); sxHit('bar',semi(hz('D4'),6),t,.12,.096,.15); sxPluck(semi(hz('D4'),6),t,.1,.133)})},
+  open:()=>{sxTap(0,.14); sxThump(105,0,.06,.28); sxNote('C5',0,.08,.26,.2); sxNote('E5',.045,.08,.26,.25); sxNote('G5',.09,.3,.32,.5)},
+  back:()=>{sxNote('G5',0,.08,.26,.2); sxNote('C5',.055,.2,.34,.3); sxThump(100,.055,.07,.2)},
+  /* drop (AMPS and CREW): lands with weight */
+  drop:()=>{sxHiss(1300,0,.012,.3); sxThump(66,0,.2,.75); sxNote('C4',.004,.2,.28,.25); sxNote('G4',.05,.16,.12,.4)},
+  /* time card stamp: click, then ka-chunk */
+  stamp:()=>{sxTap(0,.3); sxHit('wood',620,0,.035,.32); sxHiss(1400,.075,.016,.35); sxThump(74,.075,.18,.72); sxNote('C5',.08,.28,.22,.4); sxNote('G5',.08,.28,.15,.4)},
+  coin:()=>{sxTap(0,.12); sxNote('A5',0,.1,.28,.3); sxNote('D6',.08,.6,.36,.7); sxTone(hz('D5'),.08,.3,.14,{w:'triangle'}); sxHit('glass',hz('A6'),.085,.35,.04,.9)},
+  /* sound switched back on: a little power-up */
+  on:()=>{['C5','E5','G5','C6'].forEach((n,i)=>sxNote(n,i*.07,.18,.26,.4)); ['C5','G5','C6','E6'].forEach(n=>sxNote(n,.29,.65,.13,.7)); sxThump(66,.29,.22,.4)}};
+const SFX_CLIMB=[0,2,4,7,9,12]; let sfxRun=0, sfxRunT=-9;
+function sfxStep(){sfxRun=sxNow-sfxRunT<1.6?Math.min(sfxRun+1,SFX_CLIMB.length-1):0; sfxRunT=sxNow; return SFX_CLIMB[sfxRun]}
 let sfxLast={k:'',t:0};
 function sfx(k,a){ if(!SFX.on||!SFX_KIND[k])return; const now=performance.now();
   if(k==='tick'&&now-sfxLast.t<60)return;                 /* a real sound just played: skip the tap click */
   if(k===sfxLast.k&&now-sfxLast.t<45)return;               /* the same sound twice at once (e.g. two hooks) */
   if(k!=='tick'&&sfxLast.k==='tick'&&now-sfxLast.t<120){}  /* fine: a click then the sound, like a key press */
-  try{if(!sfxCtx())return; SFX_KIND[k](a); sfxLast={k,t:now}}catch(e){} }
+  try{if(!sfxCtx())return; sxNow=SFX.ctx.currentTime+.004; sxAmp=SFX_VOL[k]||1; SFX_KIND[k](a); sfxLast={k,t:now}}catch(e){} }
 function sfxPaint(){const b=$('sfxBtn'); b.classList.toggle('off',!SFX.on); b.setAttribute('aria-checked',String(SFX.on))}
 sfxPaint();
 $('sfxBtn').addEventListener('click',()=>{SFX.on=!SFX.on; store.set('gt.sfx',SFX.on?'on':'off'); sfxPaint();
@@ -6473,7 +6481,7 @@ document.addEventListener('pointerdown',e=>{const b=e.target.closest('button,.ti
 /* the bigger moments */
 document.addEventListener('click',e=>{const t=e.target;
   if(t.closest('#gUndo button,#amUndo button'))return sfx('undo');
-  if(t.closest('[data-del],[data-xdel]'))return sfx('del');
+  if(t.closest('[data-del],[data-xdel],[data-lddel]'))return sfx('del');
   if(t.closest('.back'))return sfx('back');
   if(t.closest('.tools .tile'))return sfx('open');
 },true);
@@ -6628,7 +6636,8 @@ function syProjMerge(b,l,r,lw){const m=syAmpDup(m3(b,l,r,lw),b); return m}
 function syGame(b,l,r,lw){ if(syEq(l,r))return l; if(b&&syEq(l,b))return r; if(b&&syEq(r,b))return l;
   const N=(x,y,z)=>b?Math.max(0,(+x||0)+(+y||0)-(+z||0)):Math.max(+x||0,+y||0), W=lw?l:r, B=b||{own:{}}, o=syClone(W);
   o.c=N(l.c,r.c,B.c); o.n=N(l.n,r.n,B.n); o.own={}; new Set([...Object.keys(l.own||{}),...Object.keys(r.own||{})]).forEach(k=>{o.own[k]=N((l.own||{})[k],(r.own||{})[k],(B.own||{})[k])});
-  o.m=Object.assign({},l.m,r.m); if(l.w||r.w)o.w=1;
+  o.m=Object.assign({},l.m); Object.entries(r.m||{}).forEach(([k,v])=>{o.m[k]=Math.max(+o.m[k]||0,+v||0)}); if(l.w||r.w)o.w=1;   /* what's been paid for: the higher mark wins */
+  o.v=Math.max(+l.v||0,+r.v||0); o.p={}; Object.keys(Object.assign({},l.p,r.p)).forEach(k=>{const [j,d]=k.split('|'); if(!o.m[j+'|time:'+d])o.p[k]=1});   /* days still waiting to pay */
   const a=l.d||{k:{}}, c=r.d||{k:{}}; if(a.day===c.day){o.d={day:a.day,k:Object.assign({},a.k)}; Object.entries(c.k||{}).forEach(([k,v])=>{o.d.k[k]=Math.max(+o.d.k[k]||0,+v||0)})} else o.d=syClone((a.day||'')>(c.day||'')?a:c);
   return o }
 /* an imported catalog's file text is long: the base only remembers its fingerprint */
@@ -6841,13 +6850,13 @@ $('pdfBtn').onclick=()=>{
 };
 async function deliverPDF(bytes,name){
   if(DL){
-    try{await DL.save({filename:name,data:bytes});toast('PDF ready');}
+    try{await DL.save({filename:name,data:bytes});toast('PDF ready');return true}
     catch(err){if(!err||err.code!=='declined')toast('Could not save the PDF')}
     return;
   }
   try{ /* outside the viewer: plain browser download */
     const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));a.download=name;
-    document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('PDF saved');
+    document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('PDF saved');return true;
   }catch(err){toast('Could not save the PDF')}
 }
 
@@ -8257,7 +8266,7 @@ function closeDay(){
   const T=td(), d=dayFind();
   if(d){ if(d.fresh&&!TF.some(([k])=>d[k])&&!d.note)T.days=T.days.filter(x=>x!==d); else{const w=wkOf(d.date); if(w)T.wk=w}   /* follow the day to its week */
     delete d.fresh }
-  blurAll(); document.body.classList.remove('dsh'); dayId=null; save(); renderTime();
+  blurAll(); document.body.classList.remove('dsh'); dayId=null; save(); renderTime(); if(d&&T.days.includes(d))coinDay(d);
 }
 $('tdDone').onclick=closeDay;
 $('tdCopy').onclick=()=>{const id=dayId, b=$('tdCopy');
@@ -9321,13 +9330,14 @@ $('xbody').onclick=ev=>{
   const t=ev.target;
   const la=t.closest('[data-ldadd]'); if(la){const r=ldRes[+la.dataset.ldadd]; if(r)ldAdd(r.name,r.src,r.from); return}
   if(t.closest('[data-ldown]')){const q=$('xq').value.trim(); if(q)ldAdd(q,'own'); return}
-  const lo=t.closest('[data-ld]'); if(lo)return openLD(lo.dataset.ld);
+  const ldx=t.closest('[data-lddel]'); if(ldx)return removeLD(ldx.dataset.lddel);
+  const lo=t.closest('[data-ld]'); if(lo&&!(xOpen&&t.closest('.ldsw')===xOpen))return openLD(lo.dataset.ld);
   if(t.closest('[data-gbopen]'))return openGB();
   const gi=t.closest('[data-gel]'); if(gi&&!(xOpen&&t.closest('.xsw')===xOpen))return openGel(gi.dataset.gel);
   const a=t.closest('[data-xadd]'); if(a)return addExp(a.dataset.xadd,+a.dataset.n||1);
   if(t.closest('[data-xcustom]')){const {n,q}=xParse($('xq').value.trim()); if(q)addExpCustom(q,n); return}
   const d=t.closest('[data-xdel]'); if(d)return removeExp(d.dataset.xdel);
-  if(xOpen&&t.closest('.xsw')===xOpen){setSw(xOpen,0);xOpen=null;return}
+  if(xOpen&&t.closest('.sw')===xOpen){setSw(xOpen,0);xOpen=null;return}
   const m=t.closest('[data-xm]'); if(m){const x=xl().find(o=>o.id===m.dataset.xm); if(x){if(x.qty<=1)toast('Swipe left to delete'); else setXQty(x.id,x.qty-1)} return}
   const p=t.closest('[data-xp]'); if(p){const x=xl().find(o=>o.id===p.dataset.xp); if(x)setXQty(x.id,x.qty+1); return}
   const u=t.closest('[data-xunit]'); if(u){const x=xl().find(o=>o.id===u.dataset.xunit), g=x&&XBYID[x.id]; if(!g||g.units.length<2)return;
@@ -9344,7 +9354,7 @@ $('xbody').addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.closes
   const shut=()=>{if(xOpen){setSw(xOpen,0);xOpen=null}};
   xb.addEventListener('touchstart',ev=>{
     sy=ev.touches[0].clientY;
-    const sw=ev.target.closest('.xsw'), skip=ev.target.closest('.del,.xstep,.xunit:not(.fixed)');
+    const sw=ev.target.closest('.xsw,.ldsw'), skip=ev.target.closest('.del,.xstep,.xunit:not(.fixed)');
     if(xOpen&&xOpen!==sw){shut();xSwallowAt=Date.now()}
     if(!sw||skip){st=null;return}
     st={sw,x0:ev.touches[0].clientX,y0:ev.touches[0].clientY,base:sw===xOpen?-DEL_W:0,dir:null,x:0};
@@ -9514,13 +9524,13 @@ function renderLD(){
   ['lost','damaged',''].forEach(k=>{const items=L.filter(r=>(r.kind||'')===k); if(!items.length)return; const K=LD_K[k];
     h+=`<div class="cat" style="--k:${K.c}"><i></i>${K.label} <span>${items.length}</span></div>`;
     items.forEach(r=>{const ph=r.ph&&PHC[r.ph];
-      h+=`<button class="item ldrow" style="--k:${K.c}" data-ld="${esc(r.id)}">`+
+      h+=`<div class="sw ldsw" style="--k:${K.c}"><button class="del" data-lddel="${esc(r.id)}" aria-label="Delete">Delete</button><button class="item ldrow" data-ld="${esc(r.id)}">`+
         (ph?`<img class="ldth" src="${ph.d}" alt="">`:`<span class="ldth">${CAM_SVG}</span>`)+
         `<div class="it"><div class="in">${esc(r.name)}</div><div class="ia">${esc(r.note||(r.ph?'Photo, no note yet':'No note or photo yet'))}</div></div>`+
-        `<span class="ldq">${r.qty>1?'×'+r.qty:''}</span></button>`});
+        `<span class="ldq">${r.qty>1?'×'+r.qty:''}</span></button></div>`});
   });
-  h+=`<div class="bcap lcap">Tap an item to mark it, add a note or a photo · PDF makes the report</div><button type="button" class="clrall" data-clr="ld">Clear L&amp;D</button>`;
-  B.innerHTML=h;
+  h+=`<div class="bcap lcap">Tap an item to mark it, add a note or a photo · Swipe left to delete · PDF makes the report</div><button type="button" class="clrall" data-clr="ld">Clear L&amp;D</button>`;
+  B.innerHTML=h; xOpen=null;
   const miss=L.filter(r=>r.ph&&!PHC[r.ph]); if(miss.length)Promise.all(miss.map(r=>phGet(r.ph))).then(v=>{if(v.some(Boolean)&&xMode==='ld'&&!$('xq').value.trim())renderLD()});
 }
 function ldAdd(name,src,from){
@@ -9560,10 +9570,11 @@ $('ldFile').onchange=async ev=>{const f=ev.target.files[0]; ev.target.value=''; 
   try{await phPut(id,v)}catch(e){toast('No room left on this phone for the photo');return}
   if(r.ph&&r.ph!==id)phDel(r.ph); r.ph=id; save(); if(ldCur===r)ldPaint(); toast('Photo added')};
 $('ldDone').onclick=()=>{if(ldCur&&!ldCur.kind){const k=$('ldKind');k.classList.remove('need');void k.offsetWidth;k.classList.add('need');toast('Mark it lost or damaged');return} closeLD()};
-$('ldDel').onclick=()=>arm($('ldDel'),'Remove from report',()=>{const r=ldCur; if(!r)return;
-  const i=ldl().indexOf(r), c=lsD('x').cur; P().ld=ldl().filter(x=>x!==r); save(); closeLD();
+$('ldDel').onclick=()=>arm($('ldDel'),'Remove from report',()=>{if(ldCur)removeLD(ldCur.id)});
+function removeLD(id){const r=ldl().find(x=>x.id===id); if(!r)return;
+  const i=ldl().indexOf(r), c=lsD('x').cur; P().ld=ldl().filter(x=>x!==r); save(); if(ldCur)closeLD(); else renderExp();
   if(r.ph)setTimeout(()=>{if(!projects.some(p=>ldAll(p).some(x=>x.ph===r.ph)))phDel(r.ph)},9000);   /* the photo goes once Undo has gone */
-  delUndo('Removed '+r.name,ldl,r,i,()=>{if(!$('exp').hidden)renderExp()},()=>lsD('x').cur===c)});
+  delUndo('Removed '+r.name,ldl,r,i,()=>{if(!$('exp').hidden)renderExp()},()=>lsD('x').cur===c)}
 const ldDate=ts=>new Date(ts||Date.now()).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
 const ldOrder=()=>['lost','damaged',''].flatMap(k=>ldl().filter(r=>(r.kind||'')===k));
 function ldText(){
@@ -9708,38 +9719,45 @@ swipeClose($('rulesSheet'),'.sbody',closeRules);
 /* Light Trading Cards: [name, type, max watts, beam, colour temp, source, rarity C/R/E/L, drawing], from Catalog Builder's light research (198 lights) */
 const LCARDS=[["Aputure STORM XT52","led",5600,"","2500-10000K","maker","L","cob"],["Aputure STORM 1200x","led",1550,"","2500-10000K","maker","E","cob"],["Aputure MC Pro (8-Light Kit)","led",7,"","2000-10000K","maker","C","puck"],["Aputure MT Pro 12\"","led",9,"","2000-10000K","maker","C","tube"],["ARRI SkyPanel S120-C","led",400,"105°","2800-10000K","maker","R","panel"],["ARRI SkyPanel S360-C","led",1500,"105°","2800-10000K","maker","E","panel"],["ARRI SkyPanel S60-C","led",400,"105°","2800-10000K","maker","R","panel"],["ARRI SkyPanel S30-C","led",200,"105°","2800-10000K","maker","C","panel"],["Astera Titan Tube (4-Light Kit)","led",48,"135° x 115°","","maker","C","tube"],["Astera Titan Tube (8-Light Kit)","led",48,"135° x 115°","","maker","C","tube"],["Astera Helios (4-Light Kit)","led",24,"135° x 115°","","maker","C","tube"],["Astera Helios (8-Light Kit)","led",24,"135° x 115°","","maker","C","tube"],["Astera AX5 (4-Light Kit)","led",45,"13° (26° field)","","maker","C","tube"],["Astera AX5 (8-Light Kit)","led",45,"13° (26° field)","","maker","C","tube"],["Astera PixelBrick (8-Light Kit)","led",20,"13° (25° field)","","maker","C","puck"],["Astera NYX (8-Light Kit)","led",10,"155°","","maker","C","ball"],["Astera LunaBulb (8-Light Kit)","led",4.25,"240° (with dome)","","maker","C","ball"],["Creamsource Vortex 8","led",650,"20° native (Vortex8S open face 110°)","2200-15000K","maker","R","panel"],["DMG DASH","led",10,"","","maker","C","puck"],["Fiilex G3 Color Ellipsoidal","led",90,"10°/19°/26°/36°/50° lens tubes","2000-10000K","maker","C","leko"],["Fiilex Q5 Color Fresnel","led",175,"12°-55° with fresnel (80° without)","2000-10000K","maker","C","fresnel"],["Fiilex Q8 Color Fresnel","led",320,"12°-62°","2000-10000K","maker","C","fresnel"],["Fiilex Q10 Color Fresnel","led",900,"11°-65° with fresnel (78° without)","2000-10000K","maker","R","fresnel"],["LiteGear LiteTile Plus 2x8","led",0,"","","maker","C","panel"],["LiteGear LiteTile Plus 4x8","led",0,"","","maker","C","panel"],["LiteGear LiteTile Plus 8x8","led",0,"","","maker","R","panel"],["LiteGear LiteMat 8 Plus DUO","led",400,"","","maker","R","panel"],["LiteGear LiteMat 4 Plus DUO","led",200,"","","maker","C","panel"],["LiteGear LiteMat 2L Plus DUO","led",100,"","","maker","C","panel"],["LiteGear LiteMat 8 SPECTRUM","led",400,"","","dealer","R","panel"],["LiteGear LiteMat 4 SPECTRUM","led",200,"","","maker","C","panel"],["LiteGear LiteMat 2L SPECTRUM","led",100,"","","dealer","C","panel"],["LiteGear LiteMat 2 SPECTRUM","led",100,"","","maker","C","panel"],["LiteGear LiteMat 1 SPECTRUM","led",50,"","","maker","C","panel"],["Mini LED Kit","led",0,"","","","C","puck"],["LiteGear Hybrid LiteStix 24\"","led",0,"","","","C","tube"],["LiteGear Hybrid LiteStix 12\"","led",0,"","","","C","tube"],["LiteGear Hybrid LiteStix 6\"","led",0,"","","","C","tube"],["Martin Atomic 3000 LED Strobe","led",740,"","","maker","R","par"],["Nanlite Forza 720B","led",800,"","2700-6500K","maker","R","cob"],["Nanlite Forza 60C","led",88,"","1800-20000K","maker","C","cob"],["Nanlux 5000B","led",5000,"95°","2700-6500K","maker","L","cob"],["Nanlux Evoke 2400B","led",2400,"","2700-6500K","maker","E","cob"],["Nanlux Evoke 1200B","led",1200,"","2700-6500K","maker","E","cob"],["Nanlux Evoke 900C","led",940,"","1800-20000K","maker","R","cob"],["Nanlux Evoke 600C","led",600,"65°","1000-20000K","maker","R","cob"],["Nanlux Evoke 150C","led",150,"47°","1000-20000K","maker","C","cob"],["22\" RGBTD 24V Jem Ball","led",0,"","","name","C","ball"],["2\u0027 Quasar Science X-Crossfade","led",25,"","2000-6000K","dealer","C","tube"],["4\u0027 Quasar Science X-Crossfade","led",50,"","2000-6000K","dealer","C","tube"],["ARRI ARRIMAX 18K (1000Hz ballast)","hmi",18000,"15°-50° (18 kW lamp)","approx. 5600K","maker","L","fresnel"],["LTM 18K Fresnel (300Hz ballast)","hmi",18000,"","","typical","L","fresnel"],["Filmgear F9K (M90-style, 300Hz ballast)","hmi",9000,"","","typical","E","fresnel"],["ARRI M40 (1000Hz ballast)","hmi",4000,"18°-52° (4000 W lamp)","6000K","maker","E","fresnel"],["Filmgear F4K (M40-style, 300Hz ballast)","hmi",4000,"","","typical","E","fresnel"],["ARRI M18 (1000Hz ballast)","hmi",1800,"15°-58° (1800 W lamp)","6000K","maker","R","fresnel"],["K5600 Joker 1600W (1000Hz ballast)","hmi",1600,"5-60°","5600K","maker","R","open"],["K5600 Joker 800W (1000Hz ballast)","hmi",800,"5-60°","5600K or 3200K","maker","C","open"],["K5600 Joker 400W (300Hz ballast)","hmi",400,"4-60°","5600K or 3200K","maker","C","open"],["Jo-leko 400w HMI (300hz Ballast)","hmi",400,"","","maker","C","leko"],["Jo-leko 800w HMI (1000hz Ballast)","hmi",800,"","","maker","C","leko"],["Jo-leko 1600w HMI (1000hz Ballast)","hmi",1600,"","","maker","R","leko"],["20K Fresnel","tung",20000,"","","typical","L","fresnel"],["12K Fresnel","tung",12000,"","","typical","L","fresnel"],["12-Light Maxi Brute (HPL)","tung",0,"","","","E","array"],["9-Light Mini Brute","tung",0,"","","","E","array"],["5K Fresnel","tung",5000,"","3200K","typical","E","fresnel"],["2K Open Face","tung",2000,"","","typical","R","open"],["2K Fresnel","tung",2000,"","3200K","typical","R","fresnel"],["1K Fresnel","tung",1000,"","3200K","typical","R","fresnel"],["750W Open Face","tung",750,"","","typical","C","open"],["650W Fresnel","tung",650,"","","typical","C","fresnel"],["300W Fresnel","tung",300,"","","name","C","fresnel"],["150W Fresnel","tung",150,"","","typical","C","fresnel"],["1K PAR 64","tung",1000,"","","typical","R","par"],["PAR 20","tung",0,"","","","C","par"],["Source Four Leko","tung",750,"","","typical","C","leko"],["Dedo 4-Light Kit","tung",150,"","","typical","C","open"],["30\" Jem Ball Kit","tung",1500,"","","dealer","R","ball"],["22\" Jem Ball Kit","tung",1000,"","","dealer","R","ball"],["Joker 800 Tungsten Back","tung",0,"","","","C","open"],["MR 60","tung",0,"","","","C","open"],["2 ft Batten Strip","tung",0,"","","","C","tube"],["ARRI SkyPanel X21","led",800,"11° hard, 107° soft, 121° open face","1500-20000K","maker","R","panel"],["ARRI L7-C Fresnel","led",220,"","","maker","C","fresnel"],["Creamsource Vortex 4","led",325,"20° native (Vortex4S open face 110°)","2200-15000K","maker","C","panel"],["Creamsource Micro Colour","led",80,"20° naked","2200-15000K","dealer","C","panel"],["Creamsource Sky 1.2K","led",1200,"115°","2200-15000K","maker","E","panel"],["Aputure LS 1200d Pro","led",1440,"66° bare","5600K","maker","E","cob"],["Aputure LS 600c Pro","led",720,"","2300-10000K","maker","R","cob"],["Aputure LS 600d Pro","led",720,"","5600K","maker","C","cob"],["Aputure LS 300x","led",350,"","","maker","C","cob"],["Aputure LS C300d II","led",350,"","","maker","C","cob"],["Aputure LS 60d","led",90,"15°-45°","5600K","maker","C","cob"],["Aputure MC","led",5,"","3200-6500K","maker","C","puck"],["Aputure Nova P300c","led",360,"120°","2000-10000K","maker","C","cob"],["Nanlux Evoke 1200 (Daylight)","led",1200,"","5600K","maker","E","cob"],["Nanlux Dyno 650C","led",700,"","","dealer","R","panel"],["Nanlux Dyno 1200C","led",1400,"","","dealer","E","panel"],["Nanlite Forza 60C (3-Light Kit)","led",88,"","1800-20000K","maker","C","cob"],["Nanlite PavoTube II 30XR (4-Light Kit)","led",70,"","","maker","C","tube"],["DMG DASH (4-Light Kit)","led",10,"","","maker","C","puck"],["LiteGear LiteMat 2 Plus DUO","led",100,"","","maker","C","panel"],["LiteGear LiteMat 4 (Original)","led",0,"","","","C","panel"],["LiteGear LiteMat 3 (Original)","led",0,"","","","C","panel"],["LiteGear LiteMat 2L (Original)","led",0,"","","","C","panel"],["LiteGear LiteMat 2 (Original)","led",100,"","2600-6000K","maker","C","panel"],["LiteGear LiteMat 1 (Original)","led",0,"","","","C","panel"],["Quasar Science Q-Lion (6-Light Kit)","led",0,"","","maker","C","puck"],["Colt LED Bi-Color 4ft Tube","led",0,"","","","C","tube"],["Colt LED Bi-Color 2ft Tube","led",0,"","","","C","tube"],["Colt LED Tube Kit (4x 4ft, 4x 2ft)","led",0,"","","","C","tube"],["Litepanels Gemini 2x1 Soft","led",325,"93° (156° field)","2700-10000K","maker","C","panel"],["Litepanels Gemini 1x1 Soft","led",200,"95° (157° field)","2700-10000K","maker","C","panel"],["Litepanels Caliber (3-Light Kit)","led",17,"","","dealer","C","puck"],["Litepanels Astra 1x1","led",105,"46° (70° field)","3200-5600K","dealer","C","panel"],["Litepanels 1x1 Bi-Color","led",45,"","","maker","C","panel"],["Litepanels Mini Ringlight","led",40,"","","dealer","C","puck"],["ETC ColorSource Spot","led",185,"","2700-6500K","maker","C","leko"],["Kino Flo FreeStyle 4 LED (DMX)","led",150,"","","dealer","C","tube"],["Kino Flo Select 30","led",150,"","","dealer","C","tube"],["Kino Flo Select 20","led",150,"","","maker","C","tube"],["Kino Flo Celeb 200","led",100,"","","maker","C","panel"],["Kino Flo Diva-Lite 400","led",216,"","","dealer","C","tube"],["Kino Flo Diva-Lite 200 (2-Light Kit)","led",0,"","","","C","tube"],["Kino Flo 4ft 4-Bank","led",600,"","","maker","R","tube"],["Kino Flo 2ft 4-Bank","led",420,"","","maker","R","tube"],["Kino Flo 4ft 2-Bank","led",156,"","","dealer","C","tube"],["Kino Flo 2ft 2-Bank","led",144,"","","dealer","C","tube"],["Kino Flo 4ft Single","led",72,"","","dealer","C","tube"],["Kino Flo 2ft Single","led",72,"","","dealer","C","tube"],["Kino Flo 8ft Mega Double","led",264,"","","maker","C","tube"],["18K HMI Fresnel","hmi",18000,"","","typical","L","fresnel"],["12K HMI Fresnel","hmi",12000,"","","typical","L","fresnel"],["6K HMI Fresnel","hmi",6000,"","","typical","E","fresnel"],["4K HMI Fresnel","hmi",4000,"","","typical","E","fresnel"],["2.5K HMI Fresnel","hmi",2500,"","","typical","R","fresnel"],["1.2K HMI Fresnel","hmi",1200,"","","typical","R","fresnel"],["575W HMI Fresnel","hmi",575,"","","typical","C","fresnel"],["200W HMI Fresnel","hmi",200,"","","typical","C","fresnel"],["12K HMI PAR","hmi",12000,"","","typical","L","par"],["6K HMI PAR","hmi",6000,"","","typical","E","par"],["4K HMI PAR","hmi",4000,"","","typical","E","par"],["2.5K HMI PAR","hmi",2500,"","","typical","R","par"],["1.2K HMI PAR","hmi",1200,"","","typical","R","par"],["575W HMI PAR","hmi",575,"","","typical","C","par"],["ARRI M90 (9K HMI)","hmi",9000,"15°-49° (9000 W lamp)","6000K","maker","E","fresnel"],["K5600 Joker 200W","hmi",200,"","","dealer","C","open"],["K5600 Joker-Bug Bron 800W (Weather Resistant)","hmi",800,"","","dealer","C","open"],["Desisti Sungun 200W HMI","hmi",200,"","","name","C","open"],["Xenotech Britelite 4K Xenon","hmi",4000,"","","name","E","par"],["Lightweight Brute Arc (225 Amp)","hmi",0,"","","name","L","par"],["10K Big Eye Tener","tung",10000,"21.8°-66.5° field","","maker","E","fresnel"],["10K Baby Tener","tung",10000,"15°-63° field (hot lens)","","maker","E","fresnel"],["1K Baby 407 Fresnel","tung",1000,"15°-58° field","","maker","R","fresnel"],["1K Baby Baby Fresnel","tung",1000,"21°-70° field","","maker","R","fresnel"],["1K Open Face (Mickey)","tung",1000,"","","maker","R","open"],["1K Molette","tung",1000,"","","name","R","fresnel"],["650W Tweenie Fresnel","tung",650,"17°-70° field","","maker","C","fresnel"],["300W Betweenie Fresnel","tung",300,"12°-58° field","","maker","C","fresnel"],["200W Inbetweenie Fresnel","tung",200,"22°-57° field","","maker","C","fresnel"],["200W Midget Fresnel","tung",200,"12°-58° field","","maker","C","fresnel"],["200W Mini Fresnel","tung",200,"12°-58° field","","maker","C","fresnel"],["100W Pepper Fresnel","tung",100,"","","typical","C","fresnel"],["12-Light Molefay (7.8K)","tung",7800,"","","maker","E","array"],["4-Light Molefay (2.6K)","tung",2600,"","","maker","R","array"],["2-Light Molefay (1.3K)","tung",1300,"","","maker","R","array"],["1-Light Molefay (650W)","tung",650,"","","maker","C","array"],["24-Light Dino (24K Maxi Brute)","tung",24000,"","","typical","L","array"],["9-Light Dino (9K Maxi Brute)","tung",9000,"","","typical","E","array"],["6-Light Molepar (6K)","tung",6000,"","","maker","E","array"],["Ruby 7 (7K)","tung",7000,"","","name","E","par"],["1K Rock \u0026 Roll PAR Can","tung",1000,"","","typical","R","par"],["5K Sky Pan","tung",5000,"","","maker","E","soft"],["2K Sky Pan","tung",2000,"","","name","R","soft"],["4K Studio Softlight","tung",4000,"","","typical","E","soft"],["4K Baby Softlight","tung",4000,"","","maker","E","soft"],["2K Zip Softlight","tung",2000,"","","maker","R","soft"],["750W Zip Softlight","tung",750,"","","typical","C","soft"],["420W Zip Softlight","tung",420,"","","typical","C","soft"],["1K Nooklite","tung",1000,"","","maker","R","open"],["750W Nooklite","tung",750,"","","typical","C","open"],["500W Nooklite","tung",500,"","","typical","C","open"],["Source Four Leko 750W","tung",750,"","","typical","C","leko"],["100W Clamp Light","tung",100,"","","name","C","open"],["Neon Kit","tung",0,"","","","C","tube"],["Cue Light Kit (Wireless)","tung",0,"","","","C","open"],["Cineo Maverick","led",135,"","","maker","C","panel"],["Cineo Lynx","led",0,"","","","C","panel"],["Chroma-Q Studio Force II 72","led",800,"22°","2800-6500K","maker","R","panel"],["Chroma-Q Space Force","led",333,"80°","2800-6000K","maker","C","panel"],["Sumolight SumoMax","led",1350,"20° native","1800-10000K","dealer","E","panel"],["Sumolight Sumo100","led",0,"","","dealer","C","panel"],["Creamsource Vortex 24","led",1950,"20° native (Vortex24S 110°)","","maker","E","panel"],["DMG SL1 Mix","led",200,"Dome 160°","1700-10000K","maker","C","panel"],["DMG Maxi Mix","led",360,"Dome 160°","1700-10000K","maker","C","panel"],["LRX Scorpion 36-Light (Automated Stirrup)","tung",23400,"","","dealer","L","array"],["LRX Single PAR (Automated Stirrup)","tung",0,"","","","C","par"]];
 /* ---------- coins + Light Trading Cards ----------
-   Coins come from real work, each kind paying once a day per project (EQ lights: 1 each, up to 20 a day).
+   Coins come from real work, and shoot days pay the most: each day card pays once when it has a call and a wrap, even if it's filled in late.
+   Nothing pays twice: G.m remembers what each project has been paid for. A small commercial (1 prep, 2 shoot days) comes to about 150.
    100 coins buys a pack of 5 cards: rip it open with a swipe, flip the cards one by one, the best one last.
    Every card is a real light from the catalogs, with only the figures Catalog Builder's research found (blank over a guess).
-   G is app-wide (like the Rolodex): {c coins, own {cardId:count}, last [ids], d {day, k {key:count}}, m {milestone:1}, w welcome given, n packs} */
+   G is app-wide (like the Rolodex): {c coins, own {cardId:count}, last [ids], d {day, k {key:count, $:coins paid today}}, m {what's been paid:1 or how many},
+   p {'project|date':1} finished days waiting to pay (still in the future, or over the day's limit), w welcome given, n packs, dry packs since a Legendary, v rules version} */
 const GKEY='gt.game', GTS='gt.gameTs', PACK_N=5;
 const RAR={C:{n:'Common',c:'#b9c3e6'},R:{n:'Rare',c:'#3d8bff'},E:{n:'Epic',c:'#c86bff'},L:{n:'Legendary',c:'#ffd23f'}}, RORD='CREL';
 /* coin rules: what pays, how much, how often, plus the pack price, doubles and odds.
-   RULES0 / PACK0 are what everyone gets. In the Claude artifact the Coin rules screen can change them (saved as gt.coinRules, this device only);
+   RULES0 / PACK0 are what everyone gets. In the Claude artifact the Coin rules screen can change them (saved as gt.coinRules2, this device only);
    the website (GT_WEB) always uses the built-in ones. Each rule's id is its key in G.d.k / G.m, so the original ids keep what's already been paid. */
-const TRIG={time:'Log a TIME day',note:'Add a note',dates:'Set the job dates',eq:'Add a light to the EQ list',crew:'Add crew to the schedule',
-  pdf:'Export a PDF',ampsbal:'Balanced AMPS plan',wrap:'Stamp wrap',rdx:'Add someone to the Rolodex',rdx10:'Rolodex reaches 10 people'};
-const TRIG_SUB={time:'add a day or tap a stamp',ampsbal:'when you make its PDF, legs within 20 A',pdf:'any PDF'};
-const LIMN={day:'Each day',project:'Once per project',ever:'One time only'};
-const RULES0=[{id:'time',t:'time',c:5,lim:'day',n:1},{id:'note',t:'note',c:2,lim:'day',n:1},{id:'dates',t:'dates',c:10,lim:'project',n:1},
-  {id:'eq',t:'eq',c:1,lim:'day',n:20},{id:'crew',t:'crew',c:5,lim:'day',n:1},{id:'pdf',t:'pdf',c:10,lim:'day',n:3},{id:'ampsbal',t:'ampsbal',c:25,lim:'day',n:1},
-  {id:'m:wrap',t:'wrap',c:50,lim:'ever',n:1},{id:'m:rdx10',t:'rdx10',c:50,lim:'ever',n:1},{id:'m:pdf1',t:'pdf',c:50,lim:'ever',n:1}];
-const PACK0={cost:100,dup:10,odds:{L:1,E:7,R:22,C:70}};
-const CRKEY='gt.coinRules';
-let RULES, RP, PACK_COST, DUP_COINS, ODDS;
+const TRIG={time:'Finish a TIME day',note:'Add a note',dates:'Set the job dates',eq:'Lights on the EQ list',crew:'Add crew to the schedule',
+  pdf:'Export a PDF',ampsbal:'Balanced AMPS plan',wrap:'Wrap a day',rdx:'Add someone to the Rolodex',rdx10:'Rolodex reaches 10 people'};
+const TRIG_SUB={time:'call and wrap filled in, even if it’s late',ampsbal:'when you make its PDF, legs within 20 A'};
+const trigN=r=>r.lim==='ever'?({wrap:'Your first wrap',pdf:'Your first PDF'})[r.t]||TRIG[r.t]:TRIG[r.t];   /* a one-time rule reads as a first */
+/* 'item' = every new one pays once: each day card's date, each light (up to n), each kind of PDF. Only these three have separate things to count */
+const LIMN={item:'Each one',day:'Each day',project:'Once per project',ever:'One time only'}, ITEMT=['time','eq','pdf'], NOLIM=999;
+const RULES0=[{id:'time',t:'time',c:35,lim:'item',n:NOLIM},{id:'eq',t:'eq',c:1,lim:'item',n:40},{id:'pdf',t:'pdf',c:15,lim:'item',n:NOLIM},
+  {id:'dates',t:'dates',c:15,lim:'project',n:1},{id:'crew',t:'crew',c:10,lim:'project',n:1},{id:'ampsbal',t:'ampsbal',c:25,lim:'project',n:1},
+  {id:'m:wrap',t:'wrap',c:50,lim:'ever',n:1},{id:'m:pdf1',t:'pdf',c:50,lim:'ever',n:1},{id:'m:rdx10',t:'rdx10',c:50,lim:'ever',n:1}];
+/* dup = coins for a double, by rarity; pity = a Legendary by this many packs without one (0 = off); cap = most coins in one day, one-time bonuses aside (0 = no limit) */
+const PACK0={cost:100,dup:{L:100,E:40,R:15,C:5},odds:{L:1,E:7,R:22,C:70},pity:10,cap:250};
+const CRKEY='gt.coinRules2';   /* rules saved under the old name were for the old system */
+let RULES, RP, PACK_COST, ODDS;
 const crInt=(v,lo,hi,d)=>{v=Math.round(+v); return isFinite(v)?Math.min(hi,Math.max(lo,v)):d};
 function crApply(x){x=x&&typeof x==='object'?x:{};
-  RULES=(Array.isArray(x.rules)?x.rules:RULES0).filter(r=>r&&TRIG[r.t]).map(r=>({id:String(r.id||r.t),t:r.t,c:crInt(r.c,0,9999,0),lim:LIMN[r.lim]?r.lim:'day',n:crInt(r.n,1,99,1)}));
+  RULES=(Array.isArray(x.rules)?x.rules:RULES0).filter(r=>r&&TRIG[r.t]).map(r=>({id:String(r.id||r.t),t:r.t,c:crInt(r.c,0,9999,0),lim:LIMN[r.lim]&&(r.lim!=='item'||ITEMT.includes(r.t))?r.lim:'day',n:crInt(r.n,1,NOLIM,1)}));
   const p=x.pack&&typeof x.pack==='object'?x.pack:{}, o=p.odds&&typeof p.odds==='object'?p.odds:{};
-  RP={cost:crInt(p.cost??PACK0.cost,1,99999,PACK0.cost),dup:crInt(p.dup??PACK0.dup,0,9999,PACK0.dup),odds:{}};
-  'LERC'.split('').forEach(r=>{RP.odds[r]=Math.max(0,Math.min(100,+(o[r]??PACK0.odds[r])||0))});
-  PACK_COST=RP.cost; DUP_COINS=RP.dup;
+  const u=p.dup&&typeof p.dup==='object'?p.dup:{};
+  RP={cost:crInt(p.cost??PACK0.cost,1,99999,PACK0.cost),dup:{},odds:{},pity:crInt(p.pity??PACK0.pity,0,999,PACK0.pity),cap:crInt(p.cap??PACK0.cap,0,99999,PACK0.cap)};
+  'LERC'.split('').forEach(r=>{RP.odds[r]=Math.max(0,Math.min(100,+(o[r]??PACK0.odds[r])||0)); RP.dup[r]=crInt(u[r]??PACK0.dup[r],0,9999,PACK0.dup[r])});
+  PACK_COST=RP.cost;
   const tot='LERC'.split('').reduce((a,r)=>a+RP.odds[r],0);
   ODDS='LERC'.split('').map(r=>[r,tot>0?RP.odds[r]/tot:PACK0.odds[r]/100]);
 }
 crApply(window.GT_WEB?null:(()=>{try{return JSON.parse(store.get(CRKEY)||'null')}catch(e){return null}})());
 function crSave(){store.set(CRKEY,JSON.stringify({rules:RULES,pack:RP})); crApply({rules:RULES,pack:RP})}
-const crLim=r=>r.lim==='day'?(r.n>1?'up to '+r.n+' a day, per project':'once a day, per project'):r.lim==='project'?'once per project':'one time';
+const crLim=r=>r.lim==='item'?(r.t==='pdf'?'first of each kind, per project':r.t==='time'?'every day card':'per project')+(r.n<NOLIM?', up to '+r.n:'')
+  :r.lim==='day'?(r.n>1?'up to '+r.n+' a day, per project':'once a day, per project'):r.lim==='project'?'once per project':'one time';
 const LMAKERS=[['Quasar Science','Quasar Science'],['Kino Flo','Kino Flo'],['Source Four','ETC'],['Jo-leko','K5600'],['Joker','K5600'],['Chroma-Q','Chroma-Q'],
   ...['Aputure','ARRI','Astera','Cineo','Creamsource','DMG','ETC','Fiilex','Filmgear','K5600','LiteGear','Litepanels','LTM','Martin','Nanlite','Nanlux','Sumolight','Xenotech','Desisti','Dedo','Colt'].map(m=>[m,m])];
 const LTYPE={led:'LED',hmi:'HMI',tung:'TUNGSTEN'}, LSRC={maker:'Maker spec',name:'Rated size',dealer:'Dealer listing',typical:'Typical for this size'};
@@ -9774,7 +9792,7 @@ const CBY={}; CARDS.forEach(c=>{CBY[c.id]=c});
 const CBYR={}; RORD.split('').forEach(r=>{CBYR[r]=CARDS.filter(c=>c.r===r)});
 
 function gameFix(g){g=g&&typeof g==='object'?g:{}; g.c=Math.max(0,Math.floor(+g.c||0)); g.own=g.own&&typeof g.own==='object'?g.own:{};
-  g.last=Array.isArray(g.last)?g.last.filter(id=>CBY[id]):[]; g.d=g.d&&g.d.k?g.d:{day:'',k:{}}; g.m=g.m&&typeof g.m==='object'?g.m:{}; g.n=+g.n||0; return g}
+  g.last=Array.isArray(g.last)?g.last.filter(id=>CBY[id]):[]; g.d=g.d&&g.d.k?g.d:{day:'',k:{}}; g.m=g.m&&typeof g.m==='object'?g.m:{}; g.p=g.p&&typeof g.p==='object'?g.p:{}; g.dry=Math.max(0,Math.floor(+g.dry||0)); g.n=+g.n||0; return g}
 var G=gameFix((()=>{try{return JSON.parse(store.get(GKEY)||'{}')}catch(e){return {}}})());
 function saveGame(){store.set(GKEY,JSON.stringify(G)); store.set(GTS,String(Date.now())); cloudSoon()}
 function paintCoins(bump){
@@ -9783,80 +9801,102 @@ function paintCoins(bump){
 
 /* the small "+5" that floats in the top corner: no pop-up, nothing to tap */
 let cfEl=null;
-function coinFloat(n,why){
+function coinFloat(n,why,quiet){
   if(cfEl)cfEl.remove(); cfEl=document.createElement('div'); cfEl.className='cfloat'; cfEl.setAttribute('aria-hidden','true');
   cfEl.innerHTML=`<i class="coin"></i>+${n}${why?`<small>${esc(why)}</small>`:''}`; document.body.appendChild(cfEl);
-  const el=cfEl; setTimeout(()=>{el.remove(); if(cfEl===el)cfEl=null},1800); sfx('coin')}
+  const el=cfEl; setTimeout(()=>{el.remove(); if(cfEl===el)cfEl=null},1800); if(!quiet)sfx('coin')}
 
-/* earn(key, coins, {cap, ever, global, why}): once a day per project unless cap says more; ever = one time only (milestones) */
-function earn(key,amt,o){o=o||{};
-  const today=dkey(new Date()); if(G.d.day!==today)G.d={day:today,k:{}};
-  const k=(o.global?'':P().id+'|')+key;
-  if(o.ever){if(G.m[k])return 0; G.m[k]=1}
-  else{const n=G.d.k[k]||0; if(n>=(o.cap||1))return 0; G.d.k[k]=n+1}
-  G.c+=amt; saveGame(); paintCoins(true); coinFloat(amt,o.why); return amt}
-/* pay(trigger): every rule for that action that hasn't hit its limit pays; the "+N" floats one after another */
+/* payNow(trigger, {pid, item, count}): every rule for that action that hasn't been paid yet pays. Returns {got:[[coins, why]], held}.
+   item = which day or which kind of PDF; count = how many lights are on the list now (only the ones past the highest count so far pay, so removing
+   and re-adding earns nothing). Anything over the day's limit isn't marked as paid, so it can still pay later; held says that happened. */
+function payNow(t,o){
+  const today=dkey(new Date()), pid=o.pid??P().id, got=[]; let held=false; if(G.d.day!==today)G.d={day:today,k:{}};
+  const room=()=>RP.cap?Math.max(0,RP.cap-(+G.d.k.$||0)):Infinity;
+  const give=(c,w,free)=>{G.c+=c; if(!free)G.d.k.$=(+G.d.k.$||0)+c; got.push([c,w])};
+  RULES.forEach(r=>{if(r.t!==t||!r.c)return; const why=trigN(r);
+    if(r.lim==='ever'){if(!G.m[r.id]){G.m[r.id]=1; give(r.c,why,true)} return}
+    let k=pid+'|'+r.id;
+    if(r.lim==='item'&&t==='eq'){const was=+G.m[k]||0, want=Math.min(r.n,o.count||0)-was; if(want<=0)return;
+      const n=Math.min(want,Math.floor(room()/r.c)); if(n<want)held=true; if(n>0){G.m[k]=was+n; give(n*r.c,'')} return}
+    if(r.lim==='day'){const n=G.d.k[k]||0; if(n>=r.n)return; if(r.c>room()){held=true;return} G.d.k[k]=n+1; give(r.c,why); return}
+    if(r.lim==='item'){const pre=k+':'; k=pre+(o.item||''); if(!G.m[k]&&r.n<NOLIM&&Object.keys(G.m).filter(x=>x.startsWith(pre)).length>=r.n)return}
+    if(G.m[k])return; if(r.c>room()){held=true;return} G.m[k]=1; give(r.c,why)});
+  return {got,held}}
+/* save, then float the "+N"s one after another */
 let payQ=0;
-function pay(t){
-  const today=dkey(new Date()); if(G.d.day!==today)G.d={day:today,k:{}};
-  const got=[];
-  RULES.forEach(r=>{if(r.t!==t||!r.c)return; const k=(r.lim==='ever'?'':P().id+'|')+r.id;
-    if(r.lim==='day'){const n=G.d.k[k]||0; if(n>=r.n)return; G.d.k[k]=n+1} else {if(G.m[k])return; G.m[k]=1}
-    G.c+=r.c; got.push([r.c,r.lim==='day'?'':TRIG[r.t]])});
-  if(!got.length)return 0;
+function payShow(got){ if(!got.length)return 0;
   saveGame(); paintCoins(true);
   const now=Date.now(), start=Math.max(now,payQ); got.forEach(([c,w],i)=>setTimeout(()=>coinFloat(c,w),start-now+i*1900)); payQ=start+got.length*1900;
   return got.length}
+const pay=(t,o)=>payShow(payNow(t,o||{}).got);
+/* a TIME day pays once per date (split departments share it) when it has a call and a wrap. A day that hasn't happened yet, or one past today's limit, waits in G.p */
+const dayDone=d=>!!(d&&ymd(d.date)&&d.call&&d.wrap);
+function payDay(d,pid){
+  if(d.date>dkey(new Date()))return {got:[],held:true};
+  const a=payNow('time',{pid,item:d.date}), b=payNow('wrap',{pid,item:d.date}); return {got:[...a.got,...b.got],held:a.held}}
+function coinDay(d){ if(!dayDone(d))return; const pid=P().id, k=pid+'|'+d.date, r=payDay(d,pid), was=!!G.p[k];
+  if(r.held)G.p[k]=1; else delete G.p[k];
+  if(!payShow(r.got)&&was!==!!G.p[k])saveGame()}
+/* pay the waiting days whose date has come: when the app opens or comes back, and when TIME or the cards open */
+function coinWaiting(){
+  const today=dkey(new Date()); let ch=false, sum=0, n=0; const more=[];
+  Object.keys(G.p).sort((a,b)=>a.split('|')[1]<b.split('|')[1]?-1:1).forEach(k=>{const [j,date]=k.split('|'); if(date>today)return;
+    const p=projects.find(x=>String(x.id)===j), d=p&&p.time&&Array.isArray(p.time.days)&&p.time.days.find(x=>x.date===date&&dayDone(x));
+    if(!d){if(p){delete G.p[k];ch=true} return}   /* times were cleared since. No project: it may just not have synced yet */
+    const r=payDay(d,p.id); if(!r.held){delete G.p[k];ch=true}
+    r.got.forEach(g=>{if(g[1]===TRIG.time){sum+=g[0];n++}else more.push(g)})});
+  if(sum)more.unshift([sum,n>1?n+' TIME days':TRIG.time]);
+  if(!payShow(more)&&ch)saveGame()}
+const eqLights=p=>(Array.isArray(p.lighting)?p.lighting:[]).reduce((t,e)=>t+(LIGHT_CATS.includes(info(e).cat)?+e.qty||0:0),0);
+/* lights show their +1 at once and without the coin sound: adding ten in a row shouldn't leave a queue of dings behind the add sounds */
+function coinLights(){const got=payNow('eq',{count:eqLights(P())}).got; if(!got.length)return;
+  saveGame(); paintCoins(true); if(Date.now()>=payQ)coinFloat(got.reduce((t,g)=>t+g[0],0),'',true)}
+/* the first time these rules run: what's already in your projects counts as paid, so old jobs don't pay out all at once */
+if((+G.v||0)<2){G.v=2; projects.forEach(p=>{const id=p.id+'|', n=eqLights(p); if(n)G.m[id+'eq']=Math.max(+G.m[id+'eq']||0,Math.min(40,n));
+    if(p.start)G.m[id+'dates']=1; if(Array.isArray(p.crew)&&p.crew.length)G.m[id+'crew']=1;
+    if(p.time&&Array.isArray(p.time.days))p.time.days.forEach(d=>{if(!dayDone(d))return; if(d.date>dkey(new Date()))G.p[id+d.date]=1; else G.m[id+'time:'+d.date]=1})}); saveGame()}
 
 /* the hooks: real work pays, nothing extra to tap */
-addGear=(f=>function(){const r=f.apply(this,arguments); pay('eq'); return r})(addGear);
-addCustom=(f=>function(){const r=f.apply(this,arguments); pay('eq'); return r})(addCustom);
+addGear=(f=>function(){const r=f.apply(this,arguments); coinLights(); return r})(addGear);
+addCustom=(f=>function(){const r=f.apply(this,arguments); coinLights(); return r})(addCustom);
 addNote=(f=>function(){const had=!!$('jot').value.trim(); const r=f.apply(this,arguments); if(had)pay('note'); return r})(addNote);
 addCrew=(f=>function(){const n=crewOf().length; const r=f.apply(this,arguments); if(crewOf().length>n)pay('crew'); return r})(addCrew);
-stamp=(f=>function(k){const r=f.apply(this,arguments); if(k){pay('time'); if(k==='wrap')pay('wrap')} return r})(stamp);
-openDay=(f=>function(id){const r=f.apply(this,arguments); if(id==='new')pay('time'); return r})(openDay);
+stamp=(f=>function(k){const d=k==='wrap'?stampState().d:null; const r=f.apply(this,arguments); if(d)coinDay(d); return r})(stamp);
+copyNext=(f=>function(){const n=f.apply(this,arguments); if(n)coinDay(n); return n})(copyNext);
+go=(f=>function(v){const r=f.apply(this,arguments); if(v==='time'||v==='cards')coinWaiting(); return r})(go);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)coinWaiting()});
+setTimeout(coinWaiting,1500);
 setDates=(f=>function(){const r=f.apply(this,arguments); if(P().start)pay('dates'); return r})(setDates);
 let rdxN=rolodex.length;
 saveRolodex=(f=>function(){const r=f.apply(this,arguments); if(rolodex.length>rdxN)pay('rdx'); rdxN=rolodex.length; if(rolodex.length>=10)pay('rdx10'); return r})(saveRolodex);
-deliverPDF=(f=>async function(){const r=await f.apply(this,arguments); pay('pdf'); return r})(deliverPDF);
+const PDFK=[[/ - Crew Schedule/,'crew'],[/ - EQ List/,'eq'],[/ - Power Plan/,'amps'],[/ - Scout Notes/,'notes'],[/ - Hours/,'time'],[/ - Expendables/,'exp'],[/ - Loss and Damage/,'ld']];
+deliverPDF=(f=>async function(bytes,name){const pid=P().id, r=await f.apply(this,arguments); if(r)pay('pdf',{pid,item:(PDFK.find(([x])=>x.test(name))||['','other'])[1]}); return r})(deliverPDF);
 /* AMPS: a balanced plan (every loaded set of legs within 20 A leg to leg) pays a bonus when you make its PDF */
 function amBalanced(){const A=amD(); let ok=0;
   for(const L of nd().locs){if(!A.locs[L.id])continue; const s=amS(L);
     for(const st of s.sets){const v=amSetLegs(st).map(g=>amLeg(s,g.k)); if(!v.some(a=>a>0))continue; if(Math.max(...v)-Math.min(...v)>20)return false; ok++}}
   return ok>0}
-amPDF=(f=>function(){const r=f.apply(this,arguments); if(amBalanced())setTimeout(()=>pay('ampsbal'),2000); return r})(amPDF);
+amPDF=(f=>function(){const pid=P().id, r=f.apply(this,arguments); if(amBalanced())setTimeout(()=>pay('ampsbal',{pid}),2000); return r})(amPDF);
 render=(f=>function(){const r=f.apply(this,arguments); paintCoins(); return r})(render);
-SFX_KIND.coin=()=>{sfxNote(NT.B5,0,.05,.024,'p25',{bend:2}); sfxNote(NT.E6,.05,.2,.028,'p25',{decay:1}); sfxNote(NT.C7,.06,.1,.006,'p12',{decay:1})};
-/* pack and card sounds. Same kit as the rest of the app: soft pulse waves, the noise channel, all in C major */
-const NX={D6:1175,G6:1568,A6:1760,C7:2093,E7:2637,G7:3136};
-/* while you swipe: a tiny dry crackle each step of the tear, rising as the tear runs across */
-SFX_KIND.tear=p=>{sfxThud(.024,.03,0,5000+p*5000,2200+p*1800,3000+p*2500)};
-/* a pitch sweep on one of the pulse waves (the rising part of the rip) */
-function sfxSweep(f0,f1,at,len,vol,wave){const c=SFX.ctx, t0=c.currentTime+.005+(at||0), o=c.createOscillator(), g=c.createGain();
-  if(wave==='tri')o.type='triangle'; else o.setPeriodicWave(SFX.pw[wave||'p25']);
-  o.frequency.setValueAtTime(f0,t0); o.frequency.exponentialRampToValueAtTime(f1,t0+len);
-  g.gain.setValueAtTime(0,t0); g.gain.linearRampToValueAtTime(vol,t0+.01); g.gain.setValueAtTime(vol,t0+len*.6); g.gain.linearRampToValueAtTime(0,t0+len);
-  o.connect(g); g.connect(SFX.out); o.start(t0); o.stop(t0+len+.02)}
-/* the rip ("Burst", the one you picked): a sharp crack and a deep boom as the pack bursts, then a power-up sweep rising out of it */
-SFX_KIND.rip=()=>{sfxThud(.05,.05,0,9500,4000,5000); sfxThud(.3,.04,.02,1600,200,600); sfxNote(55,.02,.32,.06,'tri',{bend:9,decay:1});
-  sfxSweep(NT.C5,NT.C7,.1,.32,.018,'p25'); sfxSweep(NT.G4,NT.G6,.1,.32,.012,'p12'); sfxNote(NT.C7,.42,.16,.008,'p12',{decay:1})};
+/* pack and card sounds, in the same Neon mix as the rest of the app */
+/* while you swipe: a dry paper crackle each step of the tear, rising as the tear runs across */
+SFX_KIND.tear=p=>{p=p||0; sxHiss(800+p*800,0,.024,.5,{q:1.2}); sxHiss(1300+p*900,.018,.014,.3,{q:1.4}); sxHit('wood',420+p*420,0,.03,.16)};
+/* the rip: a sharp crack and a deep boom as the pack bursts, then a power-up sweep rising out of it onto a soft chord */
+SFX_KIND.rip=()=>{sxHiss(3400,0,.03,.7,{q:.6}); sxHiss(2400,.012,.24,.42,{to:500,q:.6,wet:.3}); sxThump(58,.015,.34,.95);
+  sxPluck(hz('C4'),.1,.3,.26,{to:hz('C6'),st:.3,hold:.2,up:1,wet:.4}); sxHiss(900,.1,.3,.1,{to:4200,att:.2,q:1.4});
+  ['C5','G5','C6'].forEach((n,i)=>sxNote(n,.42+i*.012,.45,.17,.7)); sxHit('glass',hz('C7'),.44,.4,.04,.9)};
 /* each card's flip: a soft card swish under its chime */
-const sfxSwish=()=>{sfxThud(.05,.016,0,7500,2500,3200); sfxNote(NT.C5,0,.05,.018,'tri',{bend:-3,decay:1})};
-/* the chimes climb with the rarity: longer, higher and brighter at each step */
-SFX_KIND.cardC=()=>{sfxSwish(); sfxNote(NT.E5,.05,.18,.045,'tri',{bend:2,decay:1}); sfxNote(NT.E6,.05,.08,.006,'p12',{decay:1})};   /* Common: one soft plink */
-SFX_KIND.cardR=()=>{sfxSwish();                                                          /* Rare: a two-note "ding-ding" up a fourth */
-  sfxNote(NT.G5,.05,.07,.026,'p25',{bend:2}); sfxNote(NT.C6,.12,.3,.03,'p25',{decay:1});
-  sfxNote(NT.C5,.12,.24,.024,'tri',{decay:1}); sfxNote(NT.G6,.14,.14,.006,'p12',{decay:1})};
-SFX_KIND.cardE=()=>{sfxSwish();                                                          /* Epic: a quick run up two octaves that rings out with a shimmer */
-  ['C5','E5','G5','C6','E6'].forEach((n,i)=>sfxNote(NT[n],.05+i*.05,.08,.026,'p25',{bend:2}));
-  sfxNote(NX.G6,.3,.5,.028,'p25',{decay:1}); sfxNote(NT.C6,.3,.45,.024,'p50',{decay:1}); sfxNote(NT.C4,.3,.4,.04,'tri',{decay:1});
-  [.36,.44,.52].forEach((t,i)=>sfxNote([NX.C7,NX.E7,NX.G7][i],t,.1,.006,'p12',{decay:1}))};
-SFX_KIND.cardL=()=>{sfxSwish();                                                          /* Legendary: a low boom, a fast climb, a big held major chord and twinkles falling on it */
-  sfxThud(.3,.04,.03,1800,250,700); sfxNote(65,.03,.35,.05,'tri',{bend:7,decay:1});
-  ['C5','E5','G5','C6','E6','G6','C7'].forEach((n,i)=>sfxNote(NT[n]||NX[n],.12+i*.04,.07,.024,'p25',{bend:2}));
-  const t=.42; [[NT.C6,'p25'],[NT.E6,'p25'],[NX.G6,'p12'],[NT.C5,'p50']].forEach(([f,w])=>sfxNote(f,t,1.1,.022,w));
-  sfxNote(NT.C4,t,1,.045,'tri'); sfxNote(NT.G3,t,1,.03,'tri');
-  [[NX.C7,.55],[NX.G7,.66],[NX.E7,.78],[NX.C7,.9],[NX.G7,1.02],[NX.A6,1.14],[NX.E7,1.26]].forEach(([f,a])=>sfxNote(f,a,.12,.007,'p12',{decay:1}))};
+const sfxSwish=()=>{sxHiss(1500,0,.07,.2,{to:3200,att:.02,q:.9}); sxHit('wood',360,.045,.03,.16)};
+/* the chimes climb with the rarity: longer, fuller and higher at each step */
+SFX_KIND.cardC=()=>{sfxSwish(); sxNote('E5',.055,.2,.3,.3)};                               /* Common: one soft note */
+SFX_KIND.cardR=()=>{sfxSwish(); sxNote('G5',.055,.1,.26,.3); sxNote('C6',.13,.4,.34,.5); sxTone(hz('C5'),.13,.3,.14,{w:'triangle'})};   /* Rare: two notes up a fourth */
+SFX_KIND.cardE=()=>{sfxSwish(); ['C5','E5','G5','C6'].forEach((n,i)=>sxNote(n,.055+i*.055,.1,.24,.3));                                 /* Epic: a run up into a ringing chord with a shimmer on it */
+  sxThump(82,.29,.18,.4); ['C5','G5','C6','E6'].forEach((n,i)=>sxNote(n,.29+i*.008,.6,.2,.7));
+  ['G6','C7','E7'].forEach((n,i)=>sxHit('glass',hz(n),.38+i*.08,.3,.045,.9))};
+SFX_KIND.cardL=()=>{sfxSwish(); sxThump(52,.03,.36,.85); sxHiss(500,.03,.4,.12,{to:4200,att:.3,q:1.2});                               /* Legendary: a boom, a fast climb, a big held chord and sparkles falling on it */
+  ['C5','D5','E5','G5','A5','C6','E6'].forEach((n,i)=>sxNote(n,.12+i*.042,.09,.2,.3));
+  sxThump(60,.43,.4,.8); ['C4','G4','C5','E5','G5','C6','E6'].forEach((n,i)=>sxNote(n,.43+i*.014,1.3,i<2?.2:.17,.8));
+  ['C7','G6','E7','C7','D7','G6','A6','E7'].forEach((n,i)=>sxHit('glass',hz(n),.62+i*.115,.4,.05,1))};
 
 /* card drawings: neon outlines by fixture type (ours, no logos or photos) */
 const LART={
@@ -9959,18 +9999,21 @@ function renderRules(){
   const num=(f,v,lo,hi,lbl)=>`<label><span>${lbl}</span><input type="number" inputmode="numeric" min="${lo}" max="${hi}" data-f="${f}" value="${v}"></label>`;
   let h=`<p class="crnote">Changes work in this Claude version right away. To use them on the website too, tap <b>Copy rules for Claude</b> and send me what it copies.</p>`;
   h+=`<div class="cdsec">Ways to earn<span>${RULES.length} rule${RULES.length===1?'':'s'}</span></div><div class="crlist">`+
-    (RULES.map((r,i)=>`<div class="crrow" data-i="${i}"><div class="crt"><b>${esc(TRIG[r.t])}</b>${TRIG_SUB[r.t]?`<small>${esc(TRIG_SUB[r.t])}</small>`:''}</div>`+
+    (RULES.map((r,i)=>`<div class="crrow" data-i="${i}"><div class="crt"><b>${esc(trigN(r))}</b>${TRIG_SUB[r.t]?`<small>${esc(TRIG_SUB[r.t])}</small>`:''}</div>`+
       `<button type="button" class="crdel" data-crdel="${i}" aria-label="Remove ${esc(TRIG[r.t])}">${TRASH}</button>`+
-      `<div class="crf">${num('c',r.c,0,9999,'Coins')}<label class="crw"><span>How often</span><select data-f="lim">${Object.entries(LIMN).map(([k,v])=>`<option value="${k}"${r.lim===k?' selected':''}>${v}</option>`).join('')}</select></label>`+
-      (r.lim==='day'?num('n',r.n,1,99,'Max a day'):'')+`</div></div>`).join('')||'<p class="crnone">No ways to earn. Add one below.</p>')+'</div>';
+      `<div class="crf">${num('c',r.c,0,9999,'Coins')}<label class="crw"><span>How often</span><select data-f="lim">${Object.entries(LIMN).filter(([k])=>k!=='item'||ITEMT.includes(r.t)).map(([k,v])=>`<option value="${k}"${r.lim===k?' selected':''}>${v}</option>`).join('')}</select></label>`+
+      (r.lim==='day'?num('n',r.n,1,NOLIM,'Max a day'):r.lim==='item'?num('n',r.n,1,NOLIM,'Max a job'):'')+`</div></div>`).join('')||'<p class="crnone">No ways to earn. Add one below.</p>')+'</div>';
   h+=`<label class="cradd"><span>+ Add a way to earn</span><select id="crNew"><option value="">Pick an action…</option>${Object.entries(TRIG).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join('')}</select></label>`;
   const tot='LERC'.split('').reduce((a,r)=>a+RP.odds[r],0);
   h+=`<div class="cdsec">Packs</div><div class="crrow crpack"><div class="crf">`+
     `<label><span>Pack price</span><input type="number" inputmode="numeric" min="1" max="99999" data-p="cost" value="${RP.cost}"></label>`+
-    `<label><span>Coins for a double</span><input type="number" inputmode="numeric" min="0" max="9999" data-p="dup" value="${RP.dup}"></label></div>`+
+    `<label><span>Legendary by pack</span><input type="number" inputmode="numeric" min="0" max="999" data-p="pity" value="${RP.pity}"></label>`+
+    `<label><span>Max coins a day</span><input type="number" inputmode="numeric" min="0" max="99999" data-p="cap" value="${RP.cap}"></label></div>`+
+    `<div class="crsub">0 turns the Legendary promise or the daily limit off.</div>`+
+    `<div class="crsub">Coins for a double</div><div class="crf crodds">`+'LERC'.split('').map(r=>`<label style="--rc:${RAR[r].c}"><span>${RAR[r].n}</span><input type="number" inputmode="numeric" min="0" max="9999" data-p="dup.${r}" value="${RP.dup[r]}"></label>`).join('')+`</div>`+
     `<div class="crsub">Odds for each card (%)</div><div class="crf crodds">`+'LERC'.split('').map(r=>`<label style="--rc:${RAR[r].c}"><span>${RAR[r].n}</span><input type="number" inputmode="decimal" min="0" max="100" step="0.5" data-p="odds.${r}" value="${RP.odds[r]}"></label>`).join('')+`</div>`+
     `<div class="crsub" id="crTot"></div>`+
-    `<div class="crsub">Every pack still has at least one Rare or better.</div></div>`;
+    `<div class="crsub">Every pack still has at least one Rare or better. Epics and Legendaries don’t repeat until you own them all.</div></div>`;
   h+=`<button type="button" class="cdbuy" id="crCopy" style="margin-top:18px">Copy rules for Claude</button>`;
   h+=`<button type="button" class="big back2" id="crReset" style="width:100%;margin-top:10px">Put back the original rules</button>`;
   $('cdBody').innerHTML=h; crTotal();
@@ -9978,8 +10021,8 @@ function renderRules(){
 function crTotal(){const tot='LERC'.split('').reduce((a,r)=>a+RP.odds[r],0), off=Math.abs(tot-100)>.01, el=$('crTot'); if(!el)return;
   el.textContent='Total '+(+tot.toFixed(2))+'%'+(off?' · scaled to 100% when packs open':''); el.classList.toggle('crwarn',off)}
 function crText(){
-  const L=RULES.map(r=>`• ${TRIG[r.t]}: +${r.c}, ${crLim(r)}`);
-  return `Coin rules for Gaffer's Toolkit:\n${L.join('\n')||'• (no ways to earn)'}\n• Pack: ${RP.cost} coins · doubles ${RP.dup} coins · odds Legendary ${RP.odds.L}%, Epic ${RP.odds.E}%, Rare ${RP.odds.R}%, Common ${RP.odds.C}%\n\n`+JSON.stringify({rules:RULES,pack:RP});
+  const L=RULES.map(r=>`• ${trigN(r)}: +${r.c}, ${crLim(r)}`);
+  return `Coin rules for Gaffer's Toolkit:\n${L.join('\n')||'• (no ways to earn)'}\n• Pack: ${RP.cost} coins · Legendary by pack ${RP.pity||'off'} · max ${RP.cap||'any'} coins a day · doubles Legendary ${RP.dup.L}, Epic ${RP.dup.E}, Rare ${RP.dup.R}, Common ${RP.dup.C} coins · odds Legendary ${RP.odds.L}%, Epic ${RP.odds.E}%, Rare ${RP.odds.R}%, Common ${RP.odds.C}%\n\n`+JSON.stringify({rules:RULES,pack:RP});
 }
 async function crCopy(){const t=crText(), done=()=>toast('Rules copied: paste them to Claude');
   if(copySync(t))return done(); try{await navigator.clipboard.writeText(t);return done()}catch(e){}
@@ -9987,16 +10030,17 @@ async function crCopy(){const t=crText(), done=()=>toast('Rules copied: paste th
   toast('Couldn’t copy here')}
 $('cdBody').addEventListener('change',e=>{
   if(window.GT_WEB||cdBinder!=='rules')return; const el=e.target;
-  if(el.id==='crNew'){const t=el.value; if(!TRIG[t])return; RULES.push({id:'u'+Date.now().toString(36),t,c:5,lim:'day',n:1}); crSave(); renderRules();
+  if(el.id==='crNew'){const t=el.value; if(!TRIG[t])return; RULES.push({id:'u'+Date.now().toString(36),t,c:5,lim:ITEMT.includes(t)?'item':'day',n:ITEMT.includes(t)?NOLIM:1}); crSave(); renderRules();
     const rows=$('cdBody').querySelectorAll('.crrow[data-i]'); rows[rows.length-1]?.scrollIntoView({block:'center',behavior:'smooth'}); toast('Added: '+TRIG[t]); return}
   const row=el.closest('.crrow[data-i]');
   if(row&&el.dataset.f){const r=RULES[+row.dataset.i]; if(!r)return; const f=el.dataset.f;
-    if(f==='lim')r.lim=el.value; else if(f==='c')r.c=crInt(el.value,0,9999,r.c); else if(f==='n')r.n=crInt(el.value,1,99,r.n);
+    if(f==='lim')r.lim=el.value; else if(f==='c')r.c=crInt(el.value,0,9999,r.c); else if(f==='n')r.n=crInt(el.value,1,NOLIM,r.n);
     crSave(); if(f==='lim')renderRules(); else el.value=r[f]; return}
   if(el.dataset.p){const p=el.dataset.p;
-    if(p==='cost')RP.cost=crInt(el.value,1,99999,RP.cost); else if(p==='dup')RP.dup=crInt(el.value,0,9999,RP.dup);
+    if(p==='cost')RP.cost=crInt(el.value,1,99999,RP.cost); else if(p==='pity')RP.pity=crInt(el.value,0,999,RP.pity); else if(p==='cap')RP.cap=crInt(el.value,0,99999,RP.cap);
+    else if(p.startsWith('dup.')){const k=p.slice(4); RP.dup[k]=crInt(el.value,0,9999,RP.dup[k])}
     else if(p.startsWith('odds.')){const k=p.slice(5), v=parseFloat(el.value); RP.odds[k]=isFinite(v)?Math.max(0,Math.min(100,v)):RP.odds[k]}
-    crSave(); const k=p.startsWith('odds.')?null:p; el.value=k?RP[k]:RP.odds[p.slice(5)]; crTotal()}
+    crSave(); const [a,k]=p.split('.'); el.value=k?RP[a][k]:RP[a]; crTotal()}
 });
 function renderCards(){
   if(!G.w){G.w=1; G.c+=PACK_COST; saveGame(); setTimeout(()=>coinFloat(PACK_COST,'Welcome: first pack is on us'),350)}
@@ -10006,7 +10050,7 @@ function renderCards(){
   paintCoins();
   const have=CARDS.filter(c=>G.own[c.id]).length, can=G.c>=PACK_COST;
   let h=`<div class="cdshop"><div class="gpk"><div class="pkb"><b>GT</b><strong>LIGHT CARDS</strong><small>${PACK_N} CARDS</small></div></div>
-    <div class="t"><b>Light Card Pack</b><small>${PACK_N} real lights · at least one Rare or better. Doubles turn into ${DUP_COINS} coins.</small>
+    <div class="t"><b>Light Card Pack</b><small>${PACK_N} real lights · at least one Rare or better. ${RP.pity?(n=>n>1?`Legendary guaranteed within ${n} packs.`:'This pack has a Legendary.')(Math.max(1,RP.pity-G.dry)):''} Doubles turn into ${Math.min(...Object.values(RP.dup))}–${Math.max(...Object.values(RP.dup))} coins.</small>
     <button type="button" class="cdbuy" id="cdBuy"${can?'':' disabled'}>${can?`Buy pack · <i class="coin"></i>${PACK_COST}`:`Earn ${PACK_COST-G.c} more coins`}</button></div></div>`;
   h+=`<div class="cdsec">Your collection<span>${have} of ${CARDS.length}</span></div><div class="cdbar"><i style="width:${have/CARDS.length*100}%"></i></div>`;
   h+=`<div class="cdtiers">${RORD.split('').map(r=>`<div style="--rc:${RAR[r].c}"><b>${CBYR[r].filter(c=>G.own[c.id]).length}/${CBYR[r].length}</b><small>${RAR[r].n.toUpperCase()}</small></div>`).join('')}</div>`;
@@ -10018,8 +10062,9 @@ function renderCards(){
     h+=`<div class="cdsec">Testing<span>Claude only</span></div><button type="button" class="cdbuy" id="cdTest" style="width:100%;margin-bottom:6px"><i class="coin"></i> +1,000 test coins</button>`+
       `<button type="button" class="bdopen" id="cdRules" style="margin:4px 0 0"><span><b>Coin rules</b><small>Add, remove or change ways to earn · pack price and odds</small></span><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>`+
       `<div class="sfxtry"><small>Hear the pack sounds${SFX.on?'':' (turn sound on first)'}</small><div>${[['rip','Rip'],['cardC','Common'],['cardR','Rare'],['cardE','Epic'],['cardL','Legend']].map(([k,n])=>`<button type="button" data-sfxtry="${k}">${n}</button>`).join('')}</div></div>`}
-  const E=RULES.filter(r=>r.c>0).map(r=>[TRIG[r.t],'+'+r.c+(r.lim==='day'&&r.n>1?' each':''),[TRIG_SUB[r.t],crLim(r)].filter(Boolean).join(' · ')]);
+  const E=RULES.filter(r=>r.c>0).map(r=>[trigN(r),'+'+r.c+((r.lim==='day'&&r.n>1)||r.lim==='item'?' each':''),[TRIG_SUB[r.t],crLim(r)].filter(Boolean).join(' · ')]);
   h+=`<div class="cdsec">How to earn<span>coins for real work</span></div><div class="cdearn">${E.map(([t,c,s])=>`<div><span>${esc(t)}${s?`<br><small>${esc(s)}</small>`:''}</span><b>${c}</b></div>`).join('')||'<div><span>No ways to earn right now</span></div>'}</div>`;
+  if(RP.cap&&E.length)h+=`<div class="bcap lcap" style="margin:10px 0 0">Up to ${RP.cap} coins a day, plus one-time bonuses · TIME days past that pay on a later day</div>`;
   h+=`<div class="bcap lcap" style="margin:14px 0 6px">Cards show only figures the maker or a dealer states · amps = watts ÷ 120</div>`;
   $('cdBody').innerHTML=h;
 }
@@ -10038,26 +10083,28 @@ $('cdBody').addEventListener('click',e=>{
   if(e.target.closest('#cdTest')&&!window.GT_WEB){G.c+=1000; saveGame(); paintCoins(true); coinFloat(1000,'Test coins'); renderCards(); return}
   const c=e.target.closest('[data-card]'); if(c)viewCard(c.dataset.card)});
 
-/* a pack: roll each card's rarity, at least one Rare or better, best one last */
+/* a pack: roll each card's rarity, at least one Rare or better, best one last. After RP.pity-1 packs without a Legendary, the next one has one.
+   Epics and Legendaries are new ones first: no repeats until you own every card of that rarity */
 function rollPack(){
   const pick=()=>{let x=Math.random(),a=0; for(const [r,p] of ODDS){a+=p; if(x<a)return r} return 'C'};
   const rs=Array.from({length:PACK_N},pick); if(rs.every(r=>r==='C'))rs[PACK_N-1]='R';
   rs.sort((a,b)=>RORD.indexOf(a)-RORD.indexOf(b));
+  if(RP.pity&&G.dry+1>=RP.pity&&!rs.includes('L'))rs[PACK_N-1]='L';
   const used=new Set();
-  return rs.map(r=>{const pool=CBYR[r].filter(c=>!used.has(c.id)); const c=pool[Math.floor(Math.random()*pool.length)]; used.add(c.id); return c});
+  return rs.map(r=>{let pool=CBYR[r].filter(c=>!used.has(c.id)); if(r==='E'||r==='L'){const nw=pool.filter(c=>!G.own[c.id]); if(nw.length)pool=nw} const c=pool[Math.floor(Math.random()*pool.length)]; used.add(c.id); return c});
 }
 function buyPack(){
   if(G.c<PACK_COST){toast('Not enough coins yet');return}
-  const got=rollPack(); let dup=0;
-  const res=got.map(c=>{const isNew=!G.own[c.id]; G.own[c.id]=(G.own[c.id]||0)+1; if(!isNew)dup++; return {c,isNew}});
-  G.c-=PACK_COST; G.c+=dup*DUP_COINS; G.last=got.map(c=>c.id); G.n++; saveGame(); paintCoins();
-  ripOpen(res,dup);
+  const got=rollPack(); let dup=0, back=0;
+  const res=got.map(c=>{const isNew=!G.own[c.id], x=isNew?0:RP.dup[c.r]; G.own[c.id]=(G.own[c.id]||0)+1; if(!isNew){dup++;back+=x} return {c,isNew,back:x}});
+  G.dry=got.some(c=>c.r==='L')?0:G.dry+1; G.c-=PACK_COST; G.c+=back; G.last=got.map(c=>c.id); G.n++; saveGame(); paintCoins();
+  ripOpen(res,dup,back);
 }
 
 /* the rip: swipe across the pack to tear it, then tap to flip each card */
 const RIP=$('rip'); let rp=null;
-function ripOpen(res,dup){
-  rp={res,dup,i:0,st:'pack'};
+function ripOpen(res,dup,back){
+  rp={res,dup,back,i:0,st:'pack'};
   RIP.innerHTML=`<button type="button" class="rskip">Skip</button><div class="rpack"><div class="gpk" id="rPk"><div class="pkb"><b>GT</b><strong>LIGHT CARDS</strong><small>${PACK_N} CARDS</small></div><div class="tear"><i></i><span>SWIPE TO RIP  ➜</span></div></div></div><div class="rhint">Swipe across the pack to rip it open</div>`;
   RIP.hidden=false; document.body.classList.add('ripon');
 }
@@ -10084,8 +10131,8 @@ function ripTap(){
 }
 function ripSum(){
   rp.st='sum'; const nNew=rp.res.filter(x=>x.isNew).length;
-  RIP.innerHTML=`<div class="rsum"><h3>${nNew?nNew+' new card'+(nNew>1?'s':''):'No new cards this time'}</h3><p>${rp.dup?rp.dup+' double'+(rp.dup>1?'s':'')+' · +'+rp.dup*DUP_COINS+' coins':'No doubles'}</p>
-    <div class="g">${rp.res.map(x=>cardHTML(x.c,{mini:1,tag:x.isNew?'<span class="lc-new">NEW</span>':`<span class="lc-dup">+${DUP_COINS}</span>`})).join('')}</div>
+  RIP.innerHTML=`<div class="rsum"><h3>${nNew?nNew+' new card'+(nNew>1?'s':''):'No new cards this time'}</h3><p>${rp.dup?rp.dup+' double'+(rp.dup>1?'s':'')+' · +'+rp.back+' coins':'No doubles'}</p>
+    <div class="g">${rp.res.map(x=>cardHTML(x.c,{mini:1,tag:x.isNew?'<span class="lc-new">NEW</span>':`<span class="lc-dup">+${x.back}</span>`})).join('')}</div>
     <button type="button" class="rdone">Done</button></div>`;
 }
 function ripClose(){RIP.hidden=true; RIP.innerHTML=''; rp=null; document.body.classList.remove('ripon'); if(!$('cards').hidden)renderCards()}
