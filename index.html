@@ -32,9 +32,9 @@
     --panel:#140e33;
     --card:#1c1445;
     --card-hi:#271c5c;
-    --line:rgba(165,107,255,.28);
+    --line:rgba(165,140,255,.34);
     --text:#f4f1ff;
-    --muted:#8d83b8;
+    --muted:#b9b0dc;      /* small secondary text: about 9:1 on the panels, so it reads in daylight */
     --blue:#8a5cff;
     --grad:linear-gradient(135deg,#ff2e93,#7a4dff);
     --c-lighting:#38c8ff;
@@ -45,12 +45,11 @@
     --c-time:#ff8a3d;
     --c-exp:#c6ff3d;
     --c-metrics:#6f8bff;
-    /* shared label look: text tinted toward the purple background + a soft glow of the same tint.
-       Reuse these on any small caption / section label so they sit in the UI instead of on top of it. */
-    --lbl:#a99be0;
-    --lbl-hi:#ddd3ff;
-    --lbl-glow:0 0 10px rgba(165,107,255,.45);
-    --lbl-glow-hi:0 0 12px rgba(190,150,255,.55);
+    /* shared label look: light lavender, no glow. Glow and strong colour are kept for screen titles, the main button and things to look at. */
+    --lbl:#c9bff2;
+    --lbl-hi:#efeaff;
+    --lbl-glow:none;
+    --lbl-glow-hi:none;
     --tint:rgba(165,107,255,.08);
     --name-tint:38%;      /* how far big labels lean toward their accent colour (0% = white) */
     --name-glow:16px;     /* soft glow radius for big labels */
@@ -111,7 +110,7 @@
   .drow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   .dfield{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:10px 16px;min-height:66px;overflow:hidden}
   .dfield:active{background:var(--card)}
-  .dfield span{display:block;font-size:12px;color:var(--lbl);text-shadow:var(--lbl-glow);font-weight:700;letter-spacing:.12em;text-transform:uppercase;margin-bottom:3px}
+  .dfield span{display:block;font-size:13px;color:var(--lbl);text-shadow:var(--lbl-glow);font-weight:700;letter-spacing:.12em;text-transform:uppercase;margin-bottom:3px}
   .dfield strong{display:block;font-size:18px;font-weight:700;white-space:nowrap}
   .dfield strong.none{color:var(--muted);font-weight:500}
   .dfield input{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;border:0;background:none;cursor:pointer;-webkit-appearance:none;appearance:none}
@@ -177,10 +176,10 @@
   .xitem{min-height:64px;padding:8px 8px 8px 16px}
   .xitem:active{transform:none}
   .xitem .in{font-size:17px}
-  .xunit{display:inline-block;margin-top:4px;font-size:12.5px;font-weight:700;letter-spacing:.04em;color:color-mix(in srgb,var(--k) 75%,#fff);
+  .xunit{display:inline-block;margin-top:4px;font-size:13.5px;font-weight:700;letter-spacing:.04em;color:color-mix(in srgb,var(--k) 75%,#fff);
     padding:2px 9px;border-radius:999px;border:1px solid color-mix(in srgb,var(--k) 40%,transparent)}
   .xunit.fixed{border-color:transparent;padding-left:0;pointer-events:none}
-  .xunit:not(.fixed)::after{content:'⇄';margin-left:5px;font-size:11px;opacity:.75}   /* reminder: tap to change the unit */
+  .xunit:not(.fixed)::after{content:'⇄';margin-left:5px;font-size:12px;opacity:.75}   /* reminder: tap to change the unit */
   .note.xempty svg{stroke:var(--c-exp);filter:drop-shadow(0 0 8px color-mix(in srgb,var(--c-exp) 60%,transparent))}
   .xstep{display:flex;align-items:center;flex:none;border-radius:999px;background:color-mix(in srgb,var(--k) 10%,var(--bg));border:1px solid color-mix(in srgb,var(--k) 45%,transparent)}
   .xstep button{width:40px;height:44px;display:grid;place-items:center;font-size:24px;font-weight:600;line-height:1;color:var(--k)}
@@ -189,7 +188,7 @@
     font-variant-numeric:tabular-nums;-webkit-appearance:none;appearance:none;padding:0}
   .res .plus.n{width:auto;min-width:44px;padding:0 10px;border-radius:999px;font-size:17px;font-weight:800;color:#fff}
   /* item numbers + LEE gel swatches (swatch colours are LEE's on-screen approximations) */
-  .xnum{display:inline-block;margin:4px 0 0 6px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;vertical-align:middle}
+  .xnum{display:inline-block;margin:4px 0 0 6px;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;vertical-align:middle}
   .gsw{display:inline-block;width:14px;height:14px;border-radius:50%;background:var(--g);flex:none;vertical-align:-1px;margin-right:7px;
     box-shadow:inset 0 0 0 1px rgba(255,255,255,.35),0 0 6px color-mix(in srgb,var(--g) 45%,transparent)}
   .ginfo{width:42px;height:42px;margin:0 2px 0 -6px;border-radius:50%;display:grid;place-items:center;flex:none;border:1px solid var(--line);background:var(--bg)}
@@ -214,12 +213,12 @@
   .gbrow span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .gbrow em{font-style:normal;color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
   .gbrow.inl{box-shadow:inset 3px 0 0 #ffb347}
-  .gbfoot{flex:none;font-size:12px;color:var(--muted);text-align:center;padding-top:10px}
+  .gbfoot{flex:none;font-size:13px;color:var(--muted);text-align:center;padding-top:10px}
   .sheet h2 small{font-weight:600;letter-spacing:.04em;color:var(--muted);text-shadow:none;margin-left:6px}
   .gbig{height:74px;border-radius:18px;margin:0 4px 6px;background:var(--g);box-shadow:inset 0 0 0 1px rgba(255,255,255,.3),0 0 22px color-mix(in srgb,var(--g) 35%,transparent)}
-  .gcap{font-size:12px;color:var(--muted);margin:0 4px 14px}
+  .gcap{font-size:13px;color:var(--muted);margin:0 4px 14px}
   .gchips{display:flex;flex-wrap:wrap;gap:6px;margin:-8px 4px 12px}
-  .gchips span{font-size:12.5px;font-weight:700;padding:3px 10px;border-radius:999px;border:1px solid color-mix(in srgb,#ffb347 50%,transparent);color:#ffd9a3}
+  .gchips span{font-size:13.5px;font-weight:700;padding:3px 10px;border-radius:999px;border:1px solid color-mix(in srgb,#ffb347 50%,transparent);color:#ffd9a3}
   .gchips span.g2{border-color:var(--line);color:var(--muted)}
   .gdesc{font-size:15.5px;line-height:1.42;margin:0 4px 12px}
   .gdesc.gnone{color:var(--muted);font-size:14px}
@@ -230,7 +229,7 @@
   .gbtns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
   #gelSheet{z-index:8} body.gel.gbk #gbSheet{filter:brightness(.55)}
   /* Loss & Damage: the second tab of EXPNDBLS */
-  .xtabs{margin:8px 0 10px} .xtabs button small{font-size:12px;font-weight:700;margin-left:6px;opacity:.8}
+  .xtabs{margin:8px 0 10px} .xtabs button small{font-size:13px;font-weight:700;margin-left:6px;opacity:.8}
   .ldrow{min-height:72px;padding:8px 14px 8px 8px}
   .ldth{width:56px;height:56px;border-radius:12px;flex:none;object-fit:cover;background:var(--bg);border:1px solid var(--line);display:grid;place-items:center}
   .ldth svg{width:24px;height:24px;stroke:var(--muted);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -276,7 +275,7 @@
   /* counts are plain bold numerals in the category colour (no boxes), right-aligned in one column */
   .item .ihead{display:flex;align-items:baseline;gap:12px}
   .item .ihead .q{flex:none;width:auto;min-width:34px;height:auto;padding:0;border:0;background:none;border-radius:0;display:block;text-align:right;
-    font-size:20px;font-weight:800;color:var(--k);text-shadow:0 0 10px color-mix(in srgb,var(--k) 45%,transparent);font-variant-numeric:tabular-nums}
+    font-size:20px;font-weight:800;color:var(--k);font-variant-numeric:tabular-nums}
   .item .ihead .in{flex:1;min-width:0}
   /* accessories hang under the name, joined to it by a thin accent rule */
   .item .acl{margin:7px 0 2px 46px;padding-left:12px;border-left:2px solid color-mix(in srgb,var(--k) 35%,transparent);display:flex;flex-direction:column;gap:4px}
@@ -348,7 +347,7 @@
     border:1.5px solid transparent;flex:none;padding-right:8px}
   .pick{flex:1;min-width:0;display:flex;align-items:center;gap:12px;text-align:left;padding:0 8px 0 18px;min-height:60px}
   .pick .n{flex:1;font-size:17px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .pick .d{font-size:12px;color:var(--muted)}
+  .pick .d{font-size:13px;color:var(--muted)}
   .pen{width:46px;height:46px;border-radius:50%;background:var(--card-hi);display:grid;place-items:center;flex:none}
   .pen:active{background:#323a48}
   .pen svg{width:20px;height:20px;stroke:var(--text);fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
@@ -370,7 +369,7 @@
   .catline svg{width:15px;height:15px;flex:none;stroke:var(--lbl);fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
   .catline:active{opacity:.6}
   .cnote{font-size:14px;color:var(--muted);margin:-4px 4px 14px;line-height:1.4}
-  .an small{display:block;font-size:12.5px;color:var(--muted);font-weight:600;margin-top:2px}
+  .an small{display:block;font-size:13.5px;color:var(--muted);font-weight:600;margin-top:2px}
   .crow{padding-right:6px;gap:2px}
   .cbtn{flex:none;height:44px;min-width:44px;padding:0 10px;border-radius:999px;display:grid;place-items:center;font-size:13px;font-weight:700;color:var(--lbl-hi)}
   .cbtn svg{width:20px;height:20px;stroke:var(--lbl);fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
@@ -383,8 +382,13 @@
   #catImport{background:var(--tint);border:1px solid var(--line);color:var(--lbl-hi);text-shadow:var(--lbl-glow);height:50px;font-size:15.5px;width:100%}
   #svCat{margin-bottom:18px}
   #svCat.nocat{border-style:dashed} #svCat.nocat b{color:var(--lbl-hi)}
+  /* length slider (gear sold by length, e.g. Speedrail) */
+  #lenWrap h2 b{color:var(--k,var(--lbl-hi));margin-left:6px;letter-spacing:.04em}
+  #lenWrap h2 b.unset{color:var(--lbl);font-weight:600;text-transform:none;letter-spacing:0}
+  #lenR{width:100%;height:44px;margin:0;accent-color:var(--k,#b78cff);touch-action:none}
+  .lenends{display:flex;justify-content:space-between;font-size:13px;font-weight:700;color:var(--lbl);margin:0 2px 6px}
   .icat{cursor:pointer}
-  .icat small{color:var(--muted);font-weight:600;letter-spacing:.04em;text-transform:none;font-size:12.5px}
+  .icat small{color:var(--muted);font-weight:600;letter-spacing:.04em;text-transform:none;font-size:13.5px}
   /* ----- category pick list (opens over the light's menu / new-item pop-up) ----- */
   #pkScrim{z-index:8}
   #pickSheet{z-index:10}
@@ -410,7 +414,7 @@
   .pkgtog[aria-expanded="true"] svg{transform:rotate(90deg)}
   .pkglist{background:var(--card);border-radius:6px 6px 18px 18px;margin-top:4px;padding:6px 16px 12px}
   .pkglist[hidden]{display:none}
-  .pkglist h3{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--lbl);font-weight:700;margin:14px 0 6px}
+  .pkglist h3{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--lbl);font-weight:700;margin:14px 0 6px}
   .pkglist ul{list-style:none;margin:0;padding:0}
   .pkglist li{display:flex;gap:12px;padding:6px 0;border-top:1px solid color-mix(in srgb,var(--line) 60%,transparent);font-size:15px;line-height:1.35}
   .pkglist h3+ul li:first-child{border-top:0}
@@ -424,23 +428,23 @@
   .svspec{margin:-6px 0 14px}
   .svspec:empty{display:none}
   #saveSheet [hidden]{display:none!important}
-  .svspec .sl{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--lbl);font-weight:700;margin:12px 4px 8px}
+  .svspec .sl{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--lbl);font-weight:700;margin:12px 4px 8px}
   .svspec .sl small{letter-spacing:.02em;text-transform:none;font-weight:600;opacity:.8}
   .svspec .seg{display:flex;flex-wrap:wrap;gap:6px}
   .svspec .seg button{flex:1 1 0;min-width:56px;height:44px;border-radius:12px;background:var(--card);border:1.5px solid var(--line);font-weight:700;font-size:14.5px;color:var(--text)}
   .svspec .seg button.on{border-color:var(--k,var(--c-patch));background:color-mix(in srgb,var(--k,var(--c-patch)) 16%,var(--card));color:var(--k,var(--c-patch))}
   .svspec .row{display:flex;gap:8px;align-items:flex-end}
   .svspec .row label{flex:1;min-width:0;display:block}
-  .svspec .row label span{display:block;font-size:12px;color:var(--muted);font-weight:600;margin:0 6px 4px}
+  .svspec .row label span{display:block;font-size:13px;color:var(--muted);font-weight:600;margin:0 6px 4px}
   .svspec .row .svin{margin:0;height:50px;font-size:17px;border-color:var(--line)}
   .svspec .row .seg{flex:none}
   .svspec .row .seg button{flex:none;min-width:52px;padding:0 10px;height:50px}
-  .svspec .hint{font-size:12.5px;color:var(--muted);margin:8px 6px 0;line-height:1.35}
-  .item .spec{margin:4px 0 0 46px;font-size:12.5px;color:var(--muted);font-weight:600}
+  .svspec .hint{font-size:13.5px;color:var(--muted);margin:8px 6px 0;line-height:1.35}
+  .item .spec{margin:4px 0 0 46px;font-size:13.5px;color:var(--muted);font-weight:600}
   .svsug button{--k:var(--muted);display:flex;align-items:center;gap:10px;min-height:46px;padding:6px 14px;border-radius:14px;background:var(--card);text-align:left;font-size:15px;font-weight:600}
   .svsug button i{width:10px;height:10px;border-radius:50%;background:var(--k);flex:none}
   .svsug button span{flex:1;min-width:0}
-  .svsug button small{color:var(--muted);font-size:12px;font-weight:600}
+  .svsug button small{color:var(--muted);font-size:13px;font-weight:600}
   .svsug button.on{outline:1.5px solid var(--k);background:color-mix(in srgb,var(--k) 14%,var(--card))}
   .item .nt{margin:6px 0 1px 46px;font-size:13.5px;font-style:italic;line-height:1.35;color:var(--muted);white-space:pre-wrap;word-break:break-word}
   body.catpick #pickSheet{transform:none}
@@ -471,7 +475,7 @@
   .qb.p{background:var(--grad)}
   .qv{font-size:44px;font-weight:700;width:120px;min-width:80px;text-align:center;background:none;border:0;border-radius:18px;color:var(--text);font-family:inherit;padding:0;outline:none;caret-color:var(--c-patch)}
   .qv:focus{background:color-mix(in srgb,var(--c-patch) 14%,transparent);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--c-patch) 60%,transparent)}
-  .qrow+.qlabel{margin:-12px 0 18px;font-size:12.5px;color:var(--lbl);opacity:.75}
+  .qrow+.qlabel{margin:-12px 0 18px;font-size:13.5px;color:var(--lbl)}
   .qlabel{font-size:13px;color:var(--muted);text-align:center;margin-top:-2px}
   .arow{display:flex;align-items:center;background:var(--card);border-radius:18px;margin-bottom:8px;border:1.5px solid transparent;min-height:60px}
   .arow.on{border-color:var(--c-patch);background:color-mix(in srgb,var(--c-patch) 10%,var(--card))}
@@ -525,7 +529,7 @@
   .cphead{display:flex;align-items:center;gap:6px;flex:none}
   .cpt{flex:1;min-width:0;text-align:center;display:flex;flex-direction:column}
   .cpt b{font-size:21px;letter-spacing:.06em;color:#fff;text-shadow:0 0 12px color-mix(in srgb,var(--c-crew) 55%,transparent)}
-  .cpt small{font-size:12.5px;color:var(--lbl);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cpt small{font-size:13.5px;color:var(--lbl);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .cpnav,.cpx{flex:none;width:44px;height:44px;border-radius:50%;background:var(--tint);border:1px solid var(--line);display:grid;place-items:center}
   .cpnav:disabled{opacity:.25}
   .cpnav svg,.cpx svg{width:20px;height:20px;fill:none;stroke:var(--lbl-hi);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
@@ -561,8 +565,8 @@
   .cpbody.tight .cpnums{height:20px}
   .cpbody.tight .cpnums span{font-size:11.5px;padding-top:3px}
   .cpbody.tight .cpwk{min-height:52px;padding-bottom:3px}
-  .cpcap{flex:none;text-align:center;font-size:12px;color:var(--lbl);opacity:.75;margin-top:8px}
-  .bcap{flex:none;text-align:center;font-size:12.5px;letter-spacing:.06em;color:var(--lbl);opacity:.75;text-shadow:var(--lbl-glow);margin-top:8px}
+  .cpcap{flex:none;text-align:center;font-size:13px;color:var(--lbl);margin-top:8px}
+  .bcap{flex:none;text-align:center;font-size:13.5px;letter-spacing:.03em;color:var(--lbl);margin-top:8px}
   .bhint{position:absolute;left:24px;right:24px;top:30px;text-align:center;color:var(--muted);font-size:16px;line-height:1.5;pointer-events:none}
   .bhint b{color:var(--text)}
   .bar{position:absolute;height:54px;border-radius:10px 18px 10px 18px;border:1.5px solid var(--k);z-index:2;display:flex;align-items:center;overflow:hidden;
@@ -581,7 +585,7 @@
   .bar.lift{z-index:7;transition:none;transform:scale(1.035);box-shadow:0 10px 28px rgba(0,0,0,.6),0 0 20px var(--k)}
   .bt{flex:1;min-width:0;padding:0 12px 0 15px;display:flex;flex-direction:column;gap:2px;pointer-events:none}
   .bt b{font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.15}
-  .bt small{font-size:11.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--k);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .bt small{font-size:12.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--k);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .bh{position:absolute;top:0;bottom:0;width:min(26px,38%);touch-action:none;z-index:3}
   .bh.l{left:0}.bh.r{right:0}
   .bh::after{content:"";position:absolute;top:50%;margin-top:-10px;height:20px;width:4px;border-radius:2px;background:var(--k);opacity:.9}
@@ -596,7 +600,7 @@
   .rrow .rpill{--k:inherit}
   .rinfo{flex:1;min-width:0;text-align:left;padding:4px 2px}
   .rinfo b{display:block;font-size:17px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .rinfo small{display:block;font-size:12.5px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .rinfo small{display:block;font-size:13.5px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   /* + is quiet until the person is on the calendar; then it turns into the pink count circle */
   .radd{width:46px;height:46px;border-radius:50%;background:var(--tint);border:1px solid var(--line);display:grid;place-items:center;flex:none}
   .radd:active{background:color-mix(in srgb,var(--c-crew) 25%,var(--card))}
@@ -630,7 +634,7 @@
     font-size:14px;font-weight:700;color:var(--lbl-hi);text-shadow:var(--lbl-glow);margin-bottom:8px}
   .rsort svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
   .rsort.on{border-color:var(--c-crew);color:#fff;background:color-mix(in srgb,var(--c-crew) 16%,var(--panel))}
-  .rgrp{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--k);margin:6px 4px -2px;flex:none}
+  .rgrp{font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--k);margin:6px 4px -2px;flex:none}
   .rqrow .rsearch{flex:1 1 auto;min-width:0}
   .rqx{display:none;flex:none;height:50px;padding:0 16px;border-radius:999px;background:var(--tint);border:1px solid var(--line);color:var(--lbl-hi);font-size:15px;font-weight:700;text-shadow:var(--lbl-glow)}
   .rqx:active{background:var(--card)}
@@ -649,7 +653,7 @@
   .rform input{height:58px;border-radius:999px;border:1.5px solid var(--blue);background:var(--card);color:var(--text);font:inherit;font-size:18px;padding:0 22px;outline:none;width:100%;flex:none}
   .rbig{--k:var(--muted);width:100%;height:58px;border-radius:999px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 24px;font-size:19px;font-weight:700;
     color:var(--k);background:color-mix(in srgb,var(--k) 15%,var(--bg));border:1.5px solid color-mix(in srgb,var(--k) 70%,transparent)}
-  .rbig small{font-size:12px;color:var(--muted);font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+  .rbig small{font-size:13px;color:var(--muted);font-weight:600;letter-spacing:.08em;text-transform:uppercase}
   .cslabel{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--lbl);text-shadow:var(--lbl-glow);font-weight:700;margin:16px 4px 8px}
   .ccon{display:flex;flex-direction:column;gap:3px;margin:-8px 4px 14px;font-size:16px}
   .ccon a{color:var(--c-lighting);text-decoration:none}
@@ -669,7 +673,7 @@
     font-size:15.5px;font-weight:700;color:var(--lbl-hi);display:flex;align-items:center;gap:8px;white-space:nowrap}
   .lchip span{overflow:hidden;text-overflow:ellipsis}
   .lchip svg{width:15px;height:15px;flex:none;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;opacity:.8}
-  .lchip.on{color:#fff;border-color:var(--c-notes);background:color-mix(in srgb,var(--c-notes) 14%,var(--panel));box-shadow:0 0 14px color-mix(in srgb,var(--c-notes) 28%,transparent)}
+  .lchip.on{color:#fff;border-color:var(--c-notes);background:color-mix(in srgb,var(--c-notes) 14%,var(--panel))}
   .lchip.add{border-style:dashed;color:var(--lbl)}
   .lchip:active{background:var(--card)}
   .locinfo{flex:none;display:flex;flex-wrap:wrap;gap:4px 14px;margin:-2px 6px 10px;font-size:14px;color:var(--muted);line-height:1.35}
@@ -688,55 +692,67 @@
   .tchip.on{color:#fff;background:color-mix(in srgb,var(--k) 26%,var(--bg));border-color:var(--k);box-shadow:0 0 12px color-mix(in srgb,var(--k) 35%,transparent)}
   .ntags{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:20px}
   .ntags .tchip{height:42px;font-size:15px}
-  .todo{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:14px 4px 2px;font-size:12.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--lbl)}
+  .todo{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:14px 4px 2px;font-size:13.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--lbl)}
   .todo .tchip{height:32px;font-size:13px;letter-spacing:0;text-transform:none;border-style:dashed}
   .nrow{--k:var(--muted);display:block;width:100%;text-align:left;padding:12px 16px 11px 18px;margin-bottom:8px;border-radius:10px 22px 10px 22px;
     border:1px solid color-mix(in srgb,var(--k) 38%,transparent);background:linear-gradient(160deg,color-mix(in srgb,var(--k) 11%,var(--panel)),var(--panel))}
   .nrow:active{transform:scale(.985)}
   .nrow p{font-size:17px;line-height:1.4;white-space:pre-wrap;word-break:break-word}
-  .nrow small{display:block;font-size:12px;color:var(--muted);margin-top:4px}
+  .nrow small{display:block;font-size:13px;color:var(--muted);margin-top:4px}
   #notes .cat{--k:var(--muted)}
 
   /* ---------- TIME (hours & OT) ---------- */
   .tsum{flex:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
   .tstat{--k:var(--lbl-hi);background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:9px 4px 8px;text-align:center;min-width:0}
   .tstat b{display:block;font-size:22px;font-weight:700;line-height:1.1;color:var(--k);font-variant-numeric:tabular-nums;white-space:nowrap}
-  .tstat span{display:block;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--lbl);font-weight:700;margin-top:3px;white-space:nowrap}
+  .tstat span{display:block;font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--lbl);font-weight:700;margin-top:3px;white-space:nowrap}
   /* meal penalty counter: tap to switch Non-union / Union */
   button.tstat{font:inherit;color:inherit;cursor:pointer;width:100%}
-  .tstat i{display:block;font-style:normal;font-size:9.5px;letter-spacing:.06em;font-weight:700;margin-top:3px;color:var(--k);opacity:.9;white-space:nowrap}
+  .tstat i{display:block;font-style:normal;font-size:10.5px;font-weight:700;margin-top:3px;color:var(--lbl);white-space:nowrap}
   .tstat i::after{content:' ⇄';opacity:.7}
-  .trules{flex:none;display:flex;align-items:center;gap:7px;margin:8px 6px 10px;padding:4px 2px;font-size:13px;font-weight:600;color:var(--lbl);text-align:left}
+  .trules{flex:none;display:flex;align-items:center;gap:7px;margin:8px 6px 10px;padding:4px 2px;font-size:15px;line-height:1.35;font-weight:600;color:var(--lbl);text-align:left}
   .trules b{color:var(--lbl-hi);font-weight:700}
   .trules svg{width:15px;height:15px;flex:none;stroke:var(--lbl);fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
   .stamprow{flex:none;display:flex;gap:8px}
-  .stamp{flex:1;min-width:0;height:62px;border-radius:999px;background:var(--grad);font-size:18px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:9px;
+  /* the fold: a small handle under the stamp button. Folded, totals + rules + stamp give way to one line, so the days fill the screen */
+  .tfold{flex:none;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:34px;font-size:13.5px;font-weight:700;color:var(--lbl)}
+  .tfold svg{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;transform:rotate(180deg)}
+  .tfold b{color:var(--text);font-weight:700} .tfold .mp,.tfold .mp b{color:#ff8f8f}
+  .tfold:active{opacity:.7}
+  .tfolded .tfold{height:44px;margin:2px 0 8px;padding:0 16px;gap:14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);font-size:15px;white-space:nowrap}
+  .tfolded .tfold svg{transform:none;margin-left:auto}
+  .tfolded .tsum,.tfolded .trules,.tfolded .stamprow{display:none}
+  .stamp{flex:1;min-width:0;height:46px;border-radius:999px;background:var(--grad);font-size:17px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:9px;
     box-shadow:0 0 18px rgba(255,46,147,.35)}
-  .stamp small{font-size:14px;font-weight:600;opacity:.85}
+  .stamp small{font-size:14.5px;font-weight:600}
   .stamp:active,.stamp2:active{filter:brightness(1.15)}
   .stamp.done{background:var(--panel);border:1.5px solid color-mix(in srgb,var(--c-time) 60%,transparent);box-shadow:none;color:var(--lbl-hi);font-size:16px}
-  .stamp2{flex:none;height:62px;padding:0 18px;border-radius:999px;background:var(--tint);border:1.5px solid var(--line);color:var(--lbl-hi);font-weight:700;font-size:15px}
-  .tday{--k:var(--c-time);display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 16px 12px 18px;margin-bottom:8px;border-radius:10px 22px 10px 22px;
-    border:1px solid color-mix(in srgb,var(--k) 38%,transparent);background:linear-gradient(160deg,color-mix(in srgb,var(--k) 10%,var(--panel)),var(--panel))}
+  .stamp2{flex:none;height:46px;padding:0 18px;border-radius:999px;background:var(--tint);border:1.5px solid var(--line);color:var(--lbl-hi);font-weight:700;font-size:15px}
+  .tday{--k:var(--c-time);display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:10px 16px 10px 18px;margin-bottom:8px;border-radius:10px 22px 10px 22px;
+    border:1px solid var(--line);background:var(--panel)}
   .tday:active{transform:scale(.985)}
   .tday .tdl{flex:1;min-width:0}
-  .tday .tdl b{display:block;font-size:17px;font-weight:700}
-  .tday .tdl span{display:block;font-size:14px;color:color-mix(in srgb,var(--text) 72%,transparent);margin-top:2px}
-  .tday .tdl .tdc{font-size:13px;color:var(--c-crew);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tday .tdl b{display:block;font-size:18px;font-weight:700}
+  .tday .tdl span{display:block;font-size:15.5px;color:#d6cff2;margin-top:2px}
+  .tday .tdl .tdc{font-size:14px;color:color-mix(in srgb,var(--c-crew) 55%,#fff);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .tdcrew{margin-top:12px;padding:10px 12px;border-radius:12px;border:1px solid color-mix(in srgb,var(--c-crew) 35%,transparent);background:color-mix(in srgb,var(--c-crew) 8%,transparent)}
-  .tdcrew b{display:block;font-size:12px;letter-spacing:.08em;color:var(--c-crew);margin-bottom:6px}
+  .tdcrew b{display:block;font-size:13px;letter-spacing:.08em;color:var(--c-crew);margin-bottom:6px}
   .tdcrew div{display:flex;justify-content:space-between;gap:10px;font-size:15px;padding:3px 0}
   .tdcrew div small{color:var(--muted);font-size:13px}
-  .tdcrew p{margin:6px 0 0;font-size:12.5px;color:var(--muted)}
+  .tdcrew p{margin:6px 0 0;font-size:13.5px;color:var(--muted)}
   .tday .tdl .tdn{font-style:italic;font-size:13.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .stamp span{white-space:nowrap}
   #tAdd{margin-top:4px}
   .tday .tdr{flex:none;text-align:right}
-  .tday .tdr b{display:block;font-size:26px;font-weight:700;line-height:1;color:var(--k);text-shadow:0 0 10px color-mix(in srgb,var(--k) 45%,transparent);font-variant-numeric:tabular-nums}
-  .tday .tdr small{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--lbl);font-weight:700}
-  .tday.open .tdr b{font-size:15px;color:var(--c-notes);text-shadow:none}
-  .tflags{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
-  .tflags i{font-style:normal;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;color:var(--fk);border:1px solid color-mix(in srgb,var(--fk) 55%,transparent);background:color-mix(in srgb,var(--fk) 12%,transparent)}
+  .tday .tdr b{display:block;font-size:26px;font-weight:700;line-height:1;color:var(--text);font-variant-numeric:tabular-nums}
+  .tday .tdr small{font-size:12.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--lbl);font-weight:700}
+  .tday.open .tdr b{font-size:15px;color:var(--c-notes)}
+  /* day tags, most important first: see = check this (solid yellow), bad = penalty or short turnaround (red), then overtime: 1.5x plain, dt = 2x (orange) */
+  .tflags{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}
+  .tflags i{font-style:normal;font-size:13.5px;font-weight:700;padding:3px 9px;border-radius:999px;color:#d6cff2;border:1px solid rgba(200,190,240,.35)}
+  .tflags i.dt{color:#ffa35c;border-color:rgba(255,138,61,.7);background:rgba(255,138,61,.13)}
+  .tflags i.bad{color:#ff8f8f;border-color:#ff6b6b;background:rgba(255,107,107,.15)}
+  .tflags i.see{color:#1a1400;border-color:#ffd84d;background:#ffd84d}
   .tdate{margin-bottom:12px}
   .tfrow{display:flex;gap:8px;margin-bottom:8px}
   .tfrow .dfield{flex:1;min-width:0;min-height:60px;padding:8px 16px}
@@ -745,7 +761,7 @@
   #locSheet .svin{border-color:var(--line)}
   /* ---------- AMPS: power at each location ---------- */
   #amps{--R:#ff4d6d;--B:#3d8bff;--K:#d9d4f2;--hl:#eaff3d}
-  #amps .locbar .lchip.on{color:#fff;border-color:var(--c-load);background:color-mix(in srgb,var(--c-load) 14%,var(--panel));box-shadow:0 0 14px color-mix(in srgb,var(--c-load) 28%,transparent)}
+  #amps .locbar .lchip.on{color:#fff;border-color:var(--c-load);background:color-mix(in srgb,var(--c-load) 14%,var(--panel))}
   #ambody{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
   .note.amnote svg{stroke:var(--c-load);filter:drop-shadow(0 0 8px color-mix(in srgb,var(--c-load) 60%,transparent))}
   .ampow{color:var(--c-load)}
@@ -843,25 +859,25 @@
   @media(prefers-reduced-motion:reduce){.amhot{animation:none}.ammeter>i{transition:none}}
   /* AMPS sheet */
   #amSheet h2 small{display:block;margin:4px 0 0;font-size:13px;letter-spacing:0;text-transform:none;color:var(--muted)}
-  .amsec{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--lbl);font-weight:700;margin:14px 4px 8px}
+  .amsec{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--lbl);font-weight:700;margin:14px 4px 8px}
   .amlib{overflow-y:auto;max-height:calc(var(--appH,100vh)*.3);display:flex;flex-direction:column;gap:6px;touch-action:none;overscroll-behavior-y:contain;margin-top:6px}
   .amlib .amsec{margin:8px 4px 2px}
   .amlib.sm{max-height:calc(var(--appH,100vh)*.15)}
   .amrow{display:flex;align-items:center;gap:10px;text-align:left;padding:10px 12px;border-radius:12px;background:var(--card);border:1.5px solid transparent;font-size:15px;min-height:48px;flex:none}
   .amrow .n{flex:1;min-width:0}
-  .amrow small{color:var(--muted);font-size:12.5px;white-space:nowrap}
+  .amrow small{color:var(--muted);font-size:13.5px;white-space:nowrap}
   .amrow.on{border-color:var(--c-load);background:var(--card-hi)}
   .amrow.hlb small{color:var(--hl)}
   .ampk{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
   .ampkn{font-size:18px;font-weight:700;margin:0 4px 10px}
   .amrowf{display:flex;gap:8px;align-items:flex-end;margin:0 0 10px}
   .amfld{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
-  .amfld>span{font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--lbl);font-weight:700;margin-left:4px}
+  .amfld>span{font-size:12.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--lbl);font-weight:700;margin-left:4px}
   .amfld .svin{margin:0;width:100%}
   .am220{flex:none;height:50px;padding:0 14px;border-radius:14px;border:1.5px solid rgba(234,255,61,.45);color:var(--hl);font-weight:700;background:var(--card)}
   .am220.on{background:var(--hl);color:#1d1f00;box-shadow:0 0 14px rgba(234,255,61,.4)}
   .amstep{display:flex;align-items:center;gap:10px;margin:4px 0}
-  .amstep span{flex:1;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--lbl);font-weight:700;margin-left:4px}
+  .amstep span{flex:1;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--lbl);font-weight:700;margin-left:4px}
   .amstep button{width:50px;height:50px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:24px;font-weight:600}
   .amstep output{min-width:40px;text-align:center;font-size:24px;font-weight:700;color:var(--c-load)}
   .amprev{font-size:14px;color:var(--lbl);margin:8px 4px 0;min-height:20px}
@@ -876,7 +892,7 @@
   .amgrid.one{grid-template-columns:minmax(0,1fr)}
   .amsec small{letter-spacing:.02em;text-transform:none;font-weight:600;opacity:.8}
   .amopt{min-height:48px;border-radius:12px;background:var(--card);border:1.5px solid var(--line);font-weight:700;font-size:14.5px;padding:6px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2}
-  .amopt small{font-size:11.5px;color:var(--muted);font-weight:600;margin-top:2px}
+  .amopt small{font-size:12.5px;color:var(--muted);font-weight:600;margin-top:2px}
   .amopt.on{border-color:var(--c-load);background:var(--card-hi);box-shadow:0 0 12px rgba(255,210,63,.25)}
   .amopt.hlo{color:var(--hl)}
   .amleginfo{font-size:15px;font-weight:600;margin:0 4px 10px}
@@ -892,19 +908,19 @@
   #amDock{position:fixed;z-index:40;display:none;gap:6px;padding:8px;border-radius:16px;background:rgba(19,13,51,.95);border:1px solid rgba(234,255,61,.45);box-shadow:0 8px 30px rgba(0,0,0,.5);flex-wrap:wrap}
   #amDock.on{display:flex}
   #amDock small{width:100%;text-align:center;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--hl);font-weight:700}
-  .amdk{flex:1 1 28%;min-width:0;min-height:54px;border-radius:12px;background:var(--card);border:1.5px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12.5px;font-weight:700}
+  .amdk{flex:1 1 28%;min-width:0;min-height:54px;border-radius:12px;background:var(--card);border:1.5px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:13.5px;font-weight:700}
   .amdk.cur{border-color:rgba(234,255,61,.55)}
   .amghost.dim{opacity:.35}
   /* one heading per set of legs (tap it to rename, resize or remove the set) */
   .amseth{display:flex;align-items:center;gap:8px;width:100%;text-align:left;margin:16px 0 4px;padding:4px 2px;color:var(--lbl)}
   .amseth:first-child{margin-top:0}
   .amseth span{font-size:13px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--c-load);white-space:nowrap}
-  .amseth small{flex:1;min-width:0;font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .amseth small{flex:1;min-width:0;font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .amseth i{flex:none;font-style:normal;width:32px;height:28px;border-radius:8px;background:rgba(255,255,255,.06);display:grid;place-items:center;font-weight:700}
   .amgen{width:100%;text-align:left;align-items:flex-start;padding:10px 12px}
   .amgen b{font-size:14px}.amgen small{margin-top:3px;line-height:1.35}
   .amc.pp{border-color:rgba(255,138,61,.55);background:rgba(40,22,40,.92)}
-  .amppl{font-size:11px;color:var(--muted);margin-top:-3px}
+  .amppl{font-size:12px;color:var(--muted);margin-top:-3px}
   /* swipe left to delete (lights, circuits, putt putts, sets of legs) */
   .amsw{position:relative;border-radius:11px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
   .amsw.sliding{overflow:hidden}
@@ -912,11 +928,13 @@
   .amsw.sliding>.amdel{visibility:visible}
   .amsw>.amdel:active{background:#e03a3a}
   .amsw.set{margin:16px 0 4px}.amsw.set:first-child{margin-top:0}.amsw.set>.amseth{margin:0}
+  .big.clrl{background:transparent;border:1.5px solid rgba(255,77,77,.55);color:#ff7a7a}   /* Clear list in the rename menu: red outline like .clrall; Delete keeps the filled look */
+  .big.clrl.armed{background:#ff4d4d;border-color:#ff4d4d;color:#fff}
   .big.clr{background:transparent;border:1.5px solid rgba(255,210,63,.55);color:var(--c-load);box-shadow:none;margin-bottom:10px}
   .ampaper{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;margin:0 0 12px;padding:6px 12px;border-radius:12px;border:1px solid var(--line);background:rgba(28,20,69,.6);text-align:left}
   .ampaper .t{flex:1;min-width:0;display:flex;flex-direction:column}
   .ampaper b{font-size:14px;letter-spacing:.06em}
-  .ampaper small{font-size:11.5px;color:var(--muted)}
+  .ampaper small{font-size:12.5px;color:var(--muted)}
   .ampaper .sw2{flex:none;position:relative;width:46px;height:26px;border-radius:13px;background:rgba(255,255,255,.12);transition:background .2s}
   .ampaper .sw2::after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#cfc6f5;transition:transform .2s,background .2s}
   .ampaper.on{border-color:rgba(255,210,63,.55)}
@@ -924,7 +942,7 @@
   .ampaper.on .sw2{background:rgba(255,210,63,.45);box-shadow:0 0 12px rgba(255,210,63,.45)}
   .ampaper.on .sw2::after{transform:translateX(20px);background:var(--c-load)}
   .amppv{display:flex;gap:3px;padding:3px;border-radius:9px;background:rgba(0,0,0,.28);margin-top:2px}
-  .amppv button{flex:1;min-height:30px;border-radius:7px;font-size:12px;font-weight:700;color:var(--muted)}
+  .amppv button{flex:1;min-height:30px;border-radius:7px;font-size:13px;font-weight:700;color:var(--muted)}
   .amppv button.on{background:rgba(255,255,255,.12);color:var(--text)}
   .amppv button.on.v240{background:var(--hl);color:#1d1f00;box-shadow:0 0 10px rgba(234,255,61,.4)}
   .amc.y .amppv{background:rgba(29,31,0,.16)}.amc.y .amppv button{color:rgba(29,31,0,.6)}.amc.y .amppv button.on.v240{background:#1d1f00;color:var(--hl);box-shadow:none}
@@ -1136,7 +1154,7 @@
   #gUndo span{flex:1;min-width:0}
   #gUndo button{flex:none;height:44px;padding:0 20px;border-radius:999px;background:var(--grad);color:#fff;font-weight:700;font-size:15px}
   #eqLists{--c-notes:var(--c-lighting)} #xLists{--c-notes:var(--c-exp)}
-  .lchip small{font-size:12px;font-weight:700;opacity:.6}
+  .lchip small{font-size:13px;font-weight:700;opacity:.6}
   #amUndo{position:fixed;z-index:45;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 14px);display:none;align-items:center;gap:10px;padding:10px 10px 10px 16px;
     border-radius:16px;background:rgba(28,20,69,.97);border:1px solid var(--line);box-shadow:0 8px 30px rgba(0,0,0,.5);font-size:14.5px;line-height:1.3}
   #amUndo.on{display:flex}
@@ -1178,10 +1196,10 @@
   .tdcalc{background:var(--card);border-radius:18px;padding:12px 16px;margin:4px 0 14px;font-size:15px;line-height:1.5;color:var(--lbl-hi)}
   .tdcalc:empty{display:none}
   .tdcalc b{color:var(--text)}
-  .tdcalc .warn{color:#ff6b6b;font-weight:700}
+  .tdcalc .warn{color:#ff6b6b;font-weight:700} .tdcalc .warn.see{color:#ffd84d}
   .rrule{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:18px;padding:8px 8px 8px 18px;min-height:64px;margin-bottom:8px}
   .rrule span{flex:1;min-width:0;font-size:16px;font-weight:600}
-  .rrule small{display:block;font-size:12.5px;color:var(--muted);font-weight:500;margin-top:2px}
+  .rrule small{display:block;font-size:13.5px;color:var(--muted);font-weight:500;margin-top:2px}
   .rrule input{flex:none;width:92px;height:48px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);color:var(--text);font:inherit;font-size:20px;font-weight:700;text-align:center;outline:none}
   .rrule input:focus{border-color:var(--c-time)}
   .rrule input::placeholder{color:var(--muted)}
@@ -1204,19 +1222,19 @@
   .splitb svg{width:20px;height:20px;stroke:var(--c-crew);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
   .splitb.on{color:var(--text)}
   .deptseg{flex:none;margin:0}
-  .deptseg button small{font-size:12px;font-weight:600;opacity:.75;margin-left:5px}
+  .deptseg button small{font-size:13px;font-weight:600;opacity:.75;margin-left:5px}
   /* crew pay, under the days in TIME */
   #time .cat{margin-top:22px}
   .tnote{color:var(--muted);font-size:14.5px;line-height:1.45;margin:0 6px 10px}
   .tcrew{--k:var(--muted);display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:10px 14px 10px 10px;margin-bottom:8px;border-radius:18px;background:var(--panel);border:1px solid var(--line)}
   .tcrew:active{background:var(--card)}
-  .tcrew .rpill{width:96px;min-width:96px;height:34px;font-size:11px;letter-spacing:.03em;padding:0 6px;display:grid;place-items:center;white-space:nowrap;overflow:hidden}
+  .tcrew .rpill{--k:inherit;width:96px;min-width:96px;height:34px;font-size:11px;letter-spacing:.03em;padding:0 6px;display:grid;place-items:center;white-space:nowrap;overflow:hidden}
   .tcn{flex:1;min-width:0}
   .tcn b{display:block;font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .tcn small{display:block;font-size:12.5px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tcn small{display:block;font-size:13.5px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .tcp{flex:none;text-align:right}
   .tcp b{display:block;font-size:17px;font-weight:700;color:var(--c-notes)}
-  .tcp small{font-size:11px;color:var(--lbl);font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+  .tcp small{font-size:12px;color:var(--lbl);font-weight:700;letter-spacing:.06em;text-transform:uppercase}
 </style>
 <!-- web version (GitHub Pages): installable, works offline, backs up to Firebase -->
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -1288,10 +1306,11 @@ window.GT_WEB=true;
   function paint(){
     const u=window.GT_USER, b=$('acctBtn'), t=$('acctTxt'); if(!b)return;
     if(!auth){b.hidden=true; return}   /* cloud not set up (or Firebase didn't load): the app just saves on this phone */
-    if(u){b.classList.add('on'); t.innerHTML=''; t.append('Backed up · ', Object.assign(document.createElement('b'),{textContent:u.email||'signed in'}))}
+    if(u){b.classList.add('on'); t.innerHTML=''; t.append(window.GT_SYNC==='ok'?'Backed up · ':window.GT_SYNC==='wait'?'Not backed up yet, retrying · ':'Checking backup · ', Object.assign(document.createElement('b'),{textContent:u.email||'signed in'}))}
     else{b.classList.remove('on'); t.textContent='Back up to the cloud · Sign in'}
     if($('acctOut')){$('acctOut').hidden=!!u; $('acctIn').hidden=!u; if(u)$('aWho').textContent=u.email||'your account'}
   }
+  addEventListener('gtsync',paint);   /* the app says when a sync worked or didn't */
   function open(){if(!auth){return} say(''); paint(); document.body.classList.add('acct')}
   function close(){document.body.classList.remove('acct'); const a=document.activeElement; if(a&&a.blur)a.blur()}
   async function run(fn,okMsg){say(''); busy(true); try{await fn(); if(okMsg)say(okMsg,true)}catch(e){say(err(e))} busy(false)}
@@ -1414,6 +1433,7 @@ window.GT_WEB=true;
   <div class="tsum" id="tSum"></div>
   <button class="trules" id="tRules"></button>
   <div class="stamprow"><button class="stamp" id="tStamp"></button><button class="stamp2" id="tStamp2" hidden>Meal 2</button></div>
+  <button class="tfold" id="tFold"></button>
   <div class="lbody" id="tbody"></div>
 </div>
 
@@ -1546,7 +1566,7 @@ window.GT_WEB=true;
     <h2>Cloud backup</h2>
     <div id="acctOut">
       <div class="acol">
-        <p>Sign in to back up your projects, rolodex and catalogs. They come back on any phone you sign in on. Without signing in, everything still saves on this phone.</p>
+        <p>Sign in to back up your projects, rolodex and catalogs. They stay the same on every phone and computer you sign in on. Loss &amp; damage photos stay on the phone that took them. Without signing in, everything still saves on this phone.</p>
         <button type="button" class="abtn" id="aGoogle">Continue with Google</button>
         <div class="aor">or with email</div>
         <input id="aEmail" type="email" placeholder="Email" autocomplete="email" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="email">
@@ -1557,7 +1577,7 @@ window.GT_WEB=true;
     </div>
     <div id="acctIn" hidden>
       <div class="acol">
-        <p>Backing up as <b id="aWho"></b>. Your projects, rolodex and catalogs save to your private cloud space as you work.</p>
+        <p>Backing up as <b id="aWho"></b>. Your projects, rolodex and catalogs save to your private cloud space as you work, and changes show up on your other devices. Loss &amp; damage photos stay on the phone that took them.</p>
         <button type="button" class="abtn" id="aOut">Sign out</button>
         <p style="font-size:13px">Signing out keeps this phone's copy.</p>
       </div>
@@ -1604,13 +1624,13 @@ window.GT_WEB=true;
     <div class="iname" id="csName"></div>
     <div class="ccon" id="csCon"></div>
     <div class="cspiece" id="csPiece" hidden></div>
-    <div class="cslabel" style="margin-top:0">Role</div>
+    <div class="cslabel" id="csRoleLbl" style="margin-top:0">Role</div>
     <button class="rbig" id="csRole"><b></b><small>tap to change</small></button>
     <button class="trow" id="csRig"><span class="chk"></span><span><b>Rig</b><small>Pre-light / rigging days</small></span></button>
-    <div class="cslabel">Day rate</div>
+    <div id="csPay"><div class="cslabel">Day rate</div>
     <label class="rrule csrate"><span id="csRateLbl"></span><input id="csRate" inputmode="decimal" enterkeyhint="done" maxlength="8" aria-label="Day rate for this person"></label>
     <div class="seg3" id="csG" style="--k:var(--c-crew)"><button data-g="10">10 hr</button><button data-g="12">12 hr</button><button data-g="flat">Flat</button></div>
-    <div class="csbtns"><button class="wholebtn" id="csRateReset" hidden>Use the default rate</button><button class="wholebtn" id="csDefs">Default rates</button></div>
+    <div class="csbtns"><button class="wholebtn" id="csRateReset" hidden>Use the default rate</button><button class="wholebtn" id="csDefs">Default rates</button></div></div>
     <div id="csDeptWrap" hidden><div class="cslabel">Department</div>
       <div class="seg3 seg2" id="csDept" style="--k:var(--c-crew)"><button data-d="electric">Electric</button><button data-d="grip">Grip</button></div></div>
     <div class="cslabel">Days on this job</div>
@@ -1658,6 +1678,12 @@ window.GT_WEB=true;
       <button class="qb p" id="qp" aria-label="More">+</button>
     </div>
     <div class="qlabel">Tap the number to type a quantity</div>
+    <div id="lenWrap" hidden>
+      <h2>Length <b id="lenV"></b></h2>
+      <input type="range" id="lenR" min="0" max="10" step="1" value="0" aria-label="Length">
+      <div class="lenends"><span id="lenLo"></span><span id="lenHi"></span></div>
+      <button type="button" class="addacc" id="lenMore">+ Another length</button>
+    </div>
     <button type="button" class="pkgtog ispec" id="iSpec" hidden><span id="iSpecT">Power details</span><small id="iSpecN"></small><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
     <div id="pkgWrap" hidden>
       <button type="button" class="pkgtog" id="pkgTog" aria-expanded="false" aria-controls="pkgList"><span>What's included</span><small id="pkgN"></small><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
@@ -1770,7 +1796,7 @@ window.GT_WEB=true;
   <form class="sbody" id="lstForm" autocomplete="off">
     <h2 id="lstTitle">New list</h2>
     <input class="svin" id="lstName" placeholder="List name" maxlength="40" autocapitalize="words" enterkeyhint="done" aria-label="List name">
-    <div class="idel"><button type="button" class="big back2" id="lstClr">Clear list</button></div>
+    <div class="idel"><button type="button" class="big clrl" id="lstClr">Clear list</button></div>
     <div class="idel"><button type="button" class="big del" id="lstDel">Delete list</button></div>
     <button type="submit" hidden></button>
   </form>
@@ -1816,7 +1842,7 @@ window.GT_WEB=true;
     <label class="rrule"><span>Double time (2x) after<small>hours worked</small></span><input id="ruDt" inputmode="decimal" enterkeyhint="done" maxlength="5"></label>
     <label class="rrule"><span>Meal due every<small>hours, each late half hour is a penalty</small></span><input id="ruMeal" inputmode="decimal" enterkeyhint="done" maxlength="5"></label>
     <label class="rrule"><span>Turnaround<small>hours off between wrap and call</small></span><input id="ruTurn" inputmode="decimal" enterkeyhint="done" maxlength="5"></label>
-    <h2 style="margin-top:18px">Rate</h2>
+    <h2 style="margin-top:18px" id="ruRateH">Rate</h2>
     <label class="rrule"><span>Top day rate<small>The Gaffer’s rate, same as in CREW. Positions left blank below follow it: BBE and BBG $25 less, everyone else $50 less</small></span><input id="ruDay" inputmode="decimal" enterkeyhint="done" maxlength="8" placeholder="$"></label>
     <div class="seg3" id="ruG"><button data-g="10">10 hr</button><button data-g="12">12 hr</button><button data-g="flat">Flat</button></div>
     <div class="tdcalc" id="ruHourly"></div>
@@ -4804,12 +4830,17 @@ function scoreX(x,qn,qc,tk){
 /* ---------- storage / projects ---------- */
 const KEY='gt.projects', CUR='gt.current';
 const $=id=>document.getElementById(id);
-const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
-const FRESH=store.get(KEY)===null;   /* nothing saved on this device yet (new phone, or the browser cleared its storage) */
+const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v);return true}catch(e){
+  if(k==='gt.sync')return false;   /* only sync's own notes: the app works without them */
+  try{localStorage.removeItem('gt.sync');localStorage.setItem(k,v);return true}catch(x){}   /* make room, then try once more */
+  saveFailed(); return false}}};
+/* the phone wouldn't keep it (storage full or blocked): say so, at most every 20 seconds */
+function saveFailed(){if(Date.now()-(saveFailed.t||0)<20000)return; saveFailed.t=Date.now(); setTimeout(()=>toast('Not saved: this device is out of storage. Export a backup now',6000),0)}
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}  /* ask the browser not to clear our saved data */
 let projects=JSON.parse(store.get(KEY)||'null')||[
-  {id:1,name:'Untitled Shoot',date:'Today'},
+  {id:Date.now(),name:'Untitled Shoot',date:'Today'},   /* its own id, so it can't be mixed up with a project from another phone */
   ];   /* a new person starts with one blank project */
+if(store.get(KEY)===null)store.set(KEY,JSON.stringify(projects));   /* keep the starter project (and its id) from the first open */
 const LEGACY_NAMES={"Aputure XT52 CF16 Motorized Fresnel":"CF16 Motorized Fresnel","Aputure XT52 PB70 Parallel Beam Reflector":"PB70 Parallel Beam Reflector","Aputure 1200x CF12 Fresnel":"CF12 Fresnel","Aputure Spotlight Max \u0026 Lenses":"Spotlight Max \u0026 Lenses","Aputure 1200x Reflector Set":"1200x Reflector Set","Aputure XT52 Reflector Set":"XT52 Reflector Set","Nanlux FL-45E Motorized Fresnel":"FL-45E Motorized Fresnel","Nanlux NL70 Parallel Beam Reflector":"NL70 Parallel Beam Reflector","Nanlux FL-35E Motorized Fresnel":"FL-35E Motorized Fresnel","Nanlite FL-20G Fresnel":"FL-20G Fresnel","Nanlite Projection Mount 19° / 36°":"Projection Mount 19° / 36°","Nanlux FL-35 Fresnel (for 1200B \u0026 900C)":"FL-35 Fresnel (for 1200B \u0026 900C)","Nanlux FL-12 Fresnel (for 150C)":"FL-12 Fresnel","Nanlite FL-11 Fresnel (for 60C)":"FL-11 Fresnel","Nanlux 26° \u0026 60° Reflectors (for 900C \u0026 1200B)":"26° \u0026 60° Reflectors (for 900C \u0026 1200B)","Nanlux 30° \u0026 60° Reflectors (for 2400B \u0026 5000B)":"30° \u0026 60° Reflectors (for 2400B \u0026 5000B)","ARRI S60 Intensifier":"S60 Intensifier","DMG DOT Round Diffuser (for DASH)":"DOT Round Diffuser","Nanlite PJ-FMM Projection Mount w/ 19° \u0026 36° (for 60C \u0026 150C)":"PJ-FMM Projection Mount w/ 19° \u0026 36° (for 60C \u0026 150C)","Nanlux NL to BE Adapter":"NL to BE Adapter","Nanlux AS-PJA-NLM Projection Adapter for NL Mount":"AS-PJA-NLM Projection Adapter for NL Mount","LiteGear Hybrid 4 Amp Dimmer":"Hybrid 4 Amp Dimmer","Litegear V2 V Mount Dual Battery Plate for LM2, 2L, \u0026 4":"V2 V Mount Dual Battery Plate for LM2, 2L, \u0026 4","Litegear V Mount Battery Plate for LM1":"V Mount Battery Plate for LM1","LiteGear NiMH Batteries":"NiMH Batteries","Nanlite 60cm (2ft) Round Softbox with Grid (FM Mount)":"60cm (2ft) Round Softbox with Grid (FM Mount)","Nanlite 60cm (2ft) Lantern with Skirt (FM \u0026 Bowens Mount)":"60cm (2ft) Lantern with Skirt (FM \u0026 Bowens Mount)","Nanlite 80cm (2.5ft) Lantern with Skirt (Bowens Mount)":"80cm (2.5ft) Lantern with Skirt (Bowens Mount)","Nanlite 90cm (3ft) Round Softbox with Grid (Bowens Mount)":"90cm (3ft) Round Softbox with Grid (Bowens Mount)","Nanlux 120cm (4ft) Lantern with Skirt (NL Mount)":"120cm (4ft) Lantern with Skirt (NL Mount)","Nanlite 120cm (4ft) Round Softbox w/ Grid (Bowens)":"120cm (4ft) Round Softbox w/ Grid (Bowens)","Nanlite 12\" x 55\" Strip Softbox with Grid (Bowens Mount)":"12\" x 55\" Strip Softbox with Grid (Bowens Mount)","Nanlux 150cm (5ft) Round Softbox with Grid (NL Mount)":"150cm (5ft) Round Softbox with Grid (NL Mount)","Nanlux 150cm (5ft) Octagon Chimera with Grid (NL Mount)":"150cm (5ft) Octagon Chimera with Grid (NL Mount)","K5600 Kurve 3ft Parabolic Umbrella":"Kurve 3ft Parabolic Umbrella","K5600 Kurve 4.5ft Parabolic Umbrella":"Kurve 4.5ft Parabolic Umbrella"};
 let cur=+store.get(CUR)||projects[0].id;
 
@@ -4841,8 +4872,8 @@ Object.assign(LEGACY_NAMES,{
   'LiteGear LiteTile Plus (2x8, 4x8, 8x8)':'LiteGear LiteTile Plus 2x8','LiteGear Hybrid LiteStix 24", 12", 6"':'LiteGear Hybrid LiteStix 24"'});
 const LEGACY={}; Object.keys(LEGACY_NAMES).forEach(o=>{const a=slug(o),b=slug(LEGACY_NAMES[o]); if(a!==b&&BYID[b])LEGACY[a]=b});
 projects.forEach(p=>Array.isArray(p.lighting)&&p.lighting.forEach(e=>{if(!e.custom&&!BYID[e.id]&&LEGACY[e.id])e.id=LEGACY[e.id]}));
-let CLOUD=null,UID=null,cloudT=0,cloudReady=false,pushedTs=null,pushed={},pushedCTs=null,pushedGTs=null,pushedMTs=null;   /* private cloud copy, see "cloud copy" below */
-const save=()=>{store.set(KEY,JSON.stringify(projects));store.set(CUR,cur);cloudSoon()};
+let CLOUD=null,UID=null,cloudT=0;   /* see "cloud sync" below */
+const save=()=>{const p=P(); if(p)p.mt=Date.now(); store.set(KEY,JSON.stringify(projects));store.set(CUR,cur);cloudSoon()};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const P=()=>projects.find(x=>x.id===cur)||projects[0];
 const lst=()=>{const p=P();if(!Array.isArray(p.lighting))p.lighting=[];return p.lighting};
@@ -4852,7 +4883,7 @@ function soon(tile){   /* big glowing "Coming soon" card in the tile's colour; t
   el.classList.add('show'); clearTimeout(soon.t); soon.t=setTimeout(()=>el.classList.remove('show'),2600);
   el.onclick=()=>{clearTimeout(soon.t);el.classList.remove('show')};
 }
-function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('show'),1800)}
+function toast(m,ms){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('show'),ms||1800)}
 
 /* ---------- home: project sheet ---------- */
 /* ---------- job dates (stored on the project as p.start / p.end, 'YYYY-MM-DD') ---------- */
@@ -4994,10 +5025,12 @@ $('delBtn').onclick=()=>{
   if(!$('delBtn').classList.contains('armed')){
     $('delBtn').classList.add('armed');$('delBtn').textContent='Tap again to delete';
     armTimer=setTimeout(disarm,3000);return}
-  projects=projects.filter(x=>x.id!==editing);
-  if(!projects.length)projects.push({id:Date.now(),name:'Untitled Shoot',date:'Today'});
+  const i=projects.findIndex(x=>x.id===editing), gone=projects[i], was=cur; if(!gone)return;
+  projects.splice(i,1); let blank=null;
+  if(!projects.length)projects.push(blank={id:Date.now(),name:'Untitled Shoot',date:'Today'});
   if(cur===editing)cur=projects[0].id;
-  save();render();closeEdit();toast('Project deleted')};
+  save();render();closeEdit();toggle(false);
+  gUndoShow('Deleted '+gone.name,()=>{if(blank)projects=projects.filter(p=>p!==blank); projects.splice(Math.min(i,projects.length),0,gone); cur=was; save(); render()})};
 $('newBtn').onclick=()=>{$('newBtn').style.display='none';$('newForm').classList.add('show');$('newName').focus()};
 $('newForm').onsubmit=e=>{e.preventDefault();const n=$('newName').value.trim();if(!n)return;
   const id=Date.now();projects.unshift({id,name:n,date:'Today'});cur=id;$('newName').value='';save();render();toggle(false)};
@@ -5005,9 +5038,9 @@ $('newForm').onsubmit=e=>{e.preventDefault();const n=$('newName').value.trim();i
 /* ---------- backup ---------- */
 $('expBtn').onclick=async()=>{
   const photos={};   /* loss & damage photos live on this phone, so the backup carries them */
-  for(const p of projects)for(const r of (Array.isArray(p.ld)?p.ld:[]))if(r.ph&&!photos[r.ph]){const v=await phGet(r.ph); if(v)photos[r.ph]=v}
+  for(const p of projects)for(const r of ldAll(p))if(r.ph&&!photos[r.ph]){const v=await phGet(r.ph); if(v)photos[r.ph]=v}
   const data=JSON.stringify({app:'gaffers-toolkit',version:3,current:cur,projects,rolodex,catalogs,photos,game:G,myLights},null,2);
-  const name='gaffers-toolkit-backup-'+new Date().toISOString().slice(0,10)+'.json';
+  const name='gaffers-toolkit-backup-'+dkey(new Date())+'.json';
   const file=new File([data],name,{type:'application/json'});
   try{
     if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:name});return}
@@ -5022,8 +5055,13 @@ $('file').onchange=async e=>{
   try{
     const d=JSON.parse(await f.text());
     if(!d||!Array.isArray(d.projects))throw 0;
-    let added=0;
-    d.projects.forEach(p=>{if(p&&p.name&&!projects.some(x=>x.id===p.id)){projects.push(p);added++}});
+    let added=0, kept=0;
+    d.projects.forEach(p=>{ if(!p||!p.name)return; const i=projects.findIndex(x=>x.id===p.id), have=projects[i];
+      if(!have){projects.push(p);added++;return}
+      if(syEq(syLoose(have),syLoose(p)))return;                            /* the same project, nothing to do */
+      if(syBlankP(have)){projects[i]=p;added++;return}                     /* only the empty starter project was in its place */
+      if(have.name!==p.name){p.id=syNewId();projects.push(p);added++;return}   /* a different job that happens to share its id */
+      kept++ });                                                           /* the same job, changed since the backup: yours stays */
     let people=0;
     if(Array.isArray(d.rolodex))d.rolodex.forEach(r=>{if(r&&r.id&&r.name&&!rolodex.some(x=>x.id===r.id)){rolodex.push(r);people++}});
     migElectric();
@@ -5035,7 +5073,7 @@ $('file').onchange=async e=>{
         if(!b){mine.add.push(a);cats++;return}
         (a.acc||[]).forEach(x=>{b.acc=b.acc||[]; if(!b.acc.some(y=>slug(y)===slug(x))){b.acc.push(x);cats++}}) }) });
     if(cats){saveCatalogs();buildCatalogs()}
-    if(Array.isArray(d.myLights)){let ml=0; d.myLights.forEach(m=>{if(m&&m.n&&!myLight(m.n)){myLights.push({n:String(m.n),w:+m.w||0,vo:+m.vo||7});ml++}}); if(ml)saveMyLights()}   /* your own AMPS lights */
+    if(Array.isArray(d.myLights)){let ml=0; d.myLights.forEach(m=>{if(m&&m.n&&!myLight(m.n)){myLights.push(Object.assign({},m,{n:String(m.n),w:+m.w||0,vo:+m.vo||7}));ml++}}); if(ml)saveMyLights()}   /* your own AMPS lights */
     let gm=false;   /* coins + Light Cards: keep the bigger coin count and every card from both */
     if(d.game&&typeof d.game==='object'){const g=gameFix(JSON.parse(JSON.stringify(d.game)));
       if(g.c>G.c){G.c=g.c;gm=true}
@@ -5045,7 +5083,7 @@ $('file').onchange=async e=>{
     if(d.photos&&typeof d.photos==='object')for(const [id,v] of Object.entries(d.photos)){   /* loss & damage photos */
       if(v&&typeof v.d==='string'&&v.d.startsWith('data:image/')&&!(await phGet(id)))try{await phPut(id,v)}catch(e){}}
     save();render();
-    toast(added||people||cats||gm?`Imported ${added} project${added===1?'':'s'}${people?` + ${people} crew`:''}${cats?' + catalogs':''}${gm?' + cards':''}`:'Nothing new to import');
+    toast(added||people||cats||gm?`Imported ${added} project${added===1?'':'s'}${people?` + ${people} crew`:''}${cats?' + catalogs':''}${gm?' + cards':''}${kept?` · kept your version of ${kept}`:''}`:kept?`Already here: kept your version of ${kept} project${kept===1?'':'s'}`:'Nothing new to import',kept?4000:0);
   }catch(err){toast('Not a valid backup file')}
 };
 
@@ -5082,9 +5120,19 @@ $('backBtn').onclick=()=>go('home');
 
 
 /* ---------- lighting list ---------- */
-const info=e=>{ if(e.custom)return {name:e.name,cat:e.cat||'other',acc:[]};
-  const g=BYID[e.id]; if(!g)return {name:e.nameOv||e.name||e.id,cat:e.catOv||e.cat||'other',acc:[]};
+const info0=e=>{ if(e.custom)return {name:e.name,cat:e.cat||'other',acc:[]};
+  const g=BYID[e.gid||e.id]; if(!g)return {name:e.nameOv||e.name||e.id,cat:e.catOv||e.cat||'other',acc:[]};   /* gid: a second row of the same catalog item (another length) */
   return e.catOv||e.nameOv?Object.assign({},g,e.catOv?{cat:e.catOv}:{},e.nameOv?{name:e.nameOv}:{}):g };   /* catOv / nameOv = category or name changed on this project */
+/* gear sold by length: the item's menu has a length slider (e.len), and the name shows the length picked.
+   Two ways a name says it: a range, "Speedrail (1ft–20ft)" (1ft, then every 2ft), or the lengths it comes in,
+   "1" Square Stock (.5', 1', 2', 4', 6', 8', 12')" (those stops only) */
+const LEN_RE=/\((\d+)\s*ft\s*[–-]\s*(\d+)\s*ft\)|\(((?:\d*\.?\d+'\s*,\s*)+\d*\.?\d+')\)/i;
+function lenOpts(e){const m=LEN_RE.exec(info0(e).name||''); if(!m)return null;
+  if(m[3])return {st:m[3].split(',').map(s=>parseFloat(s.replace(/'/,''))).filter(v=>v>0),u:"'"};
+  const lo=+m[1], hi=+m[2], st=[lo]; for(let v=Math.ceil((lo+1)/2)*2;v<=hi;v+=2)st.push(v); if(st[st.length-1]!==hi)st.push(hi); return {st,u:'ft'}}
+const lenTxt=(v,u)=>String(v).replace(/^0\./,'.')+u;   /* .5' , 8ft */
+const info=e=>{const r=info0(e); if(!e.len||!LEN_RE.test(r.name||''))return r; const o=lenOpts(e);
+  return Object.assign({},r,{name:r.name.replace(LEN_RE,`(${lenTxt(e.len,o?o.u:'ft')})`)})};
 const catOf=e=>CATS[info(e).cat]||CATS.other;
 const PLUS='<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>';
 const accName=a=>BYID[a]?BYID[a].name:a;
@@ -5148,10 +5196,19 @@ function renderLighting(){
 }
 function addGear(id){
   const L=lst(), g=BYID[id]; if(!g)return;
+  /* gear sold by length (Speedrail 1ft–20ft): one row per length. Adding it again adds to a row with no length yet,
+     or starts a new row once every row has its length set */
+  if(LEN_RE.test(g.name)){const rows=L.filter(x=>(x.gid||x.id)===id&&!x.custom), open=rows.find(x=>!x.len);
+    if(open){open.qty++; lastId=open.id; save(); clearSearch(); toast(`${g.name} ×${open.qty}`); return}
+    if(rows.length){const n=newLenRow(id); save(); clearSearch(); toast(`Added another ${g.name.replace(LEN_RE,'').trim()} · tap it to set its length`); lastId=n.id; return}}
   let e=L.find(x=>x.id===id);
   if(e){e.qty++; syncScrim(e,e.qty-1)} else{e={id,name:g.name,cat:g.cat,qty:1,acc:{}}; syncScrim(e,0); L.push(e)}   /* name + category kept in case its catalog is deleted later */
   lastId=id; save(); clearSearch(); toast(e.qty>1?`${g.name} ×${e.qty}`:`Added ${g.name}`);
 }
+/* a new row of a length item, placed right after its other rows */
+function newLenRow(gid){const L=lst(), g=BYID[gid]; let k=2; while(L.some(x=>x.id===gid+'~'+k))k++;
+  const e={id:gid+'~'+k,gid,name:g.name,cat:g.cat,qty:1,acc:{}}; let at=-1; L.forEach((x,i)=>{if((x.gid||x.id)===gid)at=i});
+  L.splice(at+1,0,e); return e}
 function addCustom(name,cat,spec){
   const L=lst(), had=L.find(x=>x.custom&&slug(x.name)===slug(name));   /* the same light of your own again = one more of it */
   if(had){had.qty++; if(spec)had.spec=spec; lastId=had.id; save(); clearSearch(); toast(`${had.name} ×${had.qty}`); return}
@@ -5459,10 +5516,11 @@ function setItemCat(e,nc){
 
 $('q').addEventListener('input',renderLighting);
 $('qx').onclick=clearSearch;
-$('sform').onsubmit=e=>{e.preventDefault();const q=$('q').value.trim();if(!q)return;const r=search(q);if(r.length)addGear(r[0].g.id)};
+$('sform').onsubmit=e=>{e.preventDefault();const q=$('q').value.trim();if(!q)return;const b=$('lbody').querySelector('[data-add],[data-mylt]');if(b)b.click()};   /* Return adds whatever is first on screen, your own lights included */
 function removeGear(id){
   const e=lst().find(x=>x.id===id); if(!e)return;
-  const nm=info(e).name; P().lighting=lst().filter(x=>x.id!==id); save(); renderLighting(); toast('Removed '+nm);
+  const nm=info(e).name, i=lst().indexOf(e), c=lsD('eq').cur; P().lighting=lst().filter(x=>x.id!==id); save(); renderLighting();
+  delUndo('Removed '+nm,lst,e,i,renderLighting,()=>lsD('eq').cur===c);
 }
 $('lbody').onclick=e=>{
   if(Date.now()-swipedAt<400||Date.now()-swallowAt<500)return;   /* the tap that ended a swipe / closed a row */
@@ -5506,18 +5564,19 @@ function setSw(sw,x,drag){
   lb.addEventListener('touchend',end); lb.addEventListener('touchcancel',end);
 }
 
-/* press and hold a gear row, then drag it up or down to reorder it within its category */
+/* press and hold a row, then drag it up or down to reorder it within its category (EQ and EXPNDBLS).
+   o: sel = the row, skip = parts of it that don't start a drag, open() = the row swiped open, ready() = just before the lift, drop(ids) = save the new order, done() = redraw */
 const reord={on:false};
-{ const lb=$('lbody'); let t=null, d=null;
+function holdDrag(lb,o){ let t=null, d=null;
   const cancel=()=>{clearTimeout(t);t=null};
   lb.addEventListener('touchstart',e=>{
     cancel(); if(e.touches.length>1)return;
-    const sw=e.target.closest('.sw'); if(!sw||e.target.closest('.del')||sw===openSw)return;
+    const sw=e.target.closest(o.sel); if(!sw||e.target.closest(o.skip)||sw===o.open())return;
     const y0=e.touches[0].clientY, x0=e.touches[0].clientX;
     d={sw,y0,x0,y:y0};
     t=setTimeout(()=>{                                     /* held still long enough: lift the row */
-      t=null;
-      const sibs=[...lb.querySelectorAll(`.sw[data-cat="${CSS.escape(sw.dataset.cat)}"]`)];
+      t=null; if(o.ready)o.ready(); if(!sw.isConnected){d=null;return}
+      const sibs=[...lb.querySelectorAll(`${o.sel}[data-cat="${CSS.escape(sw.dataset.cat)}"]`)];
       if(sibs.length<2){d=null;return}
       reord.on=true; if(navigator.vibrate)navigator.vibrate(12);
       const gap=8, H=sw.getBoundingClientRect().height+gap, i=sibs.indexOf(sw);
@@ -5536,31 +5595,29 @@ const reord={on:false};
     const off=Math.max(d.min,Math.min(d.max,y-d.y0+(lb.scrollTop-d.sc))), c=d.mid+off;
     d.sw.style.transform=`translateY(${off}px) scale(1.02)`;
     let n=d.i;
-    d.sibs.forEach((o,j)=>{
+    d.sibs.forEach((b,j)=>{
       let sh=0;
-      if(j>d.i&&c>o.mid){sh=-d.H;n++}
-      else if(j<d.i&&c<o.mid){sh=d.H;n--}
-      if(j!==d.i)o.s.style.transform=sh?`translateY(${sh}px)`:'';
+      if(j>d.i&&c>b.mid){sh=-d.H;n++}
+      else if(j<d.i&&c<b.mid){sh=d.H;n--}
+      if(j!==d.i)b.s.style.transform=sh?`translateY(${sh}px)`:'';
     });
     d.n=n;
   },{passive:false});
   const end=()=>{
     cancel(); if(!d)return; const s=d; d=null;
     if(!reord.on)return;
-    reord.on=false; swallowAt=Date.now();
-    const ids=s.sibs.map(o=>o.s.dataset.id), n=s.n==null?s.i:s.n;
-    if(n!==s.i){
-      const [m]=ids.splice(s.i,1); ids.splice(n,0,m);
-      /* put this category's items back into the same slots of the project list, in the new order */
-      const L=lst(), slots=[]; L.forEach((e,k)=>{if(ids.includes(e.id))slots.push(k)});
-      const byId=Object.fromEntries(L.map(e=>[e.id,e])); slots.forEach((k,j)=>{L[k]=byId[ids[j]]});
-      save();
-    }
-    renderLighting();
+    reord.on=false;
+    const ids=s.sibs.map(b=>b.s.dataset.id), n=s.n==null?s.i:s.n;
+    if(n!==s.i){const [m]=ids.splice(s.i,1); ids.splice(n,0,m); o.drop(ids); save()}
+    o.done();
   };
   lb.addEventListener('touchend',end); lb.addEventListener('touchcancel',end);
-  lb.addEventListener('contextmenu',e=>{if(e.target.closest('.sw'))e.preventDefault()});   /* no iOS callout on long-press */
+  lb.addEventListener('contextmenu',e=>{if(e.target.closest(o.sel)&&!e.target.closest(o.skip))e.preventDefault()});   /* no iOS callout on long-press */
 }
+holdDrag($('lbody'),{sel:'.sw',skip:'.del',open:()=>openSw,done:()=>{swallowAt=Date.now();renderLighting()},drop:ids=>{
+  /* put this category's items back into the same slots of the project list, in the new order */
+  const L=lst(), slots=[]; L.forEach((e,k)=>{if(ids.includes(e.id))slots.push(k)});
+  const byId=Object.fromEntries(L.map(e=>[e.id,e])); slots.forEach((k,j)=>{L[k]=byId[ids[j]]})}});
 
 /* ---------- gear item sheet ---------- */
 let openId=null,iArm;
@@ -5570,12 +5627,34 @@ function openItem(id){openId=id;iDisarm();builtFor=null;renderItem();
   const a=document.activeElement;if(a&&a.blur&&/INPUT|TEXTAREA/.test(a.tagName))a.blur(); /* drop the keyboard so the sheet gets the whole screen */
   document.body.classList.add('itemsh');   /* not 'item': that's the list-row class, and the page took on the row's padding and its shrink-on-press */
   setTimeout(()=>{fitH();const b=document.querySelector('#itemSheet .sbody');if(b)b.scrollTop=0},60)}
+/* the length slider: only for gear named with a foot range */
+function paintLen(e){const o=lenOpts(e), w=$('lenWrap'); w.hidden=!o; if(!o)return;
+  const st=o.st, i=Math.max(0,st.indexOf(e.len)), r=$('lenR');
+  w.style.setProperty('--k',catOf(e).c); r.max=st.length-1; r.value=i;
+  $('lenLo').textContent=lenTxt(st[0],o.u); $('lenHi').textContent=lenTxt(st[st.length-1],o.u);
+  const v=$('lenV'); v.textContent=e.len?lenTxt(e.len,o.u):'· slide to set'; v.classList.toggle('unset',!e.len)}
+$('lenR').addEventListener('input',()=>{const e=cur_e(), o=e&&lenOpts(e); if(!o)return;
+  e.len=o.st[+$('lenR').value]; $('iName').textContent=info(e).name; paintLen(e); clearTimeout(noteT); noteT=setTimeout(save,300)});
+$('lenR').addEventListener('change',()=>save());
+/* + Another length: a new row of the same item, opened so you can slide its length */
+$('lenMore').onclick=()=>{const e=cur_e(); if(!e)return; if(!e.len){toast('Set this one’s length first');return}
+  const gid=e.gid||e.id; closeItem(); const n=newLenRow(gid); save(); renderLighting(); openItem(n.id)};
+/* two rows that end up the same length become one (their quantities add) */
+function mergeLen(e){if(!e||!e.len||!lenOpts(e))return; const L=lst(), gid=e.gid||e.id, o=L.find(x=>x!==e&&(x.gid||x.id)===gid&&x.len===e.len);
+  if(!o)return; o.qty+=e.qty; if(e.note)o.note=(o.note?o.note+' · ':'')+e.note; L.splice(L.indexOf(e),1); toast(`${info(o).name} ×${o.qty}`)}
+/* the item sheet cancels every touch move inside it (it does its own scrolling), which stops a native slider from dragging on iPhone:
+   so the slider follows the finger itself, and a tap anywhere along it jumps there */
+{const r=$('lenR'), at=x=>{const b=r.getBoundingClientRect(), pad=14, f=Math.min(1,Math.max(0,(x-b.left-pad)/Math.max(1,b.width-2*pad))), v=String(Math.round(f*(+r.max)));
+    if(r.value!==v||!(cur_e()||{}).len){r.value=v; r.dispatchEvent(new Event('input'))}};   /* a touch at the 1ft end still sets 1ft */
+  r.addEventListener('touchstart',e=>{e.stopPropagation(); if(e.cancelable)e.preventDefault(); at(e.touches[0].clientX)},{passive:false});
+  r.addEventListener('touchmove',e=>{e.stopPropagation(); if(e.cancelable)e.preventDefault(); at(e.touches[0].clientX)},{passive:false});
+  r.addEventListener('touchend',e=>{e.stopPropagation(); save()})}
 function closeItem(){
   const e=cur_e();
   if(e){ $('iNote').blur(); clearTimeout(noteT);
     /* a light-only accessory you unticked is dropped when the menu closes (catalog ones stay listed) */
     if(e.xacc){e.xacc=e.xacc.filter(k=>e.acc[k]>0||BYID[k]); if(!e.xacc.length)delete e.xacc}
-    save() }
+    mergeLen(e); save() }
   document.body.classList.remove('itemsh');openId=null;iDisarm();if(!lvEl.hidden)renderLighting()}
 const cur_e=()=>lst().find(x=>x.id===openId);
 /* the light's accessory rows: its catalog accessories, then any you added */
@@ -5604,7 +5683,7 @@ function renderItem(){
   if(builtFor!==e){
     builtFor=e;
     $('iCat').innerHTML=esc(c.label)+'<small> · tap to change</small>'; $('iCat').style.color=c.c; $('iName').textContent=gi.name;
-    $('iNote').value=e.note||''; fitNote(); paintISpec(e);
+    $('iNote').value=e.note||''; fitNote(); paintISpec(e); paintLen(e);
     $('accWrap').hidden=!canAcc(e)&&!accRows(e).length;   /* accessories: lights, Other, and frames (same-size rags) */
     {const fr=!!frameSize(e); $('accAdd').textContent=fr?'+ Add rags':'+ Add accessory'; $('accWrap').querySelector('h2').textContent=fr?'Rags':'Accessories'}
     /* a truck package lists what's in it, folded up until tapped */
@@ -5649,7 +5728,7 @@ $('iDone').onclick=closeItem;
 $('iDel').onclick=()=>{
   if(!$('iDel').classList.contains('armed')){
     $('iDel').classList.add('armed');$('iDel').textContent='Tap again to remove';iArm=setTimeout(iDisarm,3000);return}
-  const p=P();p.lighting=lst().filter(x=>x.id!==openId);save();closeItem();toast('Removed');
+  const id=openId; closeItem(); removeGear(id);
 };
 
 /* =====================================================================
@@ -5793,7 +5872,7 @@ function renderCrew(){
     if(w)wk+=`<div class="wkc" style="left:${i*cw}px;width:${cw}px"></div>`;
     if(o)wk+=`<div class="offc" data-k="${k}" style="left:${i*cw}px;width:${cw}px"></div>`;
   });
-  $('bcap').hidden=false;
+  $('bcap').hidden=false; $('bcap').innerHTML=(crew.length?'Hold and drag a name to move days or reorder<br>':'')+'Tap a date to mark it as a day off';
   const rows=rowsOf(crew,days); B.rows=rows;
   const bars=rows.map((row,ri)=>row.map(a=>{
     const [s,e]=span(a,days);
@@ -5910,6 +5989,8 @@ let csId=null;
 const csA=()=>crewOf().find(x=>x.id===csId);
 function openCrew(id){
   csId=id; renderCS();
+  /* from TIME you came to change the pay, so it goes first; from CREW it sits after the role */
+  const T=!$('time').hidden; if(T)$('csRoleLbl').before($('csPay')); else $('csRig').after($('csPay')); $('csRoleLbl').style.marginTop=T?'':'0';
   const a=document.activeElement; if(a&&a.blur)a.blur();
   document.body.classList.add('crewsh');
   setTimeout(()=>{fitH();$('csBody').scrollTop=0},60);
@@ -5984,7 +6065,8 @@ $('csJoin').onclick=()=>{
   a.s=sKey(days,s); a.e=eKey(days,e);
   P().crew=crewOf().filter(q=>q!==nb); save(); renderCS(); renderCrew(); toast('Joined into one bar');
 };
-$('csDel').onclick=()=>arm($('csDel'),$('csDel').dataset.idle||'Remove from schedule',()=>{P().crew=crewOf().filter(x=>x.id!==csId);save();closeCrew();renderCrew();toast('Removed from schedule')});
+$('csDel').onclick=()=>arm($('csDel'),$('csDel').dataset.idle||'Remove from schedule',()=>{const a=csA(), i=crewOf().indexOf(a); if(!a)return; P().crew=crewOf().filter(x=>x!==a);save();closeCrew();renderCrew();
+  delUndo('Removed '+person(a).name+' from the schedule',crewOf,a,i,()=>{renderCrew(); if(!$('time').hidden)renderTime()})});
 
 /* ---------- rolodex ---------- */
 let rEditing=null, rRole='Grip';
@@ -6476,79 +6558,173 @@ $('crewPdf').onclick=()=>{
   deliverPDF(bytes,(P().name.replace(/[^\w\- ]+/g,'').trim()||'Project')+' - Crew Schedule'+(isSplit()?' - '+DEPT_N[curDept()]:'')+'.pdf');
 };
 
-/* ---------- cloud copy: your rolodex + projects, in your private space (survives a cleared phone) ---------- */
-function cloudSoon(){ if(!CLOUD||!cloudReady)return; clearTimeout(cloudT); cloudT=setTimeout(cloudPush,2500) }
-async function cloudPush(){
-  if(!CLOUD||!cloudReady)return;
+/* ---------- cloud sync: your projects, rolodex, catalogs, own lights and coins, in your private space ----------
+   Works both ways between your devices. SY (saved as gt.sync) remembers the last version of everything this device and the cloud agreed on
+   (the "base"). Comparing base, this device and the cloud tells who changed what: one side changed = it's copied over; both changed = the
+   changes are put together, piece by piece, and only where both changed the very same thing does the newer edit win.
+   Something edited on one device is never lost to a delete on another. data/users/<id>/sync = {ts, dev} says "something changed" to the
+   other devices, which listen to it live. What you have on screen (chosen list, location, week) stays per device. */
+const SKEY='gt.sync';
+var SY=null; try{SY=JSON.parse(store.get(SKEY)||'null')}catch(e){} if(!SY||typeof SY!=='object')SY={};
+if(!SY.dev)SY.dev='d'+Date.now().toString(36)+Math.floor(Math.random()*1e6).toString(36);
+if(!SY.p)SY.p={}; if(!SY.d)SY.d={};
+let syOn=false, syAgain=false, syWait=false, syFails=0, syRetry=0, syIdle=0, sySub=null, syTold=new Set();
+const syClone=v=>v===undefined?undefined:JSON.parse(JSON.stringify(v));
+const syObj=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
+/* the same text for the same data, whatever order its fields come in (the cloud sorts them) */
+function cs(v){ if(v===undefined)return 'undefined'; if(!v||typeof v!=='object')return JSON.stringify(v);
+  return Array.isArray(v)?'['+v.map(cs).join()+']':'{'+Object.keys(v).filter(k=>v[k]!==undefined).sort().map(k=>JSON.stringify(k)+':'+cs(v[k])).join()+'}'}
+const syEq=(a,b)=>cs(a)===cs(b);
+/* a project without what's only about this screen: every list filed under its own name, no "selected" marks */
+function syNorm(p){ const n=syClone(p); delete n.mt;
+  ['eq','x'].forEach(kind=>{const K=LSK[kind], ck=kind+'Cur', A=Array.isArray(n[K])&&n[K].length?n[K]:[{id:'l1st',name:'List 1'}], c=A.find(l=>l.id===n[ck])||A[0];
+    A.forEach(l=>LSF[kind].forEach(f=>{l[f]=(l===c?n[f]:l[f])||[]})); LSF[kind].forEach(f=>{delete n[f]}); n[K]=A; delete n[ck]});
+  if(syObj(n.amps)){delete n.amps.sel; delete n.amps.fold} if(syObj(n.notes))delete n.notes.sel; if(syObj(n.time))delete n.time.wk;
+  return n }
+/* ...and back to how the app keeps it, on the list / location / week this device was on */
+function syOut(n,old){ const p=syClone(n), o=old||{};
+  ['eq','x'].forEach(kind=>{const K=LSK[kind], ck=kind+'Cur'; if(!Array.isArray(p[K])||!p[K].length)p[K]=[{id:'l1st',name:'List 1'}];
+    const c=p[K].find(l=>l.id===o[ck])||p[K][0]; p[ck]=c.id; LSF[kind].forEach(f=>{p[f]=c[f]||[]; delete c[f]})});
+  if(syObj(p.amps)){p.amps.sel=(o.amps||{}).sel||null; if((o.amps||{}).fold)p.amps.fold=syClone(o.amps.fold)}
+  if(syObj(p.notes)){const L=p.notes.locs||[], s=(o.notes||{}).sel; p.notes.sel=L.some(l=>l.id===s)?s:(L[0]?L[0].id:null)}
+  if(syObj(p.time)&&(o.time||{}).wk)p.time.wk=o.time.wk;
+  return p }
+/* the parts that matter, for telling whether two copies with no shared history are really the same */
+function syLoose(p){ const strip=v=>{ if(Array.isArray(v)){const a=v.map(strip).filter(x=>x!==undefined); return a.length?a:undefined}
+    if(syObj(v)){const o={}; Object.keys(v).forEach(k=>{const x=strip(v[k]); if(x!==undefined)o[k]=x}); return Object.keys(o).length?o:undefined}
+    return v===''||v===null||v===false?undefined:v};
+  const n=syNorm(p); delete n.date; if(syObj(n.time)){delete n.time.weeks; const R=n.time.rules; if(R)Object.keys(TDEF).forEach(k=>{if(String(R[k])===String(TDEF[k]))delete R[k]})}
+  ['eqLists','xLists'].forEach(K=>{if(n[K].length===1&&n[K][0].name==='List 1'){delete n[K][0].id; delete n[K][0].name}});
+  return strip(n)||{} }
+const syBlankP=p=>p.name==='Untitled Shoot'&&!Object.keys(syLoose(p)).some(k=>k!=='id'&&k!=='name');
+/* put two sets of changes together. b = what both started from, l = this device, r = the cloud, lw = this device's edit is the newer one */
+const SYSET=new Set(['off','weeks','cats','xacc','acc']);
+function syKey(as){ return ['id','k','n','name'].find(k=>as.every(a=>a.every(x=>syObj(x)&&x[k]!=null)&&new Set(a.map(x=>x[k])).size===a.length)) }
+function m3(b,l,r,lw,k){
+  if(syEq(l,r)||syEq(r,b))return l; if(syEq(l,b))return r;
+  if(Array.isArray(l)&&Array.isArray(r)){
+    const B=Array.isArray(b)?b:[], W=lw?l:r, O=lw?r:l;
+    if(SYSET.has(k)&&[...l,...r].every(x=>typeof x!=='object'))return [...W.filter(x=>O.includes(x)||!B.includes(x)),...O.filter(x=>!W.includes(x)&&!B.includes(x))];
+    const key=syKey([B,l,r]); if(!key)return W;
+    const M=a=>new Map(a.map(x=>[x[key],x])), bm=M(B), lm=M(l), rm=M(r), ids=a=>a.map(x=>x[key]);
+    const both=new Set(ids(W).filter(i=>(lw?rm:lm).has(i)&&bm.has(i))), ord=a=>cs(ids(a).filter(i=>both.has(i)));
+    const lead=ord(W)===ord(B)?O:W, rest=lead===W?O:W;   /* keep whichever side put the rows in a new order */
+    return [...new Set([...ids(lead),...ids(rest)])].map(i=>m3(bm.get(i),lm.get(i),rm.get(i),lw)).filter(x=>x!==undefined)}
+  if(syObj(l)&&syObj(r)&&!('q' in l&&'a' in l&&'v' in l)){   /* a light in AMPS is kept whole: its volts, watts and amps belong together */
+    const B=syObj(b)?b:{}, o={}; new Set([...Object.keys(l),...Object.keys(r)]).forEach(x=>{const v=m3(B[x],l[x],r[x],lw,x); if(v!==undefined)o[x]=v}); return o}
+  return l===undefined?r:r===undefined?l:lw?l:r }
+/* a light moved on one device and changed on the other would end up in both places: keep it where it was moved to */
+function syAmpDup(m,b){ const locs=((m.amps||{}).locs)||{}, bl=((b.amps||{}).locs)||{};
+  const holds=s=>[...(s.circuits||[]).map(c=>['c'+c.id,c.items||[],x=>x]),...Object.entries(s.direct||{}).map(([k,a])=>['d'+k,a,x=>x]),['w',s.wide||[],w=>w.item||{}],['o',s.loose||[],x=>x]];
+  Object.keys(locs).forEach(id=>{const at={}, was={}; if(!syObj(locs[id]))return; holds(bl[id]||{}).forEach(([n,a,f])=>a.forEach(x=>{was[f(x).id]=n}));
+    holds(locs[id]).forEach(h=>h[1].slice().forEach(x=>{const i=h[2](x).id; (at[i]=at[i]||[]).push([h,x])}));
+    Object.entries(at).forEach(([i,L])=>{ if(L.length<2)return; const keep=L.find(([h])=>h[0]!==was[i])||L[0]; L.forEach(e=>{if(e!==keep)e[0][1].splice(e[0][1].indexOf(e[1]),1)})})});
+  return m }
+function syProjMerge(b,l,r,lw){const m=syAmpDup(m3(b,l,r,lw),b); return m}
+/* coins: what was earned and spent on each device adds up; with no shared history, the bigger count wins */
+function syGame(b,l,r,lw){ if(syEq(l,r))return l; if(b&&syEq(l,b))return r; if(b&&syEq(r,b))return l;
+  const N=(x,y,z)=>b?Math.max(0,(+x||0)+(+y||0)-(+z||0)):Math.max(+x||0,+y||0), W=lw?l:r, B=b||{own:{}}, o=syClone(W);
+  o.c=N(l.c,r.c,B.c); o.n=N(l.n,r.n,B.n); o.own={}; new Set([...Object.keys(l.own||{}),...Object.keys(r.own||{})]).forEach(k=>{o.own[k]=N((l.own||{})[k],(r.own||{})[k],(B.own||{})[k])});
+  o.m=Object.assign({},l.m,r.m); if(l.w||r.w)o.w=1;
+  const a=l.d||{k:{}}, c=r.d||{k:{}}; if(a.day===c.day){o.d={day:a.day,k:Object.assign({},a.k)}; Object.entries(c.k||{}).forEach(([k,v])=>{o.d.k[k]=Math.max(+o.d.k[k]||0,+v||0)})} else o.d=syClone((a.day||'')>(c.day||'')?a:c);
+  return o }
+/* an imported catalog's file text is long: the base only remembers its fingerprint */
+const syHash=s=>{let a=5381,b=52711; for(let i=0;i<s.length;i++){const c=s.charCodeAt(i); a=(a*33)^c; b=(b*31)^c; a|=0; b|=0} return '#'+s.length+'.'+(a>>>0).toString(36)+(b>>>0).toString(36)};
+const syCatN=(L,T)=>L.map(c=>{const o=syClone(c); if(o.text){const h=syHash(o.text); T[h]=o.text; o.text=h} return o});
+const syKinds=()=>[
+  {k:'rolodex',f:'list',ts:RTS,get:()=>rolodex,put:v=>{rolodex=v; store.set(RKEY,JSON.stringify(v)); migElectric(); rdxN=rolodex.length}},
+  {k:'catalogs',f:'list',ts:CTS,cat:1,get:()=>catalogs,put:v=>{catalogs=v; ensureBuiltins(); store.set(CKEY,JSON.stringify(catalogs)); buildCatalogs()}},
+  {k:'lights',f:'list',ts:MLTS,get:()=>myLights,put:v=>{myLights=v; store.set(MLKEY,JSON.stringify(v))}},
+  {k:'game',f:'g',ts:GTS,get:()=>G,put:v=>{G=gameFix(v); store.set(GKEY,JSON.stringify(G)); paintCoins()}}];
+/* busy = you're typing, a sheet is open, something is being dragged or an Undo is showing: changes from another device wait until you're done */
+const syBusy=()=>{const a=document.activeElement, b=[...document.body.classList].filter(c=>c!=='acct');
+  return !!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.type!=='file'&&!a.closest('#acctSheet'))||b.length>0||gUndo.classList.contains('on')||amUndo.classList.contains('on')||reord.on||!$('rip').hidden};
+const sySay=s=>{window.GT_SYNC=s; try{dispatchEvent(new Event('gtsync'))}catch(e){}};
+const syPath=()=>'data/users/'+UID;
+async function syGet(ref){const s=await ref.get(); if(s.metadata&&s.metadata.fromCache)throw {code:'unavailable'}; return s}   /* only believe what the cloud itself says, never a saved copy */
+const sySig=s=>{if(!s.exists)return ''; const d=s.data()||{}; return d.ts&&d.dev?d.ts+'|'+d.dev:cs(d)};
+/* write (or delete, val = null) only if the cloud still holds what we just compared with; false = another device got in first */
+async function syWrite(ref,sig,val,cx){
+  if(CLOUD.runTransaction)return CLOUD.runTransaction(async tx=>{const s=await tx.get(ref); if(sySig(s)!==sig)return false; if(val)tx.set(ref,val); else tx.delete(ref); return true});
+  if(!cx.lock){const k=CLOUD.doc(syPath()+'/lock'); if(k.acquire){const a=await k.acquire({holder:SY.dev,ttlMs:8000}); if(!a.acquired)return false} cx.lock=true}
+  if(sySig(await syGet(ref))!==sig)return false; if(val)await ref.set(val); else await ref.delete(); return true }
+const syStamp=v=>Object.assign(v,{ts:Math.max(Date.now(),(SY.last||0)+1),dev:SY.dev});
+async function syPush(ref,sig,val,cx){ if(val)SY.last=syStamp(val).ts; const ok=await syWrite(ref,sig,val,cx); if(ok)cx.wrote=true; else cx.again=true; return ok }
+async function syDoc(K,s,cx){   /* rolodex, catalogs, own lights, coins */
+  const ref=CLOUD.doc(syPath()+'/'+K.k); s=s||await syGet(ref); const d=s.exists?syClone(s.data())||{}:null, T={};
+  const N=v=>K.cat?syCatN(v,T):syClone(v), back=v=>K.cat?syClone(v).map(c=>{if(c.text&&T[c.text])c.text=T[c.text]; return c}):syClone(v);
+  const b=SY.d[K.k], r=d&&d[K.f]?N(d[K.f]):undefined, l=N(K.get()), lts=+store.get(K.ts)||0;
+  if(r!==undefined&&syEq(l,r)){SY.d[K.k]=r; return}
+  if(r!==undefined&&!(b&&syEq(r,b))){
+    const m=K.f==='g'?syGame(b,l,r,lts>=(+d.ts||0)):m3(b||[],l,r,lts>=(+d.ts||0));
+    if(!syEq(m,l)){ if(syBusy()){cx.defer=true; return} K.put(back(m)); store.set(K.ts,String(Math.max(lts,+d.ts||0))); cx.changed=true }
+    SY.d[K.k]=r; if(syEq(N(K.get()),r))return }
+  if(r===undefined&&!lts)return;   /* nothing of yours here or there yet */
+  const v=N(K.get()); if(await syPush(ref,sySig(s),{[K.f]:syClone(K.get())},cx))SY.d[K.k]=v }
+function syAdd(p,at){projects.splice(Math.max(0,Math.min(at,projects.length)),0,p)}
+async function syProj(id,s,cx){
+  const ref=CLOUD.doc(syPath()+'/app').collection('projects').doc(id); s=s||await syGet(ref);
+  const d=s.exists?syClone(s.data()):null, r=d&&d.p?syNorm(d.p):null, L=projects.find(p=>String(p.id)===id), l=L?syNorm(L):null, b=SY.p[id];
+  const take=n=>{ if(syBusy()){cx.defer=true; return false} const q=syOut(n,L); q.mt=+d.ts||0;
+    if(L){Object.keys(L).forEach(k=>{delete L[k]}); Object.assign(L,q); if(L.id===cur)cx.cur=true} else syAdd(q,+d.ord||0); cx.changed=true; SY.p[id]=r; return true};
+  const send=async()=>{const p=projects.find(p=>String(p.id)===id), n=syNorm(p); if(await syPush(ref,sySig(s),{ord:projects.indexOf(p),p:syClone(p)},cx))SY.p[id]=n};
+  if(!l&&!r){delete SY.p[id]; return}
+  if(l&&r&&syEq(l,r)){SY.p[id]=r; return}
+  if(l&&!r){
+    if(b&&syEq(l,b)&&!cx.wiped){   /* deleted on another device, untouched here */
+      if(syBusy()){cx.defer=true; return} projects=projects.filter(p=>p!==L); delete SY.p[id]; cx.changed=true; return}
+    return send()}
+  if(!l){ if(b&&syEq(r,b)){if(await syPush(ref,sySig(s),null,cx))delete SY.p[id]; return} take(r); return}   /* deleted here; or new to this device */
+  if(b){ if(syEq(l,b)){take(r); return} if(syEq(r,b))return send(); if(take(syProjMerge(b,l,r,(L.mt||0)>=(+d.ts||0))))await send(); return}
+  /* the first sync of a project both sides already have: if they differ, keep both rather than guess */
+  if(syEq(syLoose(L),syLoose(d.p))||syBlankP(L)){take(r); return} if(syBlankP(d.p))return send();
+  if(syBusy()){cx.defer=true; return}
+  const c=syClone(L), i=projects.indexOf(L); c.id=syNewId(); c.name=L.name+' (this device’s copy)'; delete c.gcal; if(take(r)){syAdd(c,i+1); cx.two=c.name; cx.again=true} }
+function syNewId(){let i=Date.now(); while(projects.some(p=>p.id===i)||SY.p[i])i++; return i}
+function syPersist(){store.set(SKEY,JSON.stringify(SY))}
+function syApplied(cx){ migElectric(); if(!projects.length)projects.push({id:syNewId(),name:'Untitled Shoot',date:'Today'});
+  if(!projects.some(p=>p.id===cur)){cur=projects[0].id; cx.cur=true}
+  store.set(KEY,JSON.stringify(projects)); store.set(CUR,cur); render(); const v=Object.keys(VIEWS).find(k=>!VIEWS[k].hidden); if(v&&v!=='home'&&v!=='about')show(v);
+  if(cx.two)toast('Two versions found, both kept: look for “'+cx.two+'”',6000); else if(cx.cur&&!cx.first)toast('Updated from your other device') }
+function cloudSoon(){ if(!CLOUD)return; clearTimeout(cloudT); cloudT=setTimeout(()=>{cloudT=0; cloudSync()},2500) }
+async function cloudSync(full){
+  if(!CLOUD||!UID)return; if(syOn){syAgain=true; return} syOn=true; clearTimeout(syRetry);
+  const cx={}; let bad=null;
+  const one=async(fn,what)=>{ if(bad&&bad.net)return; try{await fn()}catch(e){const net=navigator.onLine===false||/unavailable|offline|deadline|revoked|exhausted/i.test((e&&e.code)+' '+(e&&e.message)); bad={net,what};
+    if(!net&&!syTold.has(what)){syTold.add(what); console.error('sync',what,e); toast('Couldn’t back up '+what+': use Export to keep a copy',6000)}} finally{ if(cx.changed){cx.drew=Object.assign(cx.drew||{},{y:1}); cx.changed=false; syApplied(cx); cx.two=null; cx.cur=false} }};
   try{
-    const base='data/users/'+UID, ts=store.get(RTS)||'0';
-    if(pushedTs!==ts){await CLOUD.doc(base+'/rolodex').set({list:JSON.parse(JSON.stringify(rolodex)),ts:+ts});pushedTs=ts}
-    const cts=store.get(CTS)||'0';
-    if(pushedCTs!==cts){await CLOUD.doc(base+'/catalogs').set({list:JSON.parse(JSON.stringify(catalogs)),ts:+cts});pushedCTs=cts}
-    const mts=store.get(MLTS)||'0';   /* your own AMPS lights */
-    if(pushedMTs!==mts&&mts!=='0'){await CLOUD.doc(base+'/lights').set({list:JSON.parse(JSON.stringify(myLights)),ts:+mts});pushedMTs=mts}
-    const gts=store.get(GTS)||'0';   /* coins + Light Cards */
-    if(pushedGTs!==gts&&gts!=='0'){await CLOUD.doc(base+'/game').set({g:JSON.parse(JSON.stringify(G)),ts:+gts});pushedGTs=gts}
-    const col=CLOUD.doc(base+'/app').collection('projects'), ids=new Set();
-    for(let i=0;i<projects.length;i++){
-      const p=projects[i]; ids.add(String(p.id)); const js=JSON.stringify(p)+'|'+i;
-      if(pushed[p.id]!==js){await col.doc(String(p.id)).set({ord:i,p:JSON.parse(JSON.stringify(p))});pushed[p.id]=js}
-    }
-    for(const id of Object.keys(pushed))if(!ids.has(id)){await col.doc(id).delete();delete pushed[id]}
-  }catch(e){}
+    if(SY.uid!==UID){SY.uid=UID; SY.p={}; SY.d={}; SY.head=0; full=true; cx.first=true}
+    const hr=CLOUD.doc(syPath()+'/sync'), hs=await syGet(hr), ht=hs.exists?(hs.data()||{}).ts||0:0;
+    full=(full||ht!==SY.head)&&!syWait;
+    for(const K of syKinds()){const T={}, now=K.cat?syCatN(K.get(),T):K.get(); if(full||(+store.get(K.ts)&&!syEq(now,SY.d[K.k])))await one(()=>syDoc(K,null,cx),K.k==='game'?'your cards':K.k==='lights'?'your lights':'your '+K.k)}
+    const docs=new Map();
+    if(full){const c=await syGet(CLOUD.doc(syPath()+'/app').collection('projects')); c.docs.forEach(s=>{const d=s.data(); if(d&&d.p)docs.set(String(d.p.id),s)});
+      cx.wiped=!docs.size;   /* an empty cloud never deletes what's on this device */
+      if(cx.first&&docs.size&&!syBusy()){const k=projects.filter(p=>docs.has(String(p.id))||!syBlankP(p)); if(k.length<projects.length){projects=k; cx.changed=true}}}   /* the untouched starter project steps aside */
+    const ids=new Set([...docs.keys(),...Object.keys(SY.p),...projects.map(p=>String(p.id))]);
+    for(const id of ids){ const p=projects.find(p=>String(p.id)===id);
+      if(!full&&p&&SY.p[id]&&syEq(syNorm(p),SY.p[id]))continue;
+      await one(()=>syProj(id,docs.get(id)||(full?{exists:false}:null),cx),p?'“'+p.name+'”':'a project') }
+    if(cx.changed)await one(async()=>{},'');
+    if(cx.wrote){ const h=syStamp({}), h2=await syGet(hr); if((h2.exists?(h2.data()||{}).ts||0:0)!==ht){cx.again=true; h.ts++} else if(!bad&&!cx.defer&&!cx.again)SY.head=h.ts; await hr.set(h) }
+    else if(!bad&&!cx.defer&&!cx.again&&(full||ht===SY.head))SY.head=ht;
+    if(!sySub&&hr.onSnapshot)sySub=hr.onSnapshot(s=>{if(s.metadata&&s.metadata.fromCache)return; const d=s.exists&&s.data(); if(d&&d.dev!==SY.dev&&d.ts!==SY.head)cloudSync()},()=>{sySub=null});
+  }catch(e){bad={net:true}}
+  syPersist(); syOn=false;
+  if(bad){sySay('wait'); syFails++; syRetry=setTimeout(()=>cloudSync(),Math.min(bad.net?60000:300000,6000*Math.pow(2,syFails-1)))} else {syFails=0; sySay('ok')}
+  if(cx.defer){syWait=true; clearInterval(syIdle); syIdle=setInterval(()=>{if(syBusy())return; clearInterval(syIdle); syWait=false; cloudSync(true)},1500)}
+  if((syAgain||cx.again)&&!bad){syAgain=false; clearTimeout(syRetry); syRetry=setTimeout(()=>cloudSync(),cx.again?2000+Math.random()*2000:300)} else syAgain=false;
 }
-async function cloudInit(attempt){
-  try{
-    const base='data/users/'+UID;
-    const rs=await CLOUD.doc(base+'/rolodex').get();
-    if(rs.metadata&&rs.metadata.fromCache&&(attempt||0)<4){setTimeout(()=>cloudInit((attempt||0)+1),6000);return}
-    const lts=+store.get(RTS)||0;
-    if(rs.exists){
-      const d=rs.data()||{}, sts=+d.ts||0, list=Array.isArray(d.list)?d.list:[];
-      if(sts>lts||(!rolodex.length&&list.length)){
-        rolodex=JSON.parse(JSON.stringify(list)); migElectric(); store.set(RKEY,JSON.stringify(rolodex)); store.set(RTS,String(sts)); pushedTs=String(sts);
-        if(!crewEl.hidden)renderCrew(); if(document.body.classList.contains('rdx'))renderRdx();
-      }else if(sts===lts)pushedTs=String(lts);
-    }
-    const cs=await CLOUD.doc(base+'/catalogs').get();   /* your catalogs: newest copy wins, like the rolodex */
-    if(cs.exists){ const d=cs.data()||{}, sts=+d.ts||0, lts2=+store.get(CTS)||0, list=Array.isArray(d.list)?d.list:[];
-      if(sts>lts2&&list.length){catalogs=JSON.parse(JSON.stringify(list)); ensureBuiltins();
-        store.set(CKEY,JSON.stringify(catalogs)); store.set(CTS,String(sts)); pushedCTs=String(sts); buildCatalogs(); if(!lvEl.hidden)renderLighting()}
-      else if(sts===lts2)pushedCTs=String(lts2) }
-    const ms=await CLOUD.doc(base+'/lights').get();   /* your own AMPS lights: newest copy wins */
-    if(ms.exists){ const d=ms.data()||{}, sts=+d.ts||0, lts4=+store.get(MLTS)||0, list=Array.isArray(d.list)?d.list:[];
-      if(sts>lts4){myLights=JSON.parse(JSON.stringify(list)); store.set(MLKEY,JSON.stringify(myLights)); store.set(MLTS,String(sts)); pushedMTs=String(sts)}
-      else if(sts===lts4)pushedMTs=String(lts4) }
-    const gs=await CLOUD.doc(base+'/game').get();   /* coins + Light Cards: newest copy wins */
-    if(gs.exists){ const d=gs.data()||{}, sts=+d.ts||0, lts3=+store.get(GTS)||0;
-      if(sts>lts3&&d.g&&typeof d.g==='object'){G=gameFix(JSON.parse(JSON.stringify(d.g))); store.set(GKEY,JSON.stringify(G)); store.set(GTS,String(sts)); pushedGTs=String(sts); paintCoins(); if(!$('cards').hidden)renderCards()}
-      else if(sts===lts3)pushedGTs=String(lts3) }
-    const ps=await CLOUD.doc(base+'/app').collection('projects').get();
-    /* bring the saved projects down on a new phone: nothing saved here yet, or only the untouched starter project
-       (in the web version people often open the app once before signing in) */
-    const isSeed0=p=>[1,2,3].includes(p.id)&&!(p.lighting&&p.lighting.length)&&!(p.crew&&p.crew.length)&&!p.start&&!(p.exp&&p.exp.length);
-    if(!(ps.metadata&&ps.metadata.fromCache)&&(FRESH||projects.every(isSeed0))&&!ps.empty){
-      const got=ps.docs.map(x=>x.data()).filter(x=>x&&x.p).sort((a,b)=>(a.ord||0)-(b.ord||0)).map(x=>JSON.parse(JSON.stringify(x.p)));
-      const gotIds=new Set(got.map(p=>p.id));
-      const isSeed=p=>[1,2,3].includes(p.id)&&!(p.lighting&&p.lighting.length)&&!(p.crew&&p.crew.length)&&!p.start
-        &&!(p.notes&&p.notes.locs&&p.notes.locs.length)&&!(p.time&&p.time.days&&p.time.days.length)&&!(p.exp&&p.exp.length)&&!(p.ld&&p.ld.length)&&!(p.amps&&p.amps.locs&&Object.keys(p.amps.locs).length);
-      const mine=projects.filter(p=>!gotIds.has(p.id)&&!isSeed(p));
-      projects=[...mine,...got]; migElectric(); if(!projects.length)projects.push({id:Date.now(),name:'Untitled Shoot',date:'Today'});
-      if(!projects.some(p=>p.id===cur))cur=projects[0].id;
-      store.set(KEY,JSON.stringify(projects)); store.set(CUR,cur);
-      render(); if(!crewEl.hidden)renderCrew(); if(!lvEl.hidden)renderLighting();
-      if(!$('notes').hidden)renderNotes(); if(!$('time').hidden)renderTime(); if(!$('exp').hidden)renderExp();
-    }
-    cloudReady=true; cloudSoon();
-  }catch(e){}
-}
+/* back on screen or back in signal: catch up; leaving the app: send what's waiting */
+document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible'){syFails=0; cloudSync()} else if(cloudT){clearTimeout(cloudT); cloudT=0; cloudSync()} });
+addEventListener('online',()=>{syFails=0; cloudSync()});
 (async()=>{
   try{
     if(!(window.claude&&claude.use))return;
     const [db,user]=await Promise.all([claude.use('db'),claude.use('user')]);
     if(!db||!user)return;
     UID=await user.id(); if(!UID)return;
-    CLOUD=db; cloudInit(0);
+    CLOUD=db; cloudSync(true);
   }catch(e){}
 })();
 
@@ -6768,7 +6944,8 @@ function renderNotes(){
 /* swipe a note left to reveal Delete (same feel as EQ rows and TIME days) */
 var nOpen=null, nSwipedAt=0, nSwallowAt=0;
 function deleteNote(id){
-  for(const L of nd().locs){const n=L.notes.find(x=>x.id===id); if(n){L.notes=L.notes.filter(x=>x!==n); save(); renderNotes(); toast('Note deleted'); return}}
+  for(const L of nd().locs){const n=L.notes.find(x=>x.id===id); if(n){const i=L.notes.indexOf(n), lid=L.id; L.notes=L.notes.filter(x=>x!==n); save(); renderNotes();
+    delUndo('Note deleted',()=>nd().locs.find(l=>l.id===lid).notes,n,i,renderNotes,()=>nd().locs.some(l=>l.id===lid)); return}}
 }
 { const nb=$('nbody'); let st=null;
   const shut=()=>{if(nOpen){setSw(nOpen,0);nOpen=null}};
@@ -6824,7 +7001,7 @@ function openLoc(id){
   const N=nd(), L=id==='new'?null:N.locs.find(l=>l.id===id); locEd=L?L.id:'new';
   $('locTitle').textContent=L?'Edit location':'New location';
   $('locName').value=L?L.name:''; $('locAddr').value=L?(L.addr||''):'';
-  $('locDel').hidden=!L;
+  $('locDel').hidden=!L; $('locDel').classList.remove('armed'); $('locDel').textContent=L?locDelLbl(L.id):'Delete location';
   {const A=P().amps, s=L&&A&&A.locs&&A.locs[L.id], inN=!$('notes').hidden;
    $('locClr').hidden=!(L&&(inN?L.notes&&L.notes.length:!$('amps').hidden&&s&&((s.sets||[]).length||(s.circuits||[]).length||(s.loose||[]).length||(s.wide||[]).length||Object.values(s.direct||{}).some(a=>a&&a.length))));   /* AMPS: its power and lights · NOTES: its notes */
    $('locClr').textContent='Clear location'; $('locClr').classList.remove('armed')}
@@ -6846,11 +7023,15 @@ $('locClr').onclick=()=>{const L=nd().locs.find(l=>l.id===locEd); if(!L)return;
       gUndoShow(`Cleared ${n} note${n===1?'':'s'} at ${L.name}`,()=>{if(P()!==p)return; const l=nd().locs.find(x=>x.id===id); if(!l)return; l.notes=JSON.parse(snap); save(); renderNotes()})}); return}
   const A=amD(), snap=JSON.stringify(amS(L));
   delete A.locs[L.id]; save(); closeLoc(); renderAmps(); amRemoved(L,snap,'Cleared all power and lights at '+L.name)};
-$('locDel').onclick=()=>arm($('locDel'),'Delete location',()=>{
+/* does this location have power or lights planned in AMPS? */
+const locPlan=id=>{const A=P().amps, s=A&&A.locs&&A.locs[id]; return !!s&&[s.sets,s.circuits,s.loose,s.wide,...Object.values(s.direct||{})].some(a=>a&&a.length)};
+const locDelLbl=id=>locPlan(id)?'Delete location + its AMPS plan':'Delete location';
+$('locDel').onclick=()=>arm($('locDel'),locDelLbl(locEd),()=>{
   const N=nd(), L=N.locs.find(l=>l.id===locEd); if(!L)return;
-  {const A=P().amps; if(A&&A.locs)delete A.locs[L.id]}   /* its power plan goes with it */
+  const i=N.locs.indexOf(L), A=P().amps, had=locPlan(L.id), plan=A&&A.locs&&A.locs[L.id], nn=L.notes.length; if(plan)delete A.locs[L.id];   /* its power plan goes with it */
   N.locs=N.locs.filter(l=>l!==L); N.sel=N.locs[0]?N.locs[0].id:null; save(); closeLoc(); renderNotes(); ampsLocChanged();
-  toast('Deleted '+L.name+(L.notes.length?` and its ${L.notes.length} note${L.notes.length===1?'':'s'}`:''))});
+  delUndo('Deleted '+L.name+(nn||had?' with '+[nn?`${nn} note${nn===1?'':'s'}`:'',had?'its AMPS plan':''].filter(Boolean).join(' and '):''),()=>nd().locs,L,i,()=>{renderNotes(); ampsLocChanged()},
+    ()=>{nd().sel=L.id; if(plan){amD().locs[L.id]=plan; amD().sel=L.id} return true})});
 
 /* ---------- more than one EQ list / EXPNDBLS list per project ----------
    The list you're on stays where the rest of the app reads it (p.lighting; p.exp + p.ld), so the EQ and EXPNDBLS code,
@@ -6858,7 +7039,7 @@ $('locDel').onclick=()=>arm($('locDel'),'Delete location',()=>{
    p.eqCur / p.xCur is the one you're on. */
 const LSF={eq:['lighting'],x:['exp','ld']}, LSK={eq:'eqLists',x:'xLists'};
 function lsD(kind){const p=P(), K=LSK[kind];
-  if(!Array.isArray(p[K])||!p[K].length){p[K]=[{id:'l'+nid(),name:'List 1'}]; p[kind+'Cur']=p[K][0].id}
+  if(!Array.isArray(p[K])||!p[K].length){p[K]=[{id:'l1st',name:'List 1'}]; p[kind+'Cur']=p[K][0].id}   /* the same id on every device, so sync knows it's one list */
   if(!p[K].some(l=>l.id===p[kind+'Cur']))p[kind+'Cur']=p[K][0].id;
   return {all:p[K],cur:p[kind+'Cur'],L:p[K].find(l=>l.id===p[kind+'Cur'])}}
 const lsCount=(kind,l,on)=>{const p=P(); return kind==='eq'?(on?lst():l.lighting||[]).reduce((s,e)=>s+(+e.qty||1),0):((on?p.exp:l.exp)||[]).length+((on?p.ld:l.ld)||[]).length};
@@ -6903,7 +7084,9 @@ $('lstDel').onclick=()=>arm($('lstDel'),'Delete list',()=>{if(!lsEd)return; cons
 const gUndo=document.createElement('div'); gUndo.id='gUndo'; gUndo.setAttribute('role','status'); document.body.appendChild(gUndo);
 function gUndoShow(msg,fn){gUndo.innerHTML=`<span>${esc(msg)}</span><button type="button">Undo</button>`; gUndo.classList.add('on');
   clearTimeout(gUndoShow.t); gUndoShow.t=setTimeout(gUndoHide,6000);
-  gUndo.querySelector('button').onclick=()=>{gUndoHide(); fn(); toast('Put back')}}
+  gUndo.querySelector('button').onclick=()=>{gUndoHide(); toast('Put back'); fn()}}
+/* one thing deleted: put it back in the same spot. arr() = the list it came from, ok() = still looking at that list */
+function delUndo(msg,arr,x,i,draw,ok){const p=P(); gUndoShow(msg,()=>{if(P()!==p||(ok&&!ok()))return toast('Switched away, can’t undo'); const a=arr(); a.splice(Math.min(i,a.length),0,x); save(); draw()})}
 function gUndoHide(){clearTimeout(gUndoShow.t); gUndo.classList.remove('on')}
 function gClear(kind){
   const p=P();
@@ -7577,7 +7760,10 @@ $('amSh').addEventListener('click',e=>{
   if(act==='idel'){const snap=JSON.stringify(s), x=amTake(s,S.id); save(); closeAmps(); renderAmps(); if(x)amRemoved(L,snap,'Removed '+(x.q>1?x.q+' × ':'')+x.n); return}
   if(act==='csave'){const c=s.circuits.find(y=>y.id===S.id); if(!c){closeAmps();return} const cap=parseFloat(S.cap);
     c.n=S.n.trim()||c.n; if(cap>0)c.cap=cap;
-    if((c.v||120)!==S.v){c.v=S.v; if(c.legs.length){const k=c.legs[0]; c.legs=[]; c.legs=c.v===220?amAuto(s,k):[k]}}
+    if((c.v||120)!==S.v){c.v=S.v; if(c.legs.length){const k=c.legs[0]; c.legs=[]; c.legs=c.v===220?amAuto(s,k):[k]}
+      if(c.v!==220){const out=c.items.filter(x=>x.v===220), n=out.reduce((t,x)=>t+(x.q||1),0);   /* 220 V lights can't stay on a 120 V circuit: on legs they take two, otherwise open space */
+        if(out.length){c.items=c.items.filter(x=>x.v!==220); out.forEach(x=>amPut(s,x,c.legs.length?'l:'+c.legs[0]:'open'));
+          toast((n===1?'Its 220V light':'Its '+n+' 220V lights')+' moved '+(c.legs.length?'onto two legs':'to open space'),3500)}}}
     else if(S.pr&&c.v===220&&c.legs.length===2)c.legs=amOrd(S.pr.split('+'));
     save(); closeAmps(); renderAmps(); return}
   if(act==='cdel'){const snap=JSON.stringify(s), msg=amDelC(s,S.id); save(); closeAmps(); renderAmps(); if(msg)amRemoved(L,snap,msg); return}
@@ -7680,7 +7866,9 @@ $('nPdf').onclick=()=>{if(!hasNotes()){toast('No notes yet');return}
    ===================================================================== */
 const TF=[['call','Call'],['m1o','Meal 1 out'],['m1i','Meal 1 in'],['m2o','Meal 2 out'],['m2i','Meal 2 in'],['wrap','Wrap']];
 const TDEF={ot:8,dt:12,meal:6,turn:10,day:'',guar:10};   /* rate (an hourly figure) is only read from projects saved before day rates */
-function td(){const p=P(); if(!p.time||!Array.isArray(p.time.days))p.time={days:[],rules:{}}; p.time.rules=Object.assign({},TDEF,p.time.rules||{}); return p.time}
+function td(){const p=P(); if(!p.time||!Array.isArray(p.time.days))p.time={days:[],rules:{}};
+  /* fill in missing rules on the project's own object, never a copy: code holding td().rules must still be holding the real one after the next td() */
+  const R=p.time.rules&&typeof p.time.rules==='object'?p.time.rules:(p.time.rules={}); for(const k in TDEF)if(!(k in R))R[k]=TDEF[k]; return p.time}
 const hm=s=>{const m=/^(\d{1,2}):(\d{2})/.exec(s||'');return m?(+m[1])*60+(+m[2]):null};
 function fmtT(s){const v=hm(s); if(v==null)return ''; let h=Math.floor(v/60); const m=v%60, ap=h<12?'AM':'PM'; h=h%12||12; return h+':'+String(m).padStart(2,'0')+' '+ap}
 const h1=m=>(Math.round(m/6)/10).toFixed(1);   /* minutes -> hours in tenths, like a timecard */
@@ -7705,6 +7893,13 @@ function calcDay(d,R){
   mpN=Math.min(mpN,1);   /* non-union: at most 1 meal penalty a day */
   return {state:'done',abs,mealMin,worked,st,ot,dt,mp:isUnionMP(R)?mpU:mpN,mpU,mpN};
 }
+/* times that don't look right: [short text for the day card, full text for the day sheet]. Only a warning, nothing is changed */
+function tCheck(d,c){ const out=[], A=c.abs; if(A.call==null)return out;
+  if((A.m1o!=null&&A.m1o-A.call>720)||(A.m1i!=null&&A.m1o==null&&A.m1i-A.call>720)||[['m1o','m1i'],['m2o','m2i']].some(([o,i])=>A[o]!=null&&A[i]!=null&&A[i]-A[o]>180)||(c.worked||0)>1080)
+    out.push(['Check AM/PM','Check AM and PM: these times add up to '+(c.state==='done'?h1(c.worked)+' hours worked':'a very long day')]);
+  if(A.wrap!=null)[['m1','Meal 1'],['m2','Meal 2']].forEach(([k,l])=>{const o=d[k+'o'], i=d[k+'i'];
+    if(o&&!i)out.push([l+': no in time',l+' has no “in” time, so it counts as worked']); if(i&&!o)out.push([l+': no out time',l+' has no “out” time, so it counts as worked'])});
+  return out }
 const money=v=>v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 const money0=v=>money(v).replace(/\.00$/,'');   /* $800, not $800.00 */
 /* minutes worked -> straight / 1.5x / 2x minutes */
@@ -7756,18 +7951,22 @@ function liftTopRate(){
   const R=td().rules; if(tNum(R.day))return;
   const a=crewOf().find(x=>isTop(x)&&tNum(x.rate)); if(a){R.day=a.rate; if(a.guar)R.guar=a.guar; save()}
 }
+/* the days someone works: from their first day to their last. Someone on for the whole job (no first or last day of their own)
+   also works logged days outside the job dates, like a prep day before or a day added on the end */
+function onDays(a){const jd=jobDays(); let lo=null,hi=null; if(jd.length&&(a.s||a.e)){const [s,e]=span(a,jd); if(a.s)lo=dkey(jd[s]); if(a.e)hi=dkey(jd[e])}
+  return k=>(!lo||k>=lo)&&(!hi||k<=hi)}
+const outsideJob=k=>{const p=P(); return !!(k&&p.start&&(k<p.start||k>(p.end||p.start)))};
 /* what a position earns over the logged days that fall in its days on the schedule */
 function crewPay(a,rows){
-  const R=td().rules, day=rateOf(a), g=gOfA(a), jd=jobDays(); let lo=null,hi=null;
-  if(jd.length){const [s,e]=span(a,jd); lo=dkey(jd[s]); hi=dkey(jd[e])}
-  const on=(rows||timeRows()).filter(r=>r.c.state==='done'&&(!lo||(r.d.date>=lo&&r.d.date<=hi)));
+  const R=td().rules, day=rateOf(a), g=gOfA(a), works=onDays(a);
+  const on=(rows||timeRows()).filter(r=>r.c.state==='done'&&works(r.d.date||''));
   return {day,g,n:on.length,pay:day?on.reduce((s,r)=>s+payAt(r.c,R,day,g),0):null};
 }
 /* who the CREW schedule has working on a date (same days crewPay counts); one entry per person */
 function crewOnDate(k){
-  if(!k)return []; const jd=jobDays(), seen=new Set(), out=[];
+  if(!k)return []; const seen=new Set(), out=[];
   viewCrew().forEach(a=>{
-    if(jd.length){const [s,e]=span(a,jd); if(k<dkey(jd[s])||k>dkey(jd[e]))return}
+    if(!onDays(a)(k))return;
     const key=a.pid||a.id; if(seen.has(key))return; seen.add(key); out.push(a)});
   return out;
 }
@@ -7806,11 +8005,11 @@ const wkAdd=(k,n)=>{const d=ymd(k); d.setDate(d.getDate()+n); return dkey(d)};
 const inWk=(date,w)=>!!date&&!!w&&date>=w&&date<=wkAdd(w,6);
 function tWeeks(){
   const T=td(); if(!Array.isArray(T.weeks))T.weeks=[];
-  const s=new Set(T.weeks), first=wkOf(P().start);
+  const first=wkOf(P().start), s=new Set(T.weeks.filter(w=>!first||w>first));   /* nothing comes before the job's first week unless a day is logged there */
   if(first)s.add(first);
   tDays().forEach(d=>{const w=wkOf(d.date); if(w)s.add(w)});
   if(!s.size)s.add(wkOf(dkey(new Date())));
-  const all=[...s].sort(); T.weeks=all;
+  const all=[...s].sort();   /* T.weeks itself only holds weeks you added */
   if(!all.includes(T.wk))T.wk=(all.find(w=>inWk(dkey(new Date()),w)))||all[0];
   return all;
 }
@@ -7827,13 +8026,13 @@ function paintWeeks(){
   const on=$('tWeeks').querySelector('.lchip.on'); if(on)on.scrollIntoView({block:'nearest',inline:'nearest'});
 }
 $('tWeeks').onclick=e=>{const b=e.target.closest('[data-wk]'); if(!b)return; const T=td(), k=b.dataset.wk, all=tWeeks();
-  if(k==='new'){const nw=wkAdd(all[all.length-1],7); T.weeks.push(nw); T.wk=nw; save(); renderTime(); toast('Week '+(all.length+1)+' · '+wkLbl(nw)); return}
+  if(k==='new'){const nw=wkAdd(all[all.length-1],7); if(!P().start)T.weeks=all.slice(); T.weeks.push(nw); T.wk=nw; save(); renderTime(); toast('Week '+(all.length+1)+' · '+wkLbl(nw)); return}
   if(k!==T.wk){T.wk=k; save(); renderTime(); return}
   /* the week shown: tap twice to remove it, if it has no days and isn't week 1 */
   if(tDays().some(d=>inWk(d.date,k))){toast('This week has days logged · delete them to remove the week'); return}
-  if(k===all[0]){toast('Week 1 starts with the job'); return}
+  if(k===wkOf(P().start)||all.length<2){toast('Week 1 starts with the job'); return}
   if(!b.classList.contains('armed')){b.classList.add('armed'); b.querySelector('span').textContent='Tap again to remove'; setTimeout(()=>{if(b.isConnected)paintWeeks()},2500); return}
-  T.weeks=T.weeks.filter(x=>x!==k); T.wk=all[all.indexOf(k)-1]; save(); renderTime(); toast('Week removed')};
+  T.weeks=T.weeks.filter(x=>x!==k); T.wk=all[all.indexOf(k)-1]||all[1]; save(); renderTime(); toast('Week removed')};
 function timeRows(){
   const T=td(), R=T.rules, days=tDays().slice().sort((a,b)=>(a.date||'').localeCompare(b.date||'')||(hm(a.call)||0)-(hm(b.call)||0));
   let prev=null;
@@ -7861,19 +8060,22 @@ function stamp(k){
 }
 $('tStamp').onclick=()=>stamp($('tStamp').dataset.k);
 $('tStamp2').onclick=()=>stamp($('tStamp2').dataset.k);
+var timeFold=!!store.get('gt.timeFold');   /* remembered on this device */
+$('tFold').onclick=()=>{timeFold=!timeFold; store.set('gt.timeFold',timeFold); const y=$('tbody').scrollTop; renderTime(); $('tbody').scrollTop=y};
 function dayCard(r){
   const {d,c}=r, dt=ymd(d.date), title=dt?dt.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'}):'No date';
   const span=d.call?fmtT(d.call)+' → '+(d.wrap?fmtT(d.wrap):'…'):'No call time yet';
   const fl=[];
-  if(c.state==='done'){ if(c.ot)fl.push(['var(--c-time)',h1(c.ot)+' at 1.5x']); if(c.dt)fl.push(['var(--c-patch)',h1(c.dt)+' at 2x']); if(c.mp)fl.push(['#ff6b6b','Meal penalty ×'+c.mp]) }
-  if(r.short)fl.push(['#ff6b6b','Short turnaround '+h1(r.turn)+' hrs']);
+  tCheck(d,c).forEach(w=>fl.push(['see',w[0]])); if(outsideJob(d.date))fl.push(['see','Outside job dates']);
+  if(c.state==='done'&&c.mp)fl.push(['bad','Meal penalty ×'+c.mp]); if(r.short)fl.push(['bad','Short turnaround '+h1(r.turn)+' hrs']);
+  if(c.state==='done'){ if(c.ot)fl.push(['ot',h1(c.ot)+' at 1.5x']); if(c.dt)fl.push(['dt',h1(c.dt)+' at 2x']) }
   const right=c.state==='done'?`<b>${h1(c.worked)}</b><small>hrs</small>`:(c.state==='open'?'<b>On the clock</b>':'<b>—</b>');
   return `<div class="sw tsw${d.id===tFlash?' flash':''}" data-sw="${d.id}"><button class="del" data-tdel="${d.id}" aria-label="Delete day">Delete</button>`
     +`<button class="cpy" data-tcopy="${d.id}">Copy to<br>next day</button>`
     +`<button class="tday${c.state==='open'?' open':''}" data-d="${d.id}"><div class="tdl"><b>${esc(title)}</b><span>${esc(span)}</span>`
     +(d.note?`<span class="tdn">${esc(d.note)}</span>`:'')
     +(()=>{const cw=crewOnDate(d.date); return cw.length?`<span class="tdc">Crew: ${esc(crewLine(cw,4))}</span>`:''})()
-    +(fl.length?`<div class="tflags">${fl.map(([k,t])=>`<i style="--fk:${k}">${esc(t)}</i>`).join('')}</div>`:'')
+    +(fl.length?`<div class="tflags">${fl.map(([k,t])=>`<i class="${k}">${esc(t)}</i>`).join('')}</div>`:'')
     +`</div><div class="tdr">${right}</div></button></div>`;
 }
 /* ---------- day cards: swipe left for Copy to next day / Delete ---------- */
@@ -7883,7 +8085,8 @@ const dayById=id=>td().days.find(x=>x.id===id);
 const fmtDay=k=>{const d=ymd(k);return d?d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'}):k};
 function removeDay(id){
   const T=td(), d=dayById(id); if(!d)return;
-  T.days=T.days.filter(x=>x!==d); tOpen=null; save(); renderTime(); toast((d.date?fmtDay(d.date):'Day')+' deleted');
+  const i=T.days.indexOf(d); T.days=T.days.filter(x=>x!==d); tOpen=null; save(); renderTime();
+  delUndo((d.date?fmtDay(d.date):'Day')+' deleted',()=>td().days,d,i,renderTime);
 }
 /* the day after this one, in the same department */
 function nextDayOf(d){const n=ymd(d.date); if(!n)return null;   /* the next working day: days marked off in CREW are skipped */
@@ -7932,7 +8135,7 @@ function renderTime(){
   $('tsub').textContent=P().name+(isSplit()?' · '+DEPT_N[curDept()]:'');
   paintDept($('timeDept')); paintWeeks();
   const mp=sum('mp');
-  $('tSum').innerHTML=[[h1(sum('worked')),'Hours','var(--lbl-hi)'],[h1(sum('ot')),'At 1.5x','var(--c-time)'],[h1(sum('dt')),'At 2x','var(--c-patch)']]
+  $('tSum').innerHTML=[[h1(sum('worked')),'Hours','var(--text)'],[h1(sum('ot')),'At 1.5x','var(--text)'],[h1(sum('dt')),'At 2x','#ff9a4d']]
     .map(([v,l,k])=>`<div class="tstat" style="--k:${k}"><b>${v}</b><span>${l}</span></div>`).join('')
     +`<button type="button" class="tstat" id="tMp" style="--k:${mp?'#ff6b6b':'var(--lbl-hi)'}" aria-label="Meal penalties ${mp}, ${isUnionMP(R)?'union':'non-union'}. Tap to switch"><b>${mp}</b><span>Meal pen.</span><i>${isUnionMP(R)?'Union':'Non-union'}</i></button>`;
   const pay=hasRate(R)?done.reduce((s,r)=>s+(payOf(r.c,R)||0),0):null, hr=v=>tNum(v)?`<b>${tNum(v)}</b>`:'<b>off</b>';
@@ -7944,6 +8147,11 @@ function renderTime(){
   else{const c=calcDay(S.d,R); sb.className='stamp done'; sb.innerHTML=`Wrapped today · <b>${h1(c.worked||0)}</b> hrs`; sb.dataset.k=''}
   const alt=S.next==='m1o'?'wrap':(S.next==='wrap'&&S.d&&!S.d.m2o?'m2o':null);
   s2.hidden=!alt; if(alt){s2.textContent=alt==='wrap'?'Wrap':'Meal 2';s2.dataset.k=alt}
+  /* with no days yet there's nothing to make room for, and the note below points at the stamp button: always open */
+  const fb=$('tFold'), fold=timeFold&&!!tDays().length, chev='<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>';
+  $('time').classList.toggle('tfolded',fold); fb.hidden=!tDays().length; fb.setAttribute('aria-expanded',String(!fold));
+  fb.innerHTML=fold?`<span><b>${h1(sum('worked'))}</b> hrs</span>`+(mp?`<span class="mp"><b>${mp}</b> meal pen.</span>`:'')+(pay!=null?`<span><b>$${Math.round(pay).toLocaleString('en-US')}</b></span>`:'')+chev
+    :`${chev}<span>Hide totals</span>`;
   const add='<button class="addacc" id="tAdd">+ Add a day</button>';
   tOpen=null;
   $('tbody').innerHTML=(rows.length?rows.map(dayCard).join('')+'<div class="bcap lcap" style="margin:2px 0 10px">Swipe a day left to copy it to the next day or delete it</div>'+add
@@ -7961,7 +8169,7 @@ function crewPayHtml(rows){
     return `<button class="tcrew" data-a="${esc(a.id)}" style="--k:${roleC(a.role)}"><span class="rpill">${esc(a.role)}</span>`
       +`<span class="tcn"><b>${esc(w.name)}</b><small>${cp.day?`${terms(cp.day,cp.g)} · ${perHr(cp.day,R,cp.g)}${isCustom(a)?' · custom':''}`:'Tap to set a day rate'}</small></span>`
       +`<span class="tcp">${cp.day&&cp.n?`<b>$${Math.round(cp.pay).toLocaleString('en-US')}</b><small>${cp.n} day${cp.n===1?'':'s'}</small>`:''}</span></button>`}).join('')
-    +'<div class="bcap lcap">Tap someone to change their rate. It’s the same rate in CREW.</div>';
+    +'<div class="bcap lcap">Tap someone to change their rate or 10 hr / 12 hr / flat. Same in CREW.</div>';
 }
 $('timeDept').onclick=e=>{const b=e.target.closest('[data-d]'); if(b)setDept(b.dataset.d)};
 $('tbody').onclick=e=>{
@@ -8002,7 +8210,7 @@ function renderDay(){
   $('tdDateTxt').textContent=dt?dt.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'}):'Set date';
   $('tdTimes').innerHTML=TF.filter(([k])=>show2||!/^m2/.test(k)).map(([k,l])=>{const v=d[k]||'';
     return `<div class="tfrow"><label class="dfield"><span>${l}</span><strong class="${v?'':'none'}">${v?fmtT(v):'Set time'}</strong><input type="time" data-k="${k}" value="${v}" aria-label="${l}"></label>`
-      +`<button type="button" class="nowb" data-now="${k}">Now</button><button type="button" class="clrb" data-clr="${k}" aria-label="Clear ${l}"${v?'':' hidden'}>×</button></div>`}).join('');
+      +`<button type="button" class="nowb" data-now="${k}">Now</button><button type="button" class="clrb" data-tclr="${k}" aria-label="Clear ${l}"${v?'':' hidden'}>×</button></div>`}).join('');
   $('td2nd').hidden=show2;
   {const b=$('tdDeptCopy'); b.hidden=!isSplit(); b.classList.remove('armed'); b.textContent='Copy times to '+DEPT_N[otherDept()]}
   const cw=crewOnDate(d.date), cb=$('tdCrew'); cb.hidden=!cw.length;
@@ -8018,6 +8226,8 @@ function renderCalc(){
       h+=`<br><span class="warn">Meal penalties: ${c.mp} · ${u?'union':'non-union'}${!u&&hr&&projG(R)!=='flat'?` · +$${money0(Math.round(c.mp*hr*100)/100)} (1 hr base pay)`:''}</span>`}
     const pay=payOf(c,R); if(pay!=null)h+=`<br>Est. pay $${money(pay)}`;
   }else if(c.state==='open')h=`On the clock since ${fmtT(d.call)}`;
+  tCheck(d,c).forEach(w=>{h+=(h?'<br>':'')+`<span class="warn see">${esc(w[1])}</span>`});
+  if(outsideJob(d.date))h+=(h?'<br>':'')+'<span class="warn see">Outside the job dates: crew on for the whole job are paid for it, crew with their own days aren’t</span>';
   if(row&&row.turn!=null)h+=(h?'<br>':'')+(row.short?`<span class="warn">Short turnaround: ${h1(row.turn)} hrs</span>`:`Turnaround ${h1(row.turn)} hrs`);
   $('tdCalc').innerHTML=h;
 }
@@ -8031,9 +8241,9 @@ function paintTime(k){
 const onT=e=>{const i=e.target.closest('input[data-k]'),d=dayFind(); if(!i||!d)return; const k=i.dataset.k;
   if(i.value)d[k]=i.value; else delete d[k]; delete d.fresh; paintTime(k); save()};
 $('tdTimes').addEventListener('input',onT); $('tdTimes').addEventListener('change',onT);
-$('tdTimes').addEventListener('click',e=>{const n=e.target.closest('[data-now]'),c=e.target.closest('[data-clr]'),d=dayFind(); if(!d)return;
+$('tdTimes').addEventListener('click',e=>{const n=e.target.closest('[data-now]'),c=e.target.closest('[data-tclr]'),d=dayFind(); if(!d)return;
   if(n){d[n.dataset.now]=nowHM();delete d.fresh;paintTime(n.dataset.now);save()}
-  if(c){delete d[c.dataset.clr];paintTime(c.dataset.clr);save()}});
+  if(c){delete d[c.dataset.tclr];paintTime(c.dataset.tclr);save()}});
 $('tdDate').onchange=()=>{const d=dayFind(); if(!d||!$('tdDate').value)return; d.date=$('tdDate').value; delete d.fresh; save(); renderDay()};
 $('td2nd').onclick=()=>{show2=true;renderDay()};
 $('tdNote').addEventListener('input',()=>{fitTdNote();const d=dayFind();if(!d)return;const v=$('tdNote').value.trim();if(v)d.note=v;else delete d.note;clearTimeout(fitTdNote.t);fitTdNote.t=setTimeout(save,600)});
@@ -8057,8 +8267,8 @@ $('tdDeptCopy').onclick=()=>{const d=dayFind(), b=$('tdDeptCopy'); if(!d||!isSpl
     TF.forEach(([k])=>{if(d[k])n[k]=d[k]; else delete n[k]}); delete d.fresh; save(); b.textContent=lbl;
     toast(`Times copied to ${DEPT_N[od]}${d.date?' · '+fmtDay(d.date):''}`)};
   if(ex&&hasTimes(ex))arm(b,lbl,doIt); else doIt()};
-$('tdDel').onclick=()=>arm($('tdDel'),'Delete day',()=>{const T=td(); T.days=T.days.filter(x=>x.id!==dayId);
-  blurAll(); document.body.classList.remove('dsh'); dayId=null; save(); renderTime(); toast('Day deleted')});
+$('tdDel').onclick=()=>arm($('tdDel'),'Delete day',()=>{const id=dayId, d=dayFind(); if(d)delete d.fresh;
+  blurAll(); document.body.classList.remove('dsh'); dayId=null; removeDay(id)});
 
 /* the project's overtime rules */
 const RU={ruOt:'ot',ruDt:'dt',ruMeal:'meal',ruTurn:'turn',ruDay:'day'};
@@ -8083,13 +8293,13 @@ $('ruRoles').addEventListener('input',e=>{const i=e.target.closest('input[data-r
 $('ruRoles').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('input')){e.preventDefault();e.target.blur()}});
 function openRules(toRoles){liftTopRate(); const R=td().rules; Object.keys(RU).forEach(id=>{const v=R[RU[id]];$(id).value=v==null?'':String(v)});
   paintRoles(true); paintRate(); document.body.classList.add('rsh');
-  setTimeout(()=>{fitH(); if(toRoles){const sb=$('rulesSheet').querySelector('.sbody'); sb.scrollTop+=$('ruRolesH').getBoundingClientRect().top-sb.getBoundingClientRect().top-8}},60)}
+  setTimeout(()=>{fitH(); if(toRoles){const sb=$('rulesSheet').querySelector('.sbody'); sb.scrollTop+=$('ruRateH').getBoundingClientRect().top-sb.getBoundingClientRect().top-8}},60)}
 function closeRules(){if(!document.body.classList.contains('rsh'))return; blurAll(); document.body.classList.remove('rsh'); renderTime()}
 Object.keys(RU).forEach(id=>{
   $(id).addEventListener('input',()=>{const T=td(); T.rules[RU[id]]=$(id).value.replace(/[^\d.]/g,''); save(); paintRate()});
   $(id).addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$(id).blur()}});
 });
-$('tRules').onclick=openRules; $('rulesDone').onclick=closeRules;
+$('tRules').onclick=()=>openRules(); $('rulesDone').onclick=closeRules;
 
 function timeText(){
   const p=P(), R=td().rules, rows=weekRows(), wi=tWeeks().indexOf(td().wk)+1, out=[p.name+' – Hours'+(isSplit()?' – '+DEPT_N[curDept()]:'')+' – Week '+wi+' ('+wkLbl(td().wk)+')'];
@@ -9018,11 +9228,12 @@ function xsearch(q){
   const top=r.length?r[0].s:0;
   return r.filter(x=>top<60||x.s>=30).slice(0,10);   /* a strong hit hides letters-inside-a-word noise ("cto" in contractor) */
 }
-/* the list by category, each in catalog order (things you typed in yourself go last, in the order added) */
+/* the list by category, each in catalog order (things you typed in yourself go last, in the order added).
+   Once you've dragged a category's rows, each keeps its place (e.o); anything added later goes after them */
 function xGroups(){
-  const L=xl(), rank=(e,k)=>XBYID[e.id]?XBYID[e.id].i:1e6+k;
+  const L=xl(), rank=(e,k)=>XBYID[e.id]?XBYID[e.id].i:1e6+k, pos=e=>e.o==null?1e6:e.o;
   return XCAT_ORDER.map(cid=>({cid,c:XCATS[cid],items:L.map((e,k)=>({e,k})).filter(o=>xCatOf(o.e)===cid)
-    .sort((a,b)=>rank(a.e,a.k)-rank(b.e,b.k)).map(o=>o.e)})).filter(g=>g.items.length);
+    .sort((a,b)=>pos(a.e)-pos(b.e)||rank(a.e,a.k)-rank(b.e,b.k)).map(o=>o.e)})).filter(g=>g.items.length);
 }
 var xLast=null, xOpen=null, xSwipedAt=0, xSwallowAt=0;
 function renderExp(){
@@ -9055,7 +9266,7 @@ function renderExp(){
   xGroups().forEach(g=>{
     h+=`<div class="cat" style="--k:${g.c.c}"><i></i>${esc(g.c.label)} <span>${g.items.length}</span></div>`;
     g.items.forEach(e=>{const gi=XBYID[e.id], many=gi&&gi.units.length>1, id=esc(e.id), G=gi&&gi.gel;
-      h+=`<div class="sw xsw${e.id===xLast?' flash':''}" data-sw="${id}" style="--k:${g.c.c}"><button class="del" data-xdel="${id}">Delete</button>`+
+      h+=`<div class="sw xsw${e.id===xLast?' flash':''}" data-sw="${id}" data-id="${id}" data-cat="${esc(g.cid)}" style="--k:${g.c.c}"><button class="del" data-xdel="${id}">Delete</button>`+
         `<div class="item xitem" style="--k:${g.c.c}"><div class="it"><div class="in"${G?` data-gel="${esc(G.n)}"`:''}>${G?`<i class="gsw" style="--g:${G.hex}"></i>`:''}${esc(e.name)}</div>`+
         (e.unit?`<button type="button" class="xunit${many?'':' fixed'}" data-xunit="${id}">${esc(unitTxt(e.unit,e.qty))}</button>`:'')+
         `</div>`+
@@ -9064,7 +9275,7 @@ function renderExp(){
         `<button type="button" data-xp="${id}" aria-label="One more">+</button></div></div></div>`;
     });
   });
-  h+=`<div class="bcap lcap">Tap − / + or the number · Tap the unit (⇄) to change it · Swipe left to delete${L.some(e=>XBYID[e.id]&&XBYID[e.id].gel)?' · Tap a gel for its details':''}</div>`+
+  h+=`<div class="bcap lcap">Tap − / + or the number · Tap the unit (⇄) to change it · Swipe left to delete · Hold and drag to reorder${L.some(e=>XBYID[e.id]&&XBYID[e.id].gel)?' · Tap a gel for its details':''}</div>`+
     `<div class="gbrow0"><button type="button" class="gbopen" data-gbopen="1">${GEL_SVG}LEE gel book</button></div><button type="button" class="clrall" data-clr="tab">Clear Tab</button>`;
   B.innerHTML=h;
   if(xLast){const el=B.querySelector('.xsw.flash'); if(el)el.scrollIntoView({block:'nearest',behavior:'smooth'}); xLast=null}
@@ -9082,7 +9293,8 @@ function addExpCustom(name,n){
 function xClear(){$('xq').value='';renderExp();$('xq').focus({preventScroll:true})}
 function removeExp(id){
   const e=xl().find(x=>x.id===id); if(!e)return;
-  P().exp=xl().filter(x=>x!==e); save(); renderExp(); toast('Removed '+e.name);
+  const i=xl().indexOf(e), c=lsD('x').cur; P().exp=xl().filter(x=>x!==e); save(); renderExp();
+  delUndo('Removed '+e.name,xl,e,i,renderExp,()=>lsD('x').cur===c);
 }
 /* change a count in place (no redraw, so the list doesn't jump) */
 function setXQty(id,v){
@@ -9135,7 +9347,7 @@ $('xbody').addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.closes
   xb.addEventListener('touchmove',ev=>{
     const tt=ev.touches[0];
     if(sy!==null&&Math.abs(tt.clientY-sy)>12){sy=null; const a=document.activeElement; if(a&&(a===$('xq')||a.matches('[data-xq]')))a.blur()}
-    if(!st)return; const dx=tt.clientX-st.x0, dy=tt.clientY-st.y0;
+    if(!st||reord.on){st=null;return} const dx=tt.clientX-st.x0, dy=tt.clientY-st.y0;
     if(!st.dir){ if(Math.abs(dx)<8&&Math.abs(dy)<8)return; st.dir=Math.abs(dx)>Math.abs(dy)*1.2?'h':'v'; if(st.dir==='v')shut() }
     if(st.dir==='h'){st.x=Math.max(-DEL_W-24,Math.min(0,st.base+dx));setSw(st.sw,st.x,true)}
   },{passive:true});
@@ -9143,6 +9355,9 @@ $('xbody').addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.closes
     if(s.x<-DEL_W/2){setSw(s.sw,-DEL_W);xOpen=s.sw} else {setSw(s.sw,0);if(xOpen===s.sw)xOpen=null} };
   xb.addEventListener('touchend',end); xb.addEventListener('touchcancel',end);
 }
+/* hold and drag a row to reorder it within its category, as in EQ (the - / + stepper doesn't start a drag) */
+holdDrag($('xbody'),{sel:'.xsw',skip:'.del,.xstep',open:()=>xOpen,ready:blurAll,done:()=>{xSwallowAt=Date.now();renderExp()},
+  drop:ids=>xl().forEach(e=>{const i=ids.indexOf(e.id); if(i>=0)e.o=i})});
 function expText(){
   const p=P(), out=[p.name+' – Expendables'+(p.start?' ('+fmtRange(p.start,p.end)+')':'')];
   xGroups().forEach(g=>{out.push('',g.c.label.toUpperCase()); g.items.forEach(e=>out.push(qtyTxt(e)+' – '+e.name))});
@@ -9243,6 +9458,7 @@ $('xPdf').onclick=async()=>{
    and copy to the cloud; the Export backup carries them. A photo taken on another phone shows as "on another device". */
 var xMode='order', ldCur=null; const PHC={};   /* photo cache: id -> {d:dataURL,w,h} */
 const ldl=()=>{const p=P(); if(!Array.isArray(p.ld))p.ld=[]; return p.ld};
+const ldAll=p=>[p,...(Array.isArray(p.xLists)?p.xLists:[])].flatMap(l=>Array.isArray(l.ld)?l.ld:[]);   /* every list's losses and damage, not only the open one */
 const LD_K={lost:{label:'Lost',c:'#ff4d6d'},damaged:{label:'Damaged',c:'#ffb347'},'':{label:'Not marked yet',c:'#8d83b8'}};
 const CAM_SVG='<svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
 let phDB=null;
@@ -9340,7 +9556,9 @@ $('ldFile').onchange=async ev=>{const f=ev.target.files[0]; ev.target.value=''; 
   if(r.ph&&r.ph!==id)phDel(r.ph); r.ph=id; save(); if(ldCur===r)ldPaint(); toast('Photo added')};
 $('ldDone').onclick=()=>{if(ldCur&&!ldCur.kind){const k=$('ldKind');k.classList.remove('need');void k.offsetWidth;k.classList.add('need');toast('Mark it lost or damaged');return} closeLD()};
 $('ldDel').onclick=()=>arm($('ldDel'),'Remove from report',()=>{const r=ldCur; if(!r)return;
-  if(r.ph)phDel(r.ph); P().ld=ldl().filter(x=>x!==r); save(); closeLD(); toast('Removed '+r.name)});
+  const i=ldl().indexOf(r), c=lsD('x').cur; P().ld=ldl().filter(x=>x!==r); save(); closeLD();
+  if(r.ph)setTimeout(()=>{if(!projects.some(p=>ldAll(p).some(x=>x.ph===r.ph)))phDel(r.ph)},9000);   /* the photo goes once Undo has gone */
+  delUndo('Removed '+r.name,ldl,r,i,()=>{if(!$('exp').hidden)renderExp()},()=>lsD('x').cur===c)});
 const ldDate=ts=>new Date(ts||Date.now()).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
 const ldOrder=()=>['lost','damaged',''].flatMap(k=>ldl().filter(r=>(r.kind||'')===k));
 function ldText(){
@@ -9378,7 +9596,7 @@ async function ldPDF(into){
   return doc.finish(p.name+' - Loss and Damage');
 }
 /* load saved photos ahead of time, so PDF and Export can hand off to the share sheet straight from the tap */
-setTimeout(()=>{for(const p of projects)for(const r of (Array.isArray(p.ld)?p.ld:[]))if(r.ph)phGet(r.ph)},1200);
+setTimeout(()=>{for(const p of projects)for(const r of ldAll(p))if(r.ph)phGet(r.ph)},1200);
 
 /* ---------- keep home tile titles inside their tiles ---------- */
 function fit(){
