@@ -1384,6 +1384,7 @@
   #ivBody .cat span{margin-left:auto;color:var(--lbl-hi);letter-spacing:.02em;font-size:15px}
   #ivBody .seg3{margin:0 0 9px} .ivn{position:relative;display:block;padding:0} .ivnm{display:block;width:100%;text-align:left;padding:11px 16px 9px 18px} .ivnm>span{display:flex;align-items:baseline;gap:10px} .ivnm b{flex:1;min-width:0} .ivnm strong{flex:none;font-size:17px;font-weight:700;font-variant-numeric:tabular-nums} .ivnm small{font-size:15px;height:42px;line-height:42px;margin-top:5px;padding-right:140px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .ivst{position:absolute;right:9px;bottom:9px;display:flex;align-items:center;gap:4px} .ivst button{width:42px;height:42px;border-radius:50%;background:var(--card-hi);font-size:23px;line-height:1;display:grid;place-items:center} .ivst button:disabled{opacity:.35} .ivst .p{background:var(--grad)} .ivst i{font-style:normal;min-width:36px;text-align:center;font-size:19px;font-weight:700;font-variant-numeric:tabular-nums}
+  .ivr>.ivam{flex:none;text-align:right} .ivam strong{display:block;font-size:17px;font-weight:700;font-variant-numeric:tabular-nums} .ivam .pd{color:var(--c-notes)} #ivSh .cat span{margin-left:auto;color:var(--lbl-hi);letter-spacing:.02em;font-size:15px} .ivac{position:sticky;left:0;z-index:2;color:var(--lbl-hi)}
   .ivsw{border-radius:18px} .ivsw .ivr{position:relative;margin:0;transition:transform .2s ease}
   .ivr .ivnt,.ivd .ivnt{display:block;font-style:normal;font-size:14px;font-weight:500;line-height:1.35;color:var(--lbl-hi);white-space:pre-wrap;overflow-wrap:anywhere;margin-top:3px}
   .ivnb{flex:none;align-self:stretch;width:50px;display:grid;place-items:center;border-left:1px solid var(--line)} .ivnb svg{width:18px;height:18px;stroke:var(--lbl);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round} .ivnb.on svg{stroke:var(--c-time)}
@@ -5681,7 +5682,7 @@ const KIT_RE=/ \((\d+)-Light Kit\)$/, KIT_OF={}, KFAM={};
 function linkKits(){ [KIT_OF,KFAM].forEach(o=>Object.keys(o).forEach(k=>delete o[k]));
   GEAR.forEach(g=>{const m=KIT_RE.exec(g.name); if(!m)return; const b=slug(g.name.replace(KIT_RE,'')); (KFAM[b]=KFAM[b]||[]).push({id:g.id,n:+m[1]}); KIT_OF[g.id]=b});
   Object.keys(KFAM).forEach(b=>{if(BYID[b]){KFAM[b].push({id:b,n:1}); KIT_OF[b]=b} KFAM[b].sort((x,y)=>x.n-y.n)}) }
-function kitsOf(id,keep){ const F=KFAM[KIT_OF[id]]; if(!F)return null; const use=new Set(projCats()), R=F.filter(k=>keep&&k.id===id||[...BYID[k.id].cats].some(c=>use.has(c))); return R.length>1?R:null }
+function kitsOf(id,keep){ const F=KFAM[KIT_OF[id]]; if(!F)return null; const use=new Set(jobCats()), R=F.filter(k=>keep&&k.id===id||[...BYID[k.id].cats].some(c=>use.has(c))); return R.length>1?R:null }
 const kitLbl=(k,n)=>k.n===1?(n?`${n} light${n===1?'':'s'}`:'Single light'):n>1?`${n} kits of ${k.n}`:'Kit of '+k.n;
 /* search results with a light's kits folded into one: {fam, g, via, name, top: the best match, add(k): how many of it a tap adds}. "8 titans" is 8 lights: two 4-light kits or one 8-light kit. "2 titan kits" is 2 of either */
 function kitFold(E,q){ const at={}, N=E.S?E.S.n:1, lights=!/\bkits?\b/i.test(q); return E.res.flatMap(r=>{ const F=kitsOf(r.g.id), b=KIT_OF[r.g.id]; if(!F)return [r]; if(at[b])return []; at[b]=1;
@@ -5807,7 +5808,7 @@ const ACC_FOLLOW={'as-pja-nlm-projection-adapter-for-nl-mount':['source-four-lek
    A ring count you set yourself is left alone. Returns the ring it just added, for the message */
 const RING=/speed ?ring|rabbit-rounder/i, ON_RING=a=>{const n=(BYID[a]||{}).name||a; return /chimera|\bocta \d|r10 snapbag/i.test(n)&&!RING.test(n)&&!/grid|egg ?crate/i.test(n)};
 function ringFollow(e,ak,was){
-  if(e.custom||!ON_RING(ak))return ''; const rows=accRows(e), is=a=>RING.test((BYID[a]||{}).name||''), pc=projCats();
+  if(e.custom||!ON_RING(ak))return ''; const rows=accRows(e), is=a=>RING.test((BYID[a]||{}).name||''), pc=jobCats();
   const ring=rows.find(is)||(info(e).acc||[]).find(a=>is(a)&&pc.some(c=>BYID[a].cats.has(c))); if(!ring)return '';
   const now=Object.keys(e.acc).filter(ON_RING).reduce((n,a)=>n+(e.acc[a]||0),0), before=now-(e.acc[ak]||0)+was, had=e.acc[ring]||0;
   if(had!==before||now===before)return ''; e.acc[ring]=now; if(!rows.includes(ring))builtFor=null;   /* a new row to draw */
@@ -5825,13 +5826,61 @@ function syncScrim(e,oldQ){const S=SCRIM_OF[e.id]; if(!S||e.custom)return; e.acc
 function buildCatalogs(){
   Object.keys(BYID).forEach(k=>delete BYID[k]); GEAR.length=0; CATALOG.categories.length=0;
   parseCatalog(CATALOG_TEXT,'hp'); parseCatalog(GLOBAL_TEXT,'gl');   /* built-in catalogs (text lives in the app, not in storage) */
+  GEAR.forEach(g=>{g.bi=1});   /* in the app itself, so every device has it */
   (catalogs||[]).forEach(c=>{
     if(c.text)parseCatalog(c.text,c.id);
     (c.add||[]).forEach(it=>defGear(it.name,it.cat,'',(it.acc||[]).join('|'),c.id));   /* it.acc = accessories you added to that light */
   });
+  gearDefs();
   finishCatalog();
   OLD_TEXT.trim().split('\n').forEach(l=>{const i=l.indexOf(': '), cat=l.slice(0,i); l.slice(i+2).split('|').forEach(name=>{const id=slug(name); if(!BYID[id])BYID[id]={id,name,cat,al:[],accNames:[],acc:[],accBy:{},cats:new Set()}})});   /* findable by id only, not in GEAR */
 }
+
+/* ---------- a job carries the gear of yours it uses ----------
+   So anyone the job is shared with sees your own lights and accessories by name, with their watts. Only what's on the job goes with it, never the rest of My Gear.
+   p.gear = [{id, n: name, c: category, own:1 (not in the app's built-in catalogs), m:1 (only in My Gear), acc:[accessories your catalogs list with it], spec, lt:{w,vo,a,cat} (the power details you typed)}]
+   It's filled in as the job is saved. The job's copy is what everyone on it sees; changing your own gear updates every job here that uses it.
+   Gear this device doesn't have is known under the made-up catalog 'job:'+job id, so it's found on that job and nowhere else. */
+var JOB='job:', gearReady=false, gearWas=null, gearLost=new Map();
+const jobCats=()=>[...projCats(),JOB+P().id], gReal=g=>g?[...g.cats].filter(c=>!c.startsWith(JOB)):[], gList=p=>(Array.isArray(p.gear)?p.gear:[]).filter(g=>g&&g.id&&g.n);
+function gearAll(){ return gearReady?projects.flatMap(p=>gList(p).map(g=>[JOB+p.id,g])):[] }
+const gearHas=(h,a)=>h.accNames.some(n=>slug(n)===slug(a));
+function gearDefs(){ const A=gearAll();
+  A.forEach(([cid,g])=>{if(g.own&&!gReal(BYID[g.id]).length){const d=defGear(g.n,g.c,'','',cid); if(d&&g.m)d.jm=1}});
+  A.forEach(([cid,g])=>{const h=BYID[g.id], more=h&&(g.acc||[]).filter(a=>!gearHas(h,a)||h.cats.has(cid)); if(!more||!more.length)return; accBy(h,more.join('|'),cid); more.forEach(a=>{if(!gearHas(h,a))h.accNames.push(a)})}) }
+/* a job just arrived with gear this device hasn't got */
+function gearNeed(){ if(gearAll().some(([cid,g])=>{const h=BYID[g.id], r=gReal(h).length; return (g.own&&!r&&(!h||!h.cats.has(cid)||h.cat!==(g.c||'other')))||(h&&(g.acc||[]).some(a=>!gearHas(h,a)))}))buildCatalogs() }
+const gearOf=n=>{const p=P(), k=slug(n); return p?gList(p).find(g=>g.id===k):undefined};
+/* a light's power details: the job's copy first, so everyone on the job sees the same; then your own */
+const ltOf=n=>{const g=gearOf(n); return g&&g.lt?{n:g.n,...g.lt}:myLight(n)};
+/* your own lights, and the ones this job brought along */
+const ownLts=()=>{const have=new Set(myLights.map(m=>slug(m.n))); return [...myLights,...gList(P()).filter(g=>g.lt&&!have.has(g.id)&&!BYID[g.id]).map(g=>({n:g.n,...g.lt}))]};
+function gearSpec(e){ if(e.spec||e.custom)return e.spec; const g=gearOf(e.id); if(g&&g.spec)return g.spec; let s; catalogs.some(c=>(c.add||[]).some(a=>{if(slug(a.name)===e.id&&a.spec){s=a.spec;return true}})); return s }
+/* everything a job uses that could be yours: {slug: name} */
+function gearUse(p){ const U=new Map(), put=n=>{const k=slug(n||''); if(k&&!U.has(k))U.set(k,n)};
+  [p.lighting,...(p.eqLists||[]).map(l=>l&&l.lighting)].forEach(L=>(Array.isArray(L)?L:[]).forEach(e=>{ if(!e)return; if(!e.custom)put(e.gid||e.id); put(info(e).name); Object.keys(e.acc||{}).forEach(a=>{if(e.acc[a]>0)put(a)}); (e.xacc||[]).forEach(put) }));
+  Object.values((p.amps||{}).locs||{}).forEach(s=>{ if(s)[...(s.circuits||[]).flatMap(c=>c.items||[]),...Object.values(s.direct||{}).flat(),...(s.wide||[]).map(w=>w.item),...(s.loose||[])].forEach(x=>{if(x){put(x.g); put(x.n)}}) });
+  return U }
+/* what this device knows about one of them, or null when there's nothing of yours in it */
+function gearMk(p,id,name,X){ const g=BYID[id], real=gReal(g), pc=new Set([MINE,...(p.cats||[])]), o={id,n:g?g.name:name}, acc=new Map(), add=n=>{const k=slug(n); if(k&&k!==id)acc.set(k,(BYID[k]||{}).name||n)};
+  if(g&&!g.bi&&g.cats.size){o.own=1; o.c=g.cat; if(real.length?real.every(c=>c===MINE):g.jm)o.m=1}
+  if(g)catalogs.forEach(c=>{ if(c.text&&pc.has(c.id)&&g.accBy[c.id])g.accBy[c.id].forEach(a=>{if(BYID[a])add(a)}) });
+  (X.add[id]||[]).forEach(([cid,a])=>{ if(!pc.has(cid))return; (a.acc||[]).forEach(add); if(a.spec)o.spec=syClone(a.spec) });
+  if(acc.size)o.acc=[...acc.values()].sort(); const m=myLight(o.n)||myLight(name); if(m)o.lt={w:+m.w||0,vo:m.vo||7,...(m.a?{a:m.a}:{}),cat:m.cat||'led'};
+  return o.own||o.acc||o.spec||o.lt?o:null }
+function gearJoin(o,mk,ch){ if(!o||!mk)return o||mk; const n=ch?{...o,...mk}:{...mk,...o}; if(ch&&mk.own&&!mk.spec)delete n.spec;
+  const A=new Map([...(o.acc||[]),...(mk.acc||[])].map(a=>[slug(a),a])); if(A.size)n.acc=[...A.values()].sort(); return n }
+function gearFill(p,X,only){ const ch=X.ch, had=new Map(gList(p).map(g=>[g.id,g])), U=gearUse(p), out=new Map(only?had:[]);
+  const put=(id,name)=>{ if(out.has(id)&&!only)return; const o=had.get(id)||gearLost.get(p.id+'|'+id), g=gearJoin(o,gearMk(p,id,name,X),ch.has(id))||X.all.get(id); if(g)out.set(id,g); return g };
+  U.forEach((name,id)=>{ if(only&&!ch.has(id))return; const g=put(id,name); if(g&&!only)(g.acc||[]).forEach(a=>{const k=slug(a), b=BYID[k]; if(had.has(k)||!b||!b.bi)put(k,a)}) });   /* and the accessories offered with it */
+  if(only)had.forEach((g,id)=>{if(ch.has(id)&&!U.has(id))put(id,g.n)});
+  else had.forEach((g,id)=>{if(!out.has(id))gearLost.set(p.id+'|'+id,g)});   /* taken off the job: remembered while the app is open, for Undo */
+  return [...out.values()].sort((a,b)=>a.id<b.id?-1:1) }
+/* part of every save. It must never get in the way of one */
+function gearRaw(){ const raw={}, add={}, put=(k,v)=>{raw[k]=(raw[k]||'')+JSON.stringify(v)};
+  catalogs.forEach(c=>(c.add||[]).forEach(a=>{const k=slug(a.name||''); put(k,[c.id,a]); (add[k]=add[k]||[]).push([c.id,a])})); myLights.forEach(m=>put(slug(m.n||''),m)); return {raw,add} }
+function gearKeep(){ let any=false; try{ const {raw,add}=gearRaw(), X={add,all:new Map(gearAll().map(([,g])=>[g.id,g])),ch:new Set(gearWas?Object.keys(raw).filter(k=>raw[k]!==gearWas[k]):[])}, ch=X.ch; gearWas=raw;
+    projects.forEach(p=>{ const me=p===P(); if(!me&&!ch.size)return; const n=gearFill(p,X,!me); if(syEq(n,p.gear||[]))return; if(n.length)p.gear=n; else delete p.gear; if(!me)p.mt=Date.now(); any=true }) }catch(e){console.error(e)} return any }
 
 /* the same light under a second name in another catalog: on a job that uses both, looking for either finds the first. (METRICS gets this from MX_DATA: "as") */
 const TWIN={'arri-2k-fresnel-t2':'2k-fresnel','arri-1k-fresnel-t1':'1k-fresnel'};
@@ -5860,7 +5909,7 @@ function wordScore(t,words){
 function search(q,ok,max){   /* ok: only these; max: how many (10) */
   const qn=norm(q); if(!qn)return [];
   const qc=qn.replace(/ /g,''), tk=qn.split(' '), out=[];
-  const use=new Set(projCats());
+  const use=new Set(jobCats());
   for(const x of IDX){
     if(![...x.g.cats].some(c=>use.has(c)))continue;   /* only the catalogs this project uses */
     const r=scoreX(x,qn,qc,tk); if(r.s>0)out.push({...r,g:twinOf(r.g,use)});
@@ -5953,7 +6002,7 @@ const projCats=()=>{const p=P(), s=Array.isArray(p.cats)?[...new Set(p.cats.map(
 const newCats=()=>({cats:['gl']});
 const catName=id=>(catalogs.find(c=>c.id===id)||{}).name||'Catalog';
 const catCount=id=>GEAR.filter(g=>g.cats.has(id)).length;
-buildCatalogs();
+gearReady=true; buildCatalogs();
 
 /* old item names -> current names, so projects saved before the rename keep their gear */
 Object.assign(LEGACY_NAMES,{
@@ -5967,7 +6016,19 @@ Object.assign(LEGACY_NAMES,{
 const LEGACY={}; Object.keys(LEGACY_NAMES).forEach(o=>{const a=slug(o),b=slug(LEGACY_NAMES[o]); if(a!==b&&BYID[b])LEGACY[a]=b});
 projects.forEach(p=>Array.isArray(p.lighting)&&p.lighting.forEach(e=>{if(!e.custom&&!BYID[e.id]&&LEGACY[e.id])e.id=LEGACY[e.id]}));
 let CLOUD=null,UID=null,cloudT=0;   /* see "cloud sync" below */
-const save=()=>{const p=P(); if(p)p.mt=Date.now(); store.set(KEY,JSON.stringify(projects));store.set(CUR,cur);cloudSoon()};
+/* invoices are yours alone, so they're kept apart from the job: a job can be shared one day, and these must never go with it.
+   INV = {job id: {ts: last change, list:[invoices]}}. Deleting a job leaves its invoices here: they stay in All invoices, and Undo, or an edit from another device that brings the job back, still has them */
+const INVKEY='gt.invoices'; var INV={}, invWas={};
+try{INV=JSON.parse(store.get(INVKEY)||'{}')||{}}catch(e){} if(typeof INV!=='object'||Array.isArray(INV))INV={};
+const ivOf=id=>{const x=INV[id]; return x&&Array.isArray(x.list)?x.list:[]}, ivArr=id=>{if(!INV[id]||!Array.isArray(INV[id].list))INV[id]={ts:0,list:[]}; return INV[id].list};
+Object.keys(INV).forEach(id=>{invWas[id]=JSON.stringify(ivOf(id))});
+/* keep what changed. Part of every save, so nothing that edits an invoice has to ask for it. false = the phone wouldn't keep it */
+function invKeep(){ let ch=false; Object.keys(INV).forEach(id=>{invWash(ivOf(id)); const j=JSON.stringify(ivOf(id)); if(j!==(invWas[id]||'[]')){invWas[id]=j; INV[id].ts=Date.now(); ch=true}}); return !ch||invStore() }
+const invStore=()=>store.set(INVKEY,JSON.stringify(INV));
+/* how to pay you never stays in a sent invoice's saved copy, wherever the invoice came from (an older version, a backup, another device): it's kept on this device only */
+function invWash(L){ L.forEach(v=>{if(!v||!v.snap||!/"pay":/.test(v.snap))return; try{const s=JSON.parse(v.snap); if(s.from&&'pay' in s.from){if(s.from.pay&&!store.get('gt.billingPay'))store.set('gt.billingPay',s.from.pay); delete s.from.pay; v.snap=JSON.stringify(s)}}catch(e){}}); return L }
+function invSet(id,L,ts){ invWash(L); INV[id]={ts:ts||Date.now(),list:L}; invWas[id]=JSON.stringify(L); return invStore() }
+const save=()=>{const p=P(); if(p)p.mt=Date.now(); invKeep(); gearKeep(); store.set(KEY,JSON.stringify(projects));store.set(CUR,cur);cloudSoon()};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const P=()=>projects.find(x=>x.id===cur)||projects[0];
 const lst=()=>{const p=P();if(!Array.isArray(p.lighting))p.lighting=[];return p.lighting};
@@ -6136,12 +6197,12 @@ $('delBtn').onclick=()=>{
   if(!$('delBtn').classList.contains('armed')){
     $('delBtn').classList.add('armed');$('delBtn').textContent='Tap again to delete';
     armTimer=setTimeout(disarm,3000);return}
-  const i=projects.findIndex(x=>x.id===editing), gone=projects[i], was=cur; if(!gone)return;
+  const i=projects.findIndex(x=>x.id===editing), gone=projects[i], was=cur; if(!gone)return; const kept=ivFreeze(gone);
   projects.splice(i,1); let blank=null;
   if(!projects.length)projects.push(blank={id:Date.now(),name:'Untitled Shoot',date:'Today',cats:['gl']});
   if(cur===editing)cur=projects[0].id;
   save();render();closeEdit();toggle(false); phGone(phIds(gone).concat(JP[gone.id]||[]));
-  gUndoShow('Deleted '+gone.name,()=>{if(blank)projects=projects.filter(p=>p!==blank); projects.splice(Math.min(i,projects.length),0,gone); cur=was; save(); render()})};
+  gUndoShow('Deleted '+gone.name+(kept?' · invoices kept':''),()=>{if(blank)projects=projects.filter(p=>p!==blank); projects.splice(Math.min(i,projects.length),0,gone); cur=was; save(); render()})};
 $('newBtn').onclick=()=>{$('newBtn').style.display='none';$('newForm').classList.add('show');$('newName').focus()};
 $('newForm').onsubmit=e=>{e.preventDefault();const n=$('newName').value.trim();if(!n)return;
   const id=Date.now();projects.unshift({id,name:n,date:'Today',...newCats()});cur=id;$('newName').value='';save();render();toggle(false)};
@@ -6150,7 +6211,7 @@ $('newForm').onsubmit=e=>{e.preventDefault();const n=$('newName').value.trim();i
 $('expBtn').onclick=async()=>{
   const photos={};   /* photos (loss & damage, notes) live on this phone, so the backup carries them */
   for(const p of projects)for(const id of phIds(p))if(!photos[id]){const v=await phGet(id); if(v)photos[id]={d:v.d,w:v.w,h:v.h}}
-  const data=JSON.stringify({app:'gaffers-toolkit',version:3,current:cur,projects,rolodex,catalogs,photos,game:G,myLights,billing:ivMe},null,2);
+  const data=JSON.stringify({app:'gaffers-toolkit',version:3,current:cur,projects:projects.map(p=>ivOf(p.id).length?{...p,invs:ivOf(p.id)}:p),oldInvoices:Object.fromEntries(Object.keys(INV).filter(id=>ivOf(id).length&&!projects.some(p=>String(p.id)===id)).map(id=>[id,ivOf(id)])),rolodex,catalogs,photos,game:G,myLights,billing:ivMe},null,2);
   const name='gaffers-toolkit-backup-'+dkey(new Date())+'.json';
   const file=new File([data],name,{type:'application/json'});
   try{
@@ -6167,12 +6228,15 @@ $('file').onchange=async e=>{
     const d=JSON.parse(await f.text());
     if(!d||!Array.isArray(d.projects))throw 0;
     let added=0, kept=0;
-    d.projects.forEach(p=>{ if(!p||!p.name)return; const i=projects.findIndex(x=>x.id===p.id), have=projects[i];
-      if(!have){projects.push(p);added++;return}
-      if(syEq(syLoose(have),syLoose(p)))return;                            /* the same project, nothing to do */
-      if(syBlankP(have)){projects[i]=p;added++;return}                     /* only the empty starter project was in its place */
-      if(have.name!==p.name){p.id=syNewId();projects.push(p);added++;return}   /* a different job that happens to share its id */
+    d.projects.forEach(p=>{ if(!p||!p.name)return; const i=projects.findIndex(x=>x.id===p.id), have=projects[i], iv=Array.isArray(p.invs)?p.invs:[]; delete p.invs;   /* a backup carries a job's invoices inside it */
+      const bring=()=>{if(!iv.length)return; const A=ivArr(p.id); iv.forEach(v=>{if(v&&v.id&&!A.some(x=>x.id===v.id))A.push(v)})};
+      if(!have){projects.push(p);bring();added++;return}
+      if(syBlankP(have)&&!(syBlankP(p)&&!iv.length)){projects[i]=p;bring();added++;return}                     /* only the empty starter project was in its place */
+      if(have.name!==p.name){p.id=syNewId();projects.push(p);bring();added++;return}   /* a different job that happens to share its id */
+      if(iv.length&&!INV[p.id]){bring();added++;return}                    /* the job is here, its invoices aren't */
+      if(syEq(syLoose(have),syLoose(p))&&(!iv.length||syEq(iv,ivOf(p.id))))return;                            /* the same project, nothing to do */
       kept++ });                                                           /* the same job, changed since the backup: yours stays */
+    let oi=0; if(d.oldInvoices&&typeof d.oldInvoices==='object')Object.entries(d.oldInvoices).forEach(([id,L])=>{if(Array.isArray(L))L.forEach(v=>{if(v&&v.id&&!ivOf(id).some(x=>x.id===v.id)){ivArr(id).push(v);oi++}})});   /* invoices from jobs deleted before the backup */
     let people=0;
     if(Array.isArray(d.rolodex))d.rolodex.forEach(r=>{if(r&&r.id&&r.name&&!rolodex.some(x=>x.id===r.id)){rolodex.push(r);people++}});
     migElectric();
@@ -6186,7 +6250,7 @@ $('file').onchange=async e=>{
     if(cats){saveCatalogs();buildCatalogs()}
     if(Array.isArray(d.myLights)){let ml=0; d.myLights.forEach(m=>{if(m&&m.n&&!myLight(m.n)){myLights.push(Object.assign({},m,{n:String(m.n),w:+m.w||0,vo:+m.vo||7}));ml++}}); if(ml)saveMyLights()}   /* your own AMPS lights */
     if(Array.isArray(d.billing)){let n=0; d.billing.forEach(m=>{if(m&&m.id&&!ivMe.some(x=>x.id===m.id)){ivMe.push(m);n++}}); ivPayFix(); if(n)saveIvMe()}   /* your invoice details and saved kit lines */
-    let gm=false;   /* coins + Light Cards: keep the bigger coin count and every card from both */
+    gearNeed(); let gm=false;   /* coins + Light Cards: keep the bigger coin count and every card from both */
     if(d.game&&typeof d.game==='object'){const g=gameFix(JSON.parse(JSON.stringify(d.game)));
       if(g.c>G.c){G.c=g.c;gm=true}
       for(const [k,n] of Object.entries(g.own))if((+n||0)>(G.own[k]||0)){G.own[k]=+n;gm=true}
@@ -6195,7 +6259,7 @@ $('file').onchange=async e=>{
     if(d.photos&&typeof d.photos==='object')for(const [id,v] of Object.entries(d.photos)){   /* photos: loss & damage, notes */
       if(phOk(v)&&!(await phHas(id)))try{await phPut(id,{d:v.d,w:+v.w,h:+v.h})}catch(e){}}
     save();render();
-    toast(added||people||cats||gm?`Imported ${added} project${added===1?'':'s'}${people?` + ${people} crew`:''}${cats?' + catalogs':''}${gm?' + cards':''}${kept?` · kept your version of ${kept}`:''}`:kept?`Already here: kept your version of ${kept} project${kept===1?'':'s'}`:'Nothing new to import',kept?4000:0);
+    toast(added||people||cats||gm||oi?`Imported ${added} project${added===1?'':'s'}${oi?` + ${oi} invoice${oi===1?'':'s'}`:''}${people?` + ${people} crew`:''}${cats?' + catalogs':''}${gm?' + cards':''}${kept?` · kept your version of ${kept}`:''}`:kept?`Already here: kept your version of ${kept} project${kept===1?'':'s'}`:'Nothing new to import',kept?4000:0);
   }catch(err){toast('Not a valid backup file')}
 };
 
@@ -6281,7 +6345,7 @@ function renderLighting(){
       return `<button class="res" style="--k:${c.c}" data-add="${esc(r.g.id)}" data-n="${r.n}"><div class="it"><div class="in">${esc(r.g.name)}</div>`+
         `<div class="ia">${esc(c.label)}${r.via?' · “'+esc(r.via)+'”':''}</div></div>`+
         (inl?`<span class="inl">×${inl.qty}</span>`:'')+plus(r.n)+`</button>`}).join('');
-    const ql=E.name.toLowerCase().split(/\s+/).filter(Boolean), mine=myLights.filter(m=>!BYID[slug(m.n)]&&ql.every(k=>m.n.toLowerCase().includes(k)));   /* lights you added yourself, in EQ or AMPS */
+    const ql=E.name.toLowerCase().split(/\s+/).filter(Boolean), mine=ownLts().filter(m=>!BYID[slug(m.n)]&&ql.every(k=>m.n.toLowerCase().includes(k)));   /* lights you added yourself, in EQ or AMPS */
     h=mine.map(m=>{const c=CATS[m.cat]||CATS.led, inl=L.find(x=>x.custom&&slug(x.name)===slug(m.n));
       return `<button class="res" style="--k:${c.c}" data-mylt="${esc(m.n)}" data-n="${E.n}"><div class="it"><div class="in">${esc(m.n)}</div><div class="ia">${esc(c.label)} · your light${m.w?' · '+m.w.toLocaleString('en-US')+' W':''}</div></div>`+
         (inl?`<span class="inl">×${inl.qty}</span>`:'')+plus(E.n)+`</button>`}).join('')+h;   /* yours first */
@@ -6532,8 +6596,8 @@ const mkOf=n=>{const w=String(n).replace(/^\d+'\s+/,'').split(' ')[0]; return /^
 const BG_TOP=[['Lights',['led','fluo','hmi','tung']],['Grip',['stand','clamp','hw','pipe','wood','bag','tools','pins','cheese','refl','sq','flags','rags','car','cam']],['Power & data',['distro','cable','gen','dim','data']],['More',null],['Light accessories',['soft','grid','ledacc','fluoacc','hmiacc','tungacc']]];
 const BG_BIG=80, BG_NAME={kino:'Kino Flo',dedo:'Dedolight',quasar:'Quasar Science',dmg:'DMG'};
 let bg=null;   /* {cat, grp, had: what was on the list already, sc: where each page was scrolled to} */
-function bgAll(){ const use=new Set(projCats()), seen=new Set(), fam=g=>{const F=!g.own&&kitsOf(g.id); return F?{id:F[0].id,name:g.name.replace(KIT_RE,''),cat:g.cat,cats:g.cats,fam:F,g}:g};   /* a light and its kits are one */
-  return [...GEAR.filter(g=>[...g.cats].some(x=>use.has(x))).map(g=>twinOf(g,use)),...myLights.filter(m=>!BYID[slug(m.n)]).map(m=>({id:'x:'+m.n,name:m.n,cat:CATS[m.cat]?m.cat:'led',own:true}))].map(fam)   /* and lights you typed in yourself */
+function bgAll(){ const use=new Set(jobCats()), seen=new Set(), fam=g=>{const F=!g.own&&kitsOf(g.id); return F?{id:F[0].id,name:g.name.replace(KIT_RE,''),cat:g.cat,cats:g.cats,fam:F,g}:g};   /* a light and its kits are one */
+  return [...GEAR.filter(g=>[...g.cats].some(x=>use.has(x))).map(g=>twinOf(g,use)),...ownLts().filter(m=>!BYID[slug(m.n)]).map(m=>({id:'x:'+m.n,name:m.n,cat:CATS[m.cat]?m.cat:'led',own:true}))].map(fam)   /* and lights you typed in yourself */
     .filter(g=>!seen.has(g.id)&&seen.add(g.id)).sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true})) }
 const bgCat=g=>CATS[g.cat]?g.cat:'other';
 /* a big category's groups: [{k, n: shown name, I: items}] */
@@ -6552,7 +6616,7 @@ function bgE(id){ const L=lst(); if(id.startsWith('x:'))return L.find(x=>x.custo
 function bgQty(id){ const e=bgE(id), g=BYID[id]; return g&&LEN_RE.test(g.name)?lst().filter(x=>(x.gid||x.id)===id&&!x.custom).reduce((s,x)=>s+(+x.qty||0),0):e?+e.qty||0:0 }
 const bgLow=id=>{const e=bgE(id); return !e||e.qty<=(bg.had.has(e.id)?1:0)};   /* what was on the list before stops at 1 (its notes and accessories are safe); what you just added can come off again */
 function bgStep(id,d){ if(!bg)return;
-  if(d>0){ if(id.startsWith('x:')){const m=myLights.find(x=>'x:'+x.n===id); if(m)addCustom(m.n,m.cat,null,d)} else addGear(id,d) }
+  if(d>0){ if(id.startsWith('x:')){const m=ownLts().find(x=>'x:'+x.n===id); if(m)addCustom(m.n,m.cat,null,d)} else addGear(id,d) }
   else{ if(bgLow(id))return; const e=bgE(id), o=e.qty, L=lst(); e.qty=Math.max(0,o+d); if(e.qty)syncScrim(e,o); else{L.splice(L.indexOf(e),1); if(lastId===e.id)lastId=null; toast('Took off '+(info(e).name||e.name))} save() }
   gPaint($('bgList'),bgQty,bgLow) }
 function openBG(){ closeCats(); bg={cat:'',grp:'',had:new Set(lst().map(e=>e.id)),sc:{}}; $('bgq').value=''; renderBG(); document.body.classList.add('bgs') }
@@ -6583,7 +6647,7 @@ function openAA(){ const e=cur_e(); if(!e||!canAcc(e))return; const fs=frameSize
   $('aaHead').textContent=(fs?'Rags · ':'Accessories · ')+info(e).name; $('aaq').value=''; $('aaq').placeholder=fs?`Search ${fs} rags`:'Search accessories'; renderAA(); document.body.classList.add('aas') }
 function closeAA(){ if(!aa)return; aa=null; $('aaq').blur(); document.body.classList.remove('aas'); builtFor=null; renderItem() }
 function aaPool(e){
-  if(aa.pool)return aa.pool; const fs=frameSize(e), use=new Set(projCats()), c=info(e).cat, own=new Set(accRows(e)), kinds=fs?['rags']:CATS[c+'acc']?[c+'acc','dim','soft','grid','gen']:ACC_OK;
+  if(aa.pool)return aa.pool; const fs=frameSize(e), use=new Set(jobCats()), c=info(e).cat, own=new Set(accRows(e)), kinds=fs?['rags']:CATS[c+'acc']?[c+'acc','dim','soft','grid','gen']:ACC_OK;
   const mk=n=>norm(n).split(' ')[0], me=mk(info(e).name), makers=new Set(), by={}, kind={}, rank={};
   GEAR.forEach(g=>{if(!LIGHT_CATS.includes(g.cat))return; const m=mk(g.name); makers.add(m); g.acc.forEach(a=>{(by[a]=by[a]||new Set()).add(m); (kind[a]=kind[a]||new Set()).add(g.cat)})});
   const ok=g=>g.id!==e.id&&(own.has(g.id)||accOk(e,g.cat,g.name)), size=n=>{const m=/^Speed Ring (\d+)(?:-(\d+)\/(\d+))?/.exec(n); return m?+m[1]+(m[2]?m[2]/m[3]:0):0};
@@ -6694,10 +6758,10 @@ function svSpecOut(){const n=parseFloat(sv.cap);
 const specKind=cat=>LIGHT_CATS.includes(cat)?'light':SPEC_CAP.includes(cat)?'cap':cat==='gen'?'gen':'';
 function specOf(e){   /* what's saved for this item now */
   const nm=info(e).name, cat=info(e).cat;
-  if(specKind(cat)==='light'){const m=myLight(nm)||{}, id=e.custom?'':e.id, pw=id&&PWRBY[id], cap=amVO(nm,id||'x:'), su=amSU(nm,id||'x:');
+  if(specKind(cat)==='light'){const m=ltOf(nm)||{}, id=e.custom?'':e.id, pw=id&&PWRBY[id], cap=amVO(nm,id||'x:'), su=amSU(nm,id||'x:');
     const cp=!id||ownGear(id)?7:cap, vo=su===6?cp&6||6:1, V=svLowV(vo), w=setW(id,m.w||(pw&&pw[0])||0,V);   /* vo: what it's set up for */
     return {vo,su,cp,vo0:m.vo||0,w,a:w?Math.round(w/V*10)/10:m.a||0}}
-  let s=e.spec; if(!s&&!e.custom)catalogs.some(c=>(c.add||[]).some(a=>{if(slug(a.name)===e.id&&a.spec){s=a.spec;return true}})); return s||null}
+  return gearSpec(e)||null}
 function paintISpec(e){
   let k=''; try{k=specKind(info(e).cat)}catch(x){}
   const b=$('iSpec'); b.hidden=!k; if(!k)return;
@@ -6736,8 +6800,8 @@ function saveSpecEdit(){
 /* one short line for the EQ list */
 function specLine(e){try{return specLine0(e)}catch(x){return ''}}   /* the EQ list can draw before AMPS's helpers are set up */
 function specLine0(e){const nm=info(e).name, cat=info(e).cat;
-  if(LIGHT_CATS.includes(cat)){const m=myLight(nm); if(!m||!(m.w||m.vo!==7))return ''; const s=specOf(e); return [m.w?s.w.toLocaleString('en-US')+' W':'', amVLbl(s.vo)].filter(Boolean).join(' · ')}
-  let s=e.spec; if(!s&&!e.custom)catalogs.some(c=>(c.add||[]).some(a=>{if(slug(a.name)===e.id&&a.spec){s=a.spec;return true}}));
+  if(LIGHT_CATS.includes(cat)){const m=ltOf(nm); if(!m||!(m.w||m.vo!==7))return ''; const s=specOf(e); return [m.w?s.w.toLocaleString('en-US')+' W':'', amVLbl(s.vo)].filter(Boolean).join(' · ')}
+  const s=gearSpec(e);
   if(!s)return ''; const cap=s.cap?(+s.cap).toLocaleString('en-US')+' '+s.u:'';
   if(s.kind)return [s.kind==='bat'?'Battery':'Generator',cap].filter(Boolean).join(' · ');
   return [cap?'Capacity '+cap:'',s.vo&&s.vo!==7?amVLbl(s.vo):''].filter(Boolean).join(' · ')}
@@ -6805,7 +6869,7 @@ $('lbody').onclick=e=>{
   if(ckOn){ckTap(e);return}
   const qs=e.target.closest('[data-qs]'); if(qs){qoStep(+qs.dataset.qs);return} if(e.target.closest('.qst'))return;
   const a=e.target.closest('[data-add]');if(a){addGear(a.dataset.add,+a.dataset.n||1);return}
-  const ml=e.target.closest('[data-mylt]');if(ml){const m=myLight(ml.dataset.mylt); if(m)addCustom(m.n,m.cat||'led',null,+ml.dataset.n||1);return}
+  const ml=e.target.closest('[data-mylt]');if(ml){const m=ltOf(ml.dataset.mylt); if(m)addCustom(m.n,m.cat||'led',null,+ml.dataset.n||1);return}
   const cu=e.target.closest('[data-custom]'); if(cu){openSave(cu.dataset.custom,+cu.dataset.n);return}
   if(e.target.closest('[data-cpl]')){lsOpen('eq','new',true);return}
   const d=e.target.closest('[data-del]');if(d){removeGear(d.dataset.del);return}
@@ -6954,7 +7018,7 @@ const accOrder=l=>l.map((a,i)=>[accRank(a),i,a]).sort((x,y)=>x[0]-y[0]||x[1]-y[1
 function accRows(e){
   /* a light can pick up accessories from several catalogs (e.g. Hot Points + Global): show the ones this project's catalogs list with it,
      plus anything already ticked or added by hand */
-  const pc=projCats(), use=pc.filter(id=>catalogs.some(c=>c.id===id));
+  const pc=projCats(), use=[...pc.filter(id=>catalogs.some(c=>c.id===id)),JOB+P().id];
   const by=info(e).accBy||{}, lists=Object.keys(by).filter(c=>by[c].size);
   const inUse=a=>{const g=BYID[a], from=(SCRIM_OF[e.id]||[]).includes(a)?[]:lists.filter(c=>by[c].has(a)); return !g||!use.length||(use.some(id=>g.cats.has(id))&&(!from.length||from.some(c=>use.includes(c))))};   /* in no list: the app put it there itself (scrims, reflectors) */
   const ticked=a=>e.acc&&e.acc[a]>0, fits=a=>{const g=BYID[a]; return !g||accOk(e,g.cat,g.name)};   /* hand-typed ones are checked when added */
@@ -8159,9 +8223,19 @@ function syLoose(p){ const strip=v=>{ if(Array.isArray(v)){const a=v.map(strip).
     if(syObj(v)){const o={}; Object.keys(v).forEach(k=>{const x=strip(v[k]); if(x!==undefined)o[k]=x}); return Object.keys(o).length?o:undefined}
     return v===''||v===null||v===false?undefined:v};
   const n=syNorm(p); delete n.date; if(String(n.cats)==='gl')delete n.cats; if(syObj(n.time)){delete n.time.weeks; const R=n.time.rules, D=(n.time.days||[]).length?TDEF:{...TDEF,...TNEW}; if(R)Object.keys(D).forEach(k=>{if(String(R[k])===String(D[k]))delete R[k]})}
+  delete n.gear;   /* only copies of the gear on its lists */
   ['eqLists','xLists'].forEach(K=>{if(n[K].length===1&&n[K][0].name==='List 1'){delete n[K][0].id; delete n[K][0].name}});
   return strip(n)||{} }
-const syBlankP=p=>p.name==='Untitled Shoot'&&!Object.keys(syLoose(p)).some(k=>k!=='id'&&k!=='name');
+const syBlankP=p=>p.name==='Untitled Shoot'&&!ivOf(p.id).length&&!Object.keys(syLoose(p)).some(k=>k!=='id'&&k!=='name');
+/* jobs from before Dec 28, 2026 have their invoices inside: move them out. What this device and the cloud agreed on moves along, so the
+   next sync still knows who changed what. SY.ivNew = the cloud doesn't have these on their own yet. Kept first, then taken out of the job */
+const ivK=id=>'app/invoices/'+id;
+(function(){ let n=0; projects.forEach(p=>{ if(!('invs' in p))return; const L=Array.isArray(p.invs)?p.invs:[];
+    if(L.length){ const A=ivOf(p.id), M=[...A,...L.filter(v=>v&&!A.some(x=>x.id===v.id))]; if(!invSet(p.id,M,p.mt||1))return;
+      const b=SY.p[p.id]; if(b&&Array.isArray(b.invs)&&!SY.d[ivK(p.id)])SY.d[ivK(p.id)]=syClone(b.invs); (SY.ivNew=SY.ivNew||{})[p.id]=1 }
+    delete p.invs; n++ });
+  if(n){syPersist(); store.set(KEY,JSON.stringify(projects))} })();
+const syInv=id=>({k:ivK(id),f:'list',x:{job:String(id)},t:()=>(INV[id]||{}).ts||0,st:v=>{if(INV[id]){INV[id].ts=v; invStore()}},get:()=>ivOf(id),put:v=>invSet(id,v)});
 /* put two sets of changes together. b = what both started from, l = this device, r = the cloud, lw = this device's edit is the newer one */
 const SYSET=new Set(['off','weeks','cats','xacc','acc','ph','skip']);
 function syKey(as){ return ['id','k','n','name'].find(k=>as.every(a=>a.every(x=>syObj(x)&&x[k]!=null)&&new Set(a.map(x=>x[k])).size===a.length)) }
@@ -8230,37 +8304,43 @@ const sySame=(b,r,cx)=>{if(!cx.first&&!(b&&syEq(b,r)))SY.tell=1};
 async function syDoc(K,s,cx){   /* rolodex, catalogs, own lights, coins */
   const ref=CLOUD.doc(syPath()+'/'+K.k); s=s||await syGet(ref); const d=s.exists?syClone(s.data())||{}:null, T={};
   const N=v=>K.cat?syCatN(v,T):syClone(v), back=v=>K.cat?syClone(v).map(c=>{if(c.text&&T[c.text])c.text=T[c.text]; return c}):syClone(v);
-  const b=SY.d[K.k], r=d&&d[K.f]?N(d[K.f]):undefined, l=N(K.get()), lts=+store.get(K.ts)||0;
+  const b=SY.d[K.k], r=d&&d[K.f]?N(d[K.f]):undefined, l=N(K.get()), lts=K.t?K.t():+store.get(K.ts)||0;
   if(r!==undefined&&syEq(l,r)){sySame(b,r,cx); SY.d[K.k]=r; return}
   if(r!==undefined&&!(b&&syEq(r,b))){
     const m=K.f==='g'?syGame(b,l,r,lts>=(+d.ts||0)):m3(b||[],l,r,lts>=(+d.ts||0));
-    if(!syEq(m,l)){ if(syBusy()){cx.defer=true; return} K.put(back(m)); store.set(K.ts,String(Math.max(lts,+d.ts||0))); cx.changed=true }
+    if(!syEq(m,l)){ if(syBusy()){cx.defer=true; return} K.put(back(m)); if(K.st)K.st(Math.max(lts,+d.ts||0)); else store.set(K.ts,String(Math.max(lts,+d.ts||0))); cx.changed=true }
     SY.d[K.k]=r; if(syEq(N(K.get()),r))return }
   if(r===undefined&&!lts)return;   /* nothing of yours here or there yet */
-  const v=N(K.get()); if(await syPush(ref,sySig(s),{[K.f]:syClone(K.get())},cx))SY.d[K.k]=v }
+  const v=N(K.get()); if(await syPush(ref,sySig(s),{[K.f]:syClone(K.get()),...K.x},cx))SY.d[K.k]=v }
 function syAdd(p,at){projects.splice(Math.max(0,Math.min(at,projects.length)),0,p)}
 async function syProj(id,s,cx){
   const ref=CLOUD.doc(syPath()+'/app').collection('projects').doc(id); s=s||await syGet(ref);
-  const d=s.exists?syClone(s.data()):null, r=d&&d.p?syNorm(d.p):null, L=projects.find(p=>String(p.id)===id), l=L?syNorm(L):null, b=SY.p[id];
+  const d=s.exists?syClone(s.data()):null, L=projects.find(p=>String(p.id)===id), had=!!(d&&d.p&&'invs' in d.p); let b=SY.p[id];
+  /* the cloud's copy still has invoices inside (from an older version of the app): put them with yours first, and only once those are safely up take them out of the job */
+  if(had){ const R=invWash(Array.isArray(d.p.invs)?d.p.invs:[]), o=ivOf(id), B=(SY.ib&&SY.ib[id])||(b&&b.invs)||[], m=m3(B,o,R,((L||{}).mt||0)>=(+d.ts||0));
+    if(!syEq(m,o)){ if(syBusy()){cx.defer=true; return} invSet(id,m); (SY.ib=SY.ib||{})[id]=R; (SY.ivNew=SY.ivNew||{})[id]=1; cx.changed=cx.again=true; return}
+    delete d.p.invs }
+  if(b&&'invs' in b){b={...b}; delete b.invs}
+  const r=d&&d.p?syNorm(d.p):null, l=L?syNorm(L):null;
   const take=n=>{ if(syBusy()){cx.defer=true; return false} const q=syOut(n,L); q.mt=+d.ts||0;
     if(L){Object.keys(L).forEach(k=>{delete L[k]}); Object.assign(L,q); if(L.id===cur)cx.cur=true} else syAdd(q,+d.ord||0); cx.changed=true; SY.p[id]=r; return true};
-  const send=async()=>{const p=projects.find(p=>String(p.id)===id), n=syNorm(p); if(await syPush(ref,sySig(s),{ord:projects.indexOf(p),p:syClone(p)},cx))SY.p[id]=n};
+  const send=async()=>{const p=projects.find(p=>String(p.id)===id), n=syNorm(p); if(await syPush(ref,sySig(s),{ord:projects.indexOf(p),p:syClone(p)},cx)){SY.p[id]=n; if(SY.ib)delete SY.ib[id]}};
   if(!l&&!r){if(b)SY.tell=1; delete SY.p[id]; return}
-  if(l&&r&&syEq(l,r)){sySame(b,r,cx); SY.p[id]=r; return}
+  if(l&&r&&syEq(l,r)){if(had)return send(); sySame(b,r,cx); SY.p[id]=r; return}
   if(l&&!r){
     if(b&&syEq(l,b)&&!cx.wiped){   /* deleted on another device, untouched here */
       if(syBusy()){cx.defer=true; return} projects=projects.filter(p=>p!==L); delete SY.p[id]; cx.changed=true; return}
     return send()}
-  if(!l){ if(b&&syEq(r,b)){if(await syPush(ref,sySig(s),null,cx))delete SY.p[id]; return} take(r); return}   /* deleted here; or new to this device */
-  if(b){ if(syEq(l,b)){take(r); return} if(syEq(r,b))return send(); if(take(syProjMerge(b,l,r,(L.mt||0)>=(+d.ts||0))))await send(); return}
+  if(!l){ if(b&&syEq(r,b)){if(await syPush(ref,sySig(s),null,cx))delete SY.p[id]; return} if(take(r)&&had)await send(); return}   /* deleted here; or new to this device */
+  if(b){ if(syEq(l,b)){if(take(r)&&had)await send(); return} if(syEq(r,b))return send(); if(take(syProjMerge(b,l,r,(L.mt||0)>=(+d.ts||0))))await send(); return}
   /* the first sync of a project both sides already have: if they differ, keep both rather than guess */
-  if(syEq(syLoose(L),syLoose(d.p))||syBlankP(L)){take(r); return} if(syBlankP(d.p))return send();
+  if(syEq(syLoose(L),syLoose(d.p))||syBlankP(L)){if(take(r)&&had)await send(); return} if(syBlankP(d.p))return send();
   if(syBusy()){cx.defer=true; return}
   const c=syClone(L), i=projects.indexOf(L); c.id=syNewId(); c.name=L.name+' (this device’s copy)'; delete c.gcal; if(take(r)){syAdd(c,i+1); cx.two=c.name; cx.again=true} }
 function syNewId(){let i=Date.now(); while(projects.some(p=>p.id===i)||SY.p[i])i++; return i}
 function syPersist(){store.set(SKEY,JSON.stringify(SY))}
 function syApplied(cx){ migElectric(); if(!projects.length)projects.push({id:syNewId(),name:'Untitled Shoot',date:'Today',cats:['gl']});
-  if(!projects.some(p=>p.id===cur)){cur=projects[0].id; cx.cur=true}
+  if(!projects.some(p=>p.id===cur)){cur=projects[0].id; cx.cur=true} gearNeed();
   store.set(KEY,JSON.stringify(projects)); store.set(CUR,cur); render(); const v=Object.keys(VIEWS).find(k=>!VIEWS[k].hidden); if(v&&v!=='home'&&v!=='about')show(v);
   if(cx.two)toast('Two versions found, both kept: look for “'+cx.two+'”',6000); else if(cx.cur&&!cx.first)toast('Updated from your other device') }
 function cloudSoon(){ if(!CLOUD)return; clearTimeout(cloudT); cloudT=setTimeout(()=>{cloudT=0; cloudSync()},2500) }
@@ -8270,10 +8350,16 @@ async function cloudSync(full){
   const one=async(fn,what)=>{ if(bad&&bad.net)return; try{await fn()}catch(e){const net=navigator.onLine===false||/unavailable|offline|deadline|revoked|exhausted/i.test((e&&e.code)+' '+(e&&e.message)); bad={net,what};
     if(!net&&!syTold.has(what)){syTold.add(what); console.error('sync',what,e); toast('Couldn’t back up '+what+': use Export to keep a copy',6000)}} finally{ if(cx.changed){cx.drew=Object.assign(cx.drew||{},{y:1}); cx.changed=false; syApplied(cx); cx.two=null; cx.cur=false} }};
   try{
-    if(SY.uid!==UID){SY.uid=UID; SY.p={}; SY.d={}; SY.ph={}; SY.pg={}; SY.head=0; full=true; cx.first=true}
+    if(SY.uid!==UID){SY.uid=UID; SY.p={}; SY.d={}; delete SY.ib; delete SY.ivNew; SY.ph={}; SY.pg={}; SY.head=0; full=true; cx.first=true}
     const hr=CLOUD.doc(syPath()+'/sync'), hs=await syGet(hr), ht=hs.exists?(hs.data()||{}).ts||0:0;
     full=(full||ht!==SY.head)&&!syWait;
     for(const K of syKinds()){const T={}, now=K.cat?syCatN(K.get(),T):K.get(); if(full||(+store.get(K.ts)&&!syEq(now,SY.d[K.k])))await one(()=>syDoc(K,null,cx),K.k==='game'?'your cards':K.k==='lights'?'your lights':K.k==='billing'?'your invoice details':'your '+K.k)}
+    /* invoices, one document per job, before the jobs themselves. ivBad = not safely up yet, so an older copy inside its job stays where it is */
+    const ivD=new Map(), ivBad=new Set(), pre=ivK('');
+    if(full){const c=await syGet(CLOUD.doc(syPath()+'/app').collection('invoices')); c.docs.forEach(s=>{const d=s.data(); if(d&&d.job)ivD.set(String(d.job),s)})}
+    for(const id of new Set([...Object.keys(INV),...ivD.keys(),...Object.keys(SY.d).filter(k=>k.startsWith(pre)).map(k=>k.slice(pre.length))])){ const K=syInv(id), nw=!!(SY.ivNew&&SY.ivNew[id]);
+      if(full||nw||(K.t()&&!syEq(K.get(),SY.d[K.k]||[])))await one(()=>syDoc(K,full?ivD.get(id)||{exists:false}:null,cx),'your invoices');
+      if(!syEq(SY.d[K.k]||[],K.get())||(bad&&nw))ivBad.add(id); else if(nw)delete SY.ivNew[id] }
     const docs=new Map();
     if(full){const c=await syGet(CLOUD.doc(syPath()+'/app').collection('projects')); c.docs.forEach(s=>{const d=s.data(); if(d&&d.p)docs.set(String(d.p.id),s)});
       cx.wiped=!docs.size;   /* an empty cloud never deletes what's on this device */
@@ -8281,6 +8367,7 @@ async function cloudSync(full){
     const ids=new Set([...docs.keys(),...Object.keys(SY.p),...projects.map(p=>String(p.id))]);
     for(const id of ids){ const p=projects.find(p=>String(p.id)===id);
       if(!full&&p&&SY.p[id]&&syEq(syNorm(p),SY.p[id]))continue;
+      if(ivBad.has(id)&&((SY.p[id]||{}).invs||(SY.ib||{})[id])){if(!cx.defer)cx.again=true; continue}
       await one(()=>syProj(id,docs.get(id)||(full?{exists:false}:null),cx),p?'“'+p.name+'”':'a project') }
     if(cx.changed)await one(async()=>{},'');
     if(SY.tell||phUp){ const h=syStamp({}), was=await syTell(hr,ht,h,cx); if(!was)cx.again=true; else if(!bad&&!cx.defer&&!cx.again)SY.head=h.ts; if(was!==null){delete SY.tell; phUp=false} }
@@ -8795,7 +8882,7 @@ function gClear(kind){
     gUndoShow('Cleared '+(kind==='tab'?'the Tab':'L&D')+(D.all.length>1?' on '+D.L.name:''),()=>{if(P()!==p||lsD('x').cur!==cid)return toast('Switched lists, can’t undo'); p[f]=JSON.parse(snap); save(); renderExp()}); return}
   if(kind==='inv'){const v=ivReal(), id=v.id, snap=JSON.stringify(v), T=ivTaken(v); if(ivSnap(v))return ivLocked();
     v.add=[]; delete v.note; delete v.dn; if(v.lm==='days')v.labs=[]; else v.skip=[...new Set([...(v.skip||[]),...ivFree(v,T).map(r=>r.id)])]; save(); renderTime();   /* its lines and notes go; the number, client, date and terms stay */
-    gUndoShow('Cleared invoice '+v.no,()=>{const w=(p.invs||[]).find(x=>x.id===id); if(!w)return; Object.keys(w).forEach(k=>delete w[k]); Object.assign(w,JSON.parse(snap)); save(); if(P()===p)renderTime()}); return}
+    gUndoShow('Cleared invoice '+v.no,()=>{const w=ivOf(p.id).find(x=>x.id===id); if(!w)return; Object.keys(w).forEach(k=>delete w[k]); Object.assign(w,JSON.parse(snap)); save(); if(P()===p)renderTime()}); return}
   if(kind==='time'){const T=td(), snap=JSON.stringify(T.days), gone=new Set(tDays().map(d=>d.id)); T.days=T.days.filter(d=>!gone.has(d.id)); save(); renderTime();
     gUndoShow('Cleared '+gone.size+' day'+(gone.size===1?'':'s'),()=>{if(P()!==p)return; td().days=JSON.parse(snap); save(); renderTime()}); return}
   if(kind==='crew'){const snap=JSON.stringify(crewOf()), gone=new Set(viewCrew().map(a=>a.id)); p.crew=crewOf().filter(a=>!gone.has(a.id)); save(); renderCrew();
@@ -8816,7 +8903,7 @@ const PWRBY={}; Object.keys(PWR).forEach(n=>{PWRBY[slug(n)]=PWR[n]}); kitShare(P
    oneLight: that name. inKit: how many are in the kit. KITMIX: a kit of different lights, and the ones it's made of (4 of each) */
 const KITNAME={'Dedo 4-Light Kit':'Dedo DLH4'}, KITMIX={'Colt LED Tube Kit (4x 4ft, 4x 2ft)':['Colt LED Bi-Color 4ft Tube','Colt LED Bi-Color 2ft Tube']};
 const oneLight=n=>{if(KITNAME[n])return KITNAME[n]; if(!/ Kit\b/.test(n))return n; const g=BYID[slug(n)];
-  return g&&[...g.cats].every(c=>c===MINE)?n:n.replace(/ \(\d+-Light Kit\)$/,'').replace(/ Kit(?=$| \()/,'')};   /* gear you added yourself keeps the name you gave it */
+  return g&&(C=>C.length?C.every(c=>c===MINE):!g.cats.size||g.jm)(gReal(g))?n:n.replace(/ \(\d+-Light Kit\)$/,'').replace(/ Kit(?=$| \()/,'')};   /* gear you added yourself keeps the name you gave it */
 const inKit=n=>+(/(\d+)-Light Kit/.exec(n)||[])[1]||1;
 /* the voltages a light can run on, as bits: 1 = 120 V, 2 = 208 V, 4 = 240 V. From Catalog Builder's input voltage for each light;
    only lights that can't run on all three are listed (1 = 120 V only, 6 = 208/240 V only). Anything not listed offers all three. */
@@ -8825,13 +8912,14 @@ const VOLTBY={}; Object.keys(VOLT).forEach(n=>{VOLTBY[slug(n)]=VOLT[n]}); kitSha
 /* your own lights: added in AMPS once, kept for every project (on this device, in the backup and the cloud copy). [{n, w, vo}] */
 const MLKEY='gt.myLights', MLTS='gt.myLightsTs';
 var myLights=[]; try{myLights=JSON.parse(store.get(MLKEY)||'[]')||[]}catch(e){myLights=[]} if(!Array.isArray(myLights))myLights=[];
-function saveMyLights(){store.set(MLKEY,JSON.stringify(myLights));store.set(MLTS,String(Date.now()));cloudSoon()}
+gearWas=gearRaw().raw;   /* your gear as it stood when the app opened, so a change is noticed */
+function saveMyLights(){store.set(MLKEY,JSON.stringify(myLights));store.set(MLTS,String(Date.now())); if(gearKeep())store.set(KEY,JSON.stringify(projects)); cloudSoon()}
 const myLight=n=>myLights.find(m=>slug(m.n)===slug(n));
 /* one list for the whole app: a light you add yourself in EQ or AMPS lands here, so the other screen and every project can find it.
    {n, w (watts, 0 = not known yet), vo (volts bits), cat ('led' | 'fluo' | 'hmi' | 'tung')}. vo / cat left out = keep what's there. */
 const LIGHT_CATS=['led','fluo','hmi','tung'];
 function keepMyLight(n,w,vo,cat){n=String(n||'').trim(); if(!n)return; const m=myLight(n);
-  if(m){m.n=n; if(w>0)m.w=Math.round(w); if(vo)m.vo=vo; if(cat)m.cat=cat} else myLights.push({n,w:w>0?Math.round(w):0,vo:vo||7,cat:cat||'led'}); saveMyLights()}
+  if(m){m.n=n; if(w>0)m.w=Math.round(w); if(vo)m.vo=vo; if(cat)m.cat=cat} else{const j=ltOf(n)||{}; myLights.push({n,w:w>0?Math.round(w):j.w||0,vo:vo||j.vo||7,...(j.a&&!(w>0)?{a:j.a}:{}),cat:cat||j.cat||'led'})} saveMyLights()}   /* j: a light the job brought along keeps its watts */
 const AML=[{k:'R',n:'Red'},{k:'B',n:'Blue'},{k:'K',n:'Black'}], AMN={R:'Red',B:'Blue',K:'Black'};
 const AMSTOP=[[0,[61,255,168]],[.6,[255,210,63]],[.8,[255,138,61]],[1,[255,61,90]]];
 function amHeat(p){p=Math.max(0,Math.min(1,p||0));for(let i=1;i<AMSTOP.length;i++){const[a,ca]=AMSTOP[i-1],[b,cb]=AMSTOP[i];if(p<=b){const t=(p-a)/(b-a);return'rgb('+ca.map((v,j)=>Math.round(v+(cb[j]-v)*t)).join(',')+')'}}return'rgb(255,61,90)'}
@@ -8896,15 +8984,15 @@ const amA1=x=>amPaper()?amWof(x)/(x.v===220?200:100):(+x.a||0);   /* amps each, 
 const amIA=x=>amA1(x)*(+x.q||1), amSum=a=>a.reduce((t,x)=>t+amIA(x),0), amCL=c=>c.pp&&c.v!==220?c.items.reduce((t,x)=>t+amTot(x),0):c.v===220?c.items.reduce((t,x)=>t+amIA(x)*(x.v===220?1:.5),0):amSum(c.items);   /* on a 220 V circuit a 120 V light is split across its two legs */
 function amLeg(s,k){const st0=s.sets.find(x=>x.k===String(k).slice(1)); return (st0&&+st0.used||0)+s.circuits.filter(c=>c.legs.includes(k)).reduce((t,c)=>t+amCL(c),0)+amSum(s.direct[k])+s.wide.filter(w=>w.legs.includes(k)).reduce((t,w)=>t+amIA(w.item),0)}
 const amAmps=(w,v,s)=>w?w/(v===220?(amPh1(s)?240:208):120):0;   /* 220 V: on each leg, 208 V three phase / 240 V single */
-const amPw=(name,id)=>{const m=myLight(name); return m&&m.w?[m.w]:PWRBY[id]||PWRBY[slug(name)]||null};   /* watts you entered for a light win */
+const amPw=(name,id)=>{const m=ltOf(name); return m&&m.w?[m.w]:PWRBY[id]||PWRBY[slug(name)]||null};   /* watts you entered for a light win */
 const AMVB={120:1,208:2,240:4};   /* volts -> bit */
 /* Volts: what a light can run on (amVO) and what it's usually set up for (amSU: 1 = 120V, 6 = 208/240V). Here in the States that's 120V whenever it can take it,
    except the lights in SETUP: they run on 120V, but are set up for 208/240V. w1: the most it draws on 120V, when the maker says it's less. */
 const SETUP={'Aputure STORM XT52':{w1:3200}}, SETBY={}; Object.keys(SETUP).forEach(n=>{SETBY[slug(n)]=SETUP[n]});
-const ownGear=id=>{const g=BYID[id]; return !g||[...g.cats].every(c=>c===MINE)};
-const amVO=(name,id)=>{const m=myLight(name), v=m&&m.vo||0, c=VOLTBY[id]||VOLTBY[slug(name)]||7; return !BYID[id]?(m?v||7:c):ownGear(id)?(v===1?1:7):c|v};
+const ownGear=id=>{const g=BYID[id]; if(!g||!g.cats.size)return true; const C=gReal(g); return C.length?C.every(c=>c===MINE):!!g.jm};
+const amVO=(name,id)=>{const m=ltOf(name), v=m&&m.vo||0, c=VOLTBY[id]||VOLTBY[slug(name)]||7; return !BYID[id]?(m?v||7:c):ownGear(id)?(v===1?1:7):c|v};
 const setUsual=(id,cap)=>!(cap&1)||(cap&6&&SETBY[id])?6:1;
-const amSU=(name,id)=>{const cap=amVO(name,id), m=myLight(name), v=m&&m.vo||0; return cap&1&&cap&6&&v&&!(v&1)?6:cap&1&&v===1?1:setUsual(id,cap)};   /* your own choice for a light wins, on every job */
+const amSU=(name,id)=>{const cap=amVO(name,id), m=ltOf(name), v=m&&m.vo||0; return cap&1&&cap&6&&v&&!(v&1)?6:cap&1&&v===1?1:setUsual(id,cap)};   /* your own choice for a light wins, on every job */
 const amV0=(name,id,s)=>{const vo=amVO(name,id); return amVDef(amSU(name,id)===6?vo&6||6:vo,s)};   /* the volts it starts on */
 const setW=(id,w,V)=>{const b=SETBY[id], full=(PWRBY[id]||[])[0]; return b&&b.w1&&(w===b.w1||w===full)?(V===120?b.w1:full):w};   /* the watts follow the volts, unless you typed your own */
 const setW1=id=>{const b=SETBY[id]; return b&&b.w1?`On 120V it runs at ${b.w1.toLocaleString('en-US')} W at most. Full output needs 208/240V.`:''};
@@ -9252,7 +9340,7 @@ function amOpen(st){amSh=st; amDraw(); document.body.classList.add('amsh'); setT
 function closeAmps(){if(!document.body.classList.contains('amsh'))return; blurAll(); document.body.classList.remove('amsh'); amSh=null}
 function amOpenIt(id){const L=amLoc(); if(!L)return; const s=amS(L), f=amFind(s,id); if(!f)return; const w=s.wide.find(y=>y.item.id===id), vv0=amVV(f.x,s), vo=amVOx(f.x);
   const W0=f.x.w||Math.round(f.x.a*vv0), vv=vo&AMVB[vv0]?vv0:amVDef(vo,s), W=setW(f.x.g,W0,vv);   /* a light saved at a voltage it can't run on (or the old 220) moves to one it can */
-  amOpen({mode:'it',id,n:f.x.n,a:amF(vv===vv0&&W===W0?f.x.a:W/vv),v:vv>=180?220:120,vv,vo,own:!f.x.g,gid:f.x.g||'',cat:(myLight(f.x.n)||{}).cat||'led',w:String(W),q:f.x.q,pr:w?w.legs.join('+'):''})}
+  amOpen({mode:'it',id,n:f.x.n,a:amF(vv===vv0&&W===W0?f.x.a:W/vv),v:vv>=180?220:120,vv,vo,own:!f.x.g,gid:f.x.g||'',cat:(ltOf(f.x.n)||{}).cat||'led',w:String(W),q:f.x.q,pr:w?w.legs.join('+'):''})}
 function amOpenCk(id){const L=amLoc(); if(!L)return; const c=amS(L).circuits.find(y=>y.id===id); if(!c)return; amOpen({mode:'ck',id,n:c.n,cap:String(c.cap),v:c.v||120,pr:c.legs.length===2?c.legs.join('+'):''})}
 function amTg(s,tg){
   if(tg==='open')return {label:'open space',sub:'Not on a leg or circuit yet'};
@@ -9374,15 +9462,15 @@ function amLib(){
   const seen=new Set(), shown=new Set(); let h='';
   /* one row per light: a kit's lights under their own name, its 4-light and 8-light versions together */
   const rows=A=>{const m=new Map(); A.forEach(g=>{const n=oneLight(g.name), o=m.get(n); if(!KITMIX[g.name]&&!shown.has(n)&&(!o||g.name===n))m.set(n,g)}); return [...m].map(([n,g])=>{shown.add(n); return row(g.id,n,amPw(g.name,g.id),g.name)})};
-  const mineW=n=>{const m=myLight(n); return m&&m.w?[m.w]:null};
+  const mineW=n=>{const m=ltOf(n); return m&&m.w?[m.w]:null};
   const eq=lst().filter(e=>isL(info(e).cat)&&hit(info(e).name+' '+oneLight(info(e).name))).flatMap(e=>{const nm=info(e).name, key=e.custom?'x:'+nm:e.id; seen.add(e.custom?'x:'+slug(nm):key); return e.custom?[row(key,nm,mineW(nm))]:rows(KITMIX[nm]?KITMIX[nm].map(n=>BYID[slug(n)]).filter(Boolean):[{id:e.id,name:nm}])});
   if(eq.length)h+=`<div class="amsec">On this job's EQ list</div>`+eq.join('');
-  const my=myLights.filter(m=>!seen.has('x:'+slug(m.n))&&!BYID[slug(m.n)]&&(!toks.length||hit(m.n)));
-  const myG=GEAR.filter(g=>isL(g.cat)&&g.cats.has(MINE)&&!seen.has(g.id)&&(!toks.length||hit(g.name+' '+oneLight(g.name)))), mine=rows(myG); myG.forEach(g=>seen.add(g.id));   /* lights in My Gear */
+  const my=ownLts().filter(m=>!seen.has('x:'+slug(m.n))&&!BYID[slug(m.n)]&&(!toks.length||hit(m.n)));
+  const myG=GEAR.filter(g=>isL(g.cat)&&(g.cats.has(MINE)||g.cats.has(JOB+P().id))&&!seen.has(g.id)&&(!toks.length||hit(g.name+' '+oneLight(g.name)))), mine=rows(myG); myG.forEach(g=>seen.add(g.id));   /* lights in My Gear */
   if(my.length||mine.length)h+=`<div class="amsec">Your lights</div>`+mine.join('')+my.map(m=>row('x:'+m.n,m.n,m.w?[m.w]:null)).join('');
-  const all=rows(GEAR.filter(g=>isL(g.cat)&&!seen.has(g.id)&&(!toks.length||hit(g.name+' '+oneLight(g.name)+' '+g.al.join(' '))))).slice(0,toks.length?80:400);
+  const all=rows(GEAR.filter(g=>isL(g.cat)&&!seen.has(g.id)&&gReal(g).length&&(!toks.length||hit(g.name+' '+oneLight(g.name)+' '+g.al.join(' '))))).slice(0,toks.length?80:400);
   if(all.length)h+=`<div class="amsec">${toks.length?'Lights':'All lights'}</div>`+all.join('');
-  if(q&&!GEAR.some(g=>[g.name,oneLight(g.name)].some(n=>n.toLowerCase()===q.toLowerCase()))&&!myLight(q))h+=`<button type="button" class="amrow" data-amsel="x:${esc(q)}"><span class="n">+ Add “${esc(q)}” as your own light</span><small>its volts and watts · saved for next time</small></button>`;
+  if(q&&!GEAR.some(g=>[g.name,oneLight(g.name)].some(n=>n.toLowerCase()===q.toLowerCase()))&&!ltOf(q))h+=`<button type="button" class="amrow" data-amsel="x:${esc(q)}"><span class="n">+ Add “${esc(q)}” as your own light</span><small>its volts and watts · saved for next time</small></button>`;
   box.innerHTML=h||'<div class="amsec">No lights found</div>';
 }
 function amPick(){
@@ -9424,7 +9512,7 @@ $('amSh').addEventListener('click',e=>{
   const S=amSh, L=amLoc(); if(!S||!L)return; const s=amS(L);
   const sb=e.target.closest('[data-amsel]');
   if(sb){const key=sb.dataset.amsel, own=key.startsWith('x:'), g=own?null:BYID[key]; const e2=own?null:lst().find(x=>x.id===key);
-    S.sel=key; S.n=own?key.slice(2):(g?g.name:(e2&&info(e2).name)||key); const m=own?myLight(S.n):null, pw=own?(m&&m.w?[m.w]:null):amPw(S.n,key);
+    S.sel=key; S.n=own?key.slice(2):(g?g.name:(e2&&info(e2).name)||key); const m=own?ltOf(S.n):null, pw=own?(m&&m.w?[m.w]:null):amPw(S.n,key);
     if(m)S.n=m.n; const full=S.n; if(!own)S.n=oneLight(full); S.own=own; S.cat=m&&m.cat||(e2&&LIGHT_CATS.includes(info(e2).cat)?info(e2).cat:(lst().find(x=>x.custom&&slug(x.name)===slug(S.n))||{}).cat)||'led'; if(!LIGHT_CATS.includes(S.cat))S.cat='led'; S.vo=amVO(full,key); S.vv=amV0(full,key,s); S.v=S.vv>=180?220:120; S.pr=''; S.gid=own?'':key; {const w=pw&&setW(key,pw[0],S.vv); S.w=w?String(w):''; S.a=w?amF(w/S.vv):''} S.q=1;
     if(S.a)blurAll(); amLib(); amPick(); if(!S.a)setTimeout(()=>{const a=$('amW'); if(a)a.focus()},60); return}
   const ct=e.target.closest('[data-amcat]'); if(ct){S.cat=ct.dataset.amcat; if(S.mode==='add')amPick(); else amDraw(); return}
@@ -10233,7 +10321,7 @@ $('tPdf').onclick=()=>{if(timeTab==='i')return ivPdf(); if(!weekRows().length){t
 
 /* =====================================================================
    INVOICE — the second tab of TIME: your own labor plus kit, for jobs you bill yourself.
-   p.invs = [{id, at, no, dept, date, terms:'0'|'15'|'30'|'45', to:{n,c,e,a}, po, note, role, day, guar, skip:[day ids left off], add:[{id,n,p,per:'day'|'each',q}], sent, paid, snap}]
+   They're kept apart from the job (see INV): ivOf(job id) = [{id, at, no, dept, date, terms:'0'|'15'|'30'|'45', to:{n,c,e,a}, po, note, role, day, guar, skip:[day ids left off], add:[{id,n,p,per:'day'|'each',q}], sent, paid, snap}]
    Labor comes from TIME's hours, or with lm:'days' from labs:[{id, n, p, q}]: days x rate, for jobs with no overtime to show (n and p blank = your role and rate).
    A line's own note is note on labs and add, and dn:{day id: note} for days from hours; v.note is for the whole invoice.
    A draft follows TIME: every finished day is on it unless it's ticked off or on another invoice of this job. Marking it sent keeps a copy of
@@ -10246,23 +10334,29 @@ var ivMe=[], timeTab='h', ivSel=null; try{ivMe=JSON.parse(store.get(IVKEY)||'[]'
 /* how to pay you (often a bank account and routing number) stays on this device: never in the cloud, a sent invoice's saved copy or the Export file */
 const IVPAY='gt.billingPay', ivPay=()=>store.get(IVPAY)||'';
 function ivPayFix(){ const m=ivMe.find(x=>x.id==='me'); let ch=false; if(m&&'pay' in m){if(m.pay&&!ivPay())store.set(IVPAY,m.pay); delete m.pay; ch=true}
-  let pr=false; projects.forEach(p=>(Array.isArray(p.invs)?p.invs:[]).forEach(v=>{if(!v.snap||!/"pay":/.test(v.snap))return; try{const s=JSON.parse(v.snap); if(s.from&&'pay' in s.from){if(s.from.pay&&!ivPay())store.set(IVPAY,s.from.pay); delete s.from.pay; v.snap=JSON.stringify(s); p.mt=Date.now(); pr=true}}catch(e){}}));
-  if(pr)store.set(KEY,JSON.stringify(projects)); return ch }
+  invKeep(); return ch }
 if(ivPayFix()){store.set(IVKEY,JSON.stringify(ivMe)); store.set(IVTS,String(Date.now()))}
 function saveIvMe(){store.set(IVKEY,JSON.stringify(ivMe)); store.set(IVTS,String(Date.now())); cloudSoon()}
 const ivM=()=>ivMe.find(x=>x.id==='me')||{}, ivSetM=(k,v)=>{let m=ivMe.find(x=>x.id==='me'); if(!m)ivMe.push(m={id:'me'}); if(v)m[k]=v; else delete m[k]; saveIvMe()};
 const c2=v=>Math.round(v*100+(v<0?-1e-6:1e-6))/100, h2=m=>Math.round(m/60*100+1e-6)/100, usd=v=>'$'+money(v);
 const ivToday=()=>dkey(new Date()), ivDate=k=>{const d=ymd(k); return d?d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):''}, ivShort=k=>{const d=ymd(k); return d?d.toLocaleDateString('en-US',{month:'short',day:'numeric'}):''};
 const ivTerm=t=>t==='0'?'Due on receipt':'Net '+t, ivDue=(k,t)=>wkAdd(k,+t||0);
-const ivAll=()=>projects.flatMap(p=>(Array.isArray(p.invs)?p.invs:[]).map(v=>({p,v})));
-const ivL=()=>Array.isArray(P().invs)?P().invs:[];
+/* every invoice from every job. A job that's been deleted is a stand-in: {id, name, gone:true}, its name read from the invoices' saved copies */
+const ivOld=v=>{try{return JSON.parse(v.snap)||null}catch(e){return null}};
+const ivGone=id=>({id,gone:true,get name(){for(const v of ivOf(id)){const s=ivOld(v); if(s&&s.job)return s.job} return 'Deleted job'}});
+const ivAll=()=>[...projects,...Object.keys(INV).filter(id=>!projects.some(p=>String(p.id)===id)).map(ivGone)].flatMap(p=>ivOf(p.id).map(v=>({p,v})));
+/* worked out for the job it's on, whichever job is open. A deleted job's comes from its saved copy (null when a very old draft has none) */
+function ivAt(x){ if(x.p.gone){const s=ivOld(x.v); if(s)s.from=Object.assign({},s.from,{pay:ivPay()}); return s} const c=cur; cur=x.p.id; try{return ivBuild(x.v)}finally{cur=c} }
+/* a job is about to be deleted: its drafts keep a copy of how they stand, since the hours they're worked out from are going. true = it has invoices */
+function ivFreeze(p){ const L=ivOf(p.id); L.forEach(v=>{if(ivSnap(v))return; const b=ivAt({p,v}); delete b.from.pay; v.snap=JSON.stringify(b)}); return L.length>0 }
+const ivL=()=>ivOf(P().id);
 /* the number after the newest one (or the one typed last): 1001 -> 1002, INV-181 -> INV-182 */
 function ivNext(){ const at=v=>v.noAt||v.at||0, A=ivAll().filter(x=>x.v.no).sort((a,b)=>at(b.v)-at(a.v)), used=new Set(A.map(x=>String(x.v.no))); let n=A.length?String(A[0].v.no):ivM().last||'1000', i=0;
   do{n=/\d+$/.test(n)?n.replace(/\d+$/,d=>String(+d+1).padStart(d.length,'0')):n+'-2'}while(used.has(n)&&i++<999); return n }
 /* the invoice on screen. Until something is typed or ticked it's only a blank one, not saved in the job */
 function ivBlank(){const l=ivL()[ivL().length-1], v={id:'new',no:ivNext(),dept:curDept(),terms:(l&&l.terms)||ivM().terms||'30',skip:[],add:[],to:l?syClone(l.to||{}):{}}; if(l)['po','role','day','guar','dept','lm'].forEach(k=>{if(l[k])v[k]=l[k]}); return v}
 const ivCur=()=>ivSel==='new'?ivBlank():ivL().find(v=>v.id===ivSel)||ivL()[ivL().length-1]||ivBlank();
-function ivReal(){const v=ivCur(); if(v.id!=='new')return v; v.id=nid(); v.at=Date.now(); const p=P(); if(!Array.isArray(p.invs))p.invs=[]; p.invs.push(v); ivSel=v.id; return v}
+function ivReal(){const v=ivCur(); if(v.id!=='new')return v; v.id=nid(); v.at=Date.now(); ivArr(P().id).push(v); ivSel=v.id; return v}
 const ivSnap=v=>{if(!v.sent||!v.snap)return null; try{return JSON.parse(v.snap)}catch(e){return null}};
 const ivOver=v=>{const s=v.sent&&!v.paid&&ivSnap(v); return s&&s.due<ivToday()?Math.round((ymd(ivToday())-ymd(s.due))/864e5):0};
 /* with departments split, an invoice stays on the department it was started in */
@@ -10310,7 +10404,7 @@ const IVGO='<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>';
 const ivRow=(m,l,val,need,right)=>`<button type="button" class="ivr${need?' need':''}" data-iv="${m}"><span><small>${l}</small><b>${esc(val)}</b></span>${right?`<strong>${right}</strong>`:''}${IVGO}</button>`;
 function renderInv(){
   const v=ivCur(), L=ivL(), b=ivBuild(v), lock=!!ivSnap(v), od=ivOver(v), y=$('ivBody').scrollTop; $('tsub').textContent=P().name;
-  ivSw=null; $('ivBar').innerHTML=(v.id==='new'?[...L,v]:L).map(x=>{const on=x.id===v.id; return `<button type="button" class="lchip${on?' on':''}" data-is="${esc(x.id)}"${on?` aria-label="Invoice ${esc(x.no)}, tap to edit, clear or delete"`:''}><span>${esc(x.no)}</span>${x.paid?'<small>paid</small>':ivOver(x)?'<small style="color:#ff8f8f">late</small>':x.sent?'<small>sent</small>':''}${on?LSPEN:''}</button>`}).join('')+(v.id==='new'?'':'<button type="button" class="lchip add" data-is="+">+ Invoice</button>');
+  ivSw=null; $('ivBar').innerHTML=(ivAll().length?'<button type="button" class="lchip ivac" data-is="*">All invoices</button>':'')+(v.id==='new'?[...L,v]:L).map(x=>{const on=x.id===v.id; return `<button type="button" class="lchip${on?' on':''}" data-is="${esc(x.id)}"${on?` aria-label="Invoice ${esc(x.no)}, tap to edit, clear or delete"`:''}><span>${esc(x.no)}</span>${x.paid?'<small>paid</small>':ivOver(x)?'<small style="color:#ff8f8f">late</small>':x.sent?'<small>sent</small>':''}${on?LSPEN:''}</button>`}).join('')+(v.id==='new'?'':'<button type="button" class="lchip add" data-is="+">+ Invoice</button>');
   const st=v.paid?'Paid '+ivShort(v.paid):lock?(od?`${od} day${od===1?'':'s'} late`:'Sent '+ivShort(v.sent))+'<br>due '+ivShort(b.due):'Draft';
   let h=`<div class="ivtop${v.paid?' pd':od?' od':''}"><div><small>Invoice ${esc(b.no)}</small><b>${usd(b.tot)}</b></div><em>${st}</em></div>`;
   const dup=ivAll().find(x=>x.v.id!==v.id&&String(x.v.no)===String(v.no)); if(dup)h+=`<span class="ivsee">Number also used on ${esc(dup.p.name)}</span>`;
@@ -10346,7 +10440,7 @@ function renderInv(){
   if(owe.length)h+=`<div class="cat" style="--k:var(--c-load)"><i></i>Also owed to you <span>${usd(c2(owe.reduce((t,x)=>t+x.s.tot,0)))}</span></div>`+owe.map(x=>`<button type="button" class="ivr${x.o?' od':''}" data-ivg="${esc(x.v.id)}"><span><b>${esc(x.p.name)}</b><small>Invoice ${esc(x.v.no)} · <em>${x.o?`${x.o} day${x.o===1?'':'s'} late`:'due '+ivShort(x.s.due)}</em></small></span><strong>${usd(x.s.tot)}</strong>${IVGO}</button>`).join('');
   $('ivBody').innerHTML=h+'<div style="height:18px"></div>'; $('ivBody').scrollTop=y; const on=$('ivBar').querySelector('.on'); if(on)on.scrollIntoView({block:'nearest',inline:'nearest'}) }
 const ivLocked=()=>toast('It’s marked as sent. Tap Edit again to change it',2600);
-$('ivBar').onclick=e=>{const b=e.target.closest('[data-is]'); if(b){if(b.dataset.is==='+')return ivAct('new'); if(b.dataset.is===ivCur().id)return ivOpen('inv'); ivSel=b.dataset.is; renderInv(); $('ivBody').scrollTop=0}};
+$('ivBar').onclick=e=>{const b=e.target.closest('[data-is]'); if(b){if(b.dataset.is==='+')return ivAct('new'); if(b.dataset.is==='*'){ivA={q:'',f:'all',y:0}; return ivOpen('all')} if(b.dataset.is===ivCur().id)return ivOpen('inv'); ivSel=b.dataset.is; renderInv(); $('ivBody').scrollTop=0}};
 /* swipe a line left to reveal Delete (same feel as NOTES and EQ) */
 var ivSw=null, ivSwAt=0;
 { const nb=$('ivBody'); let st=null; const shut=()=>{if(ivSw){setSw(ivSw,0);ivSw=null}};
@@ -10363,7 +10457,7 @@ $('ivBody').onclick=e=>{ const v=ivCur(), lock=!!ivSnap(v); let b;
   if(b=e.target.closest('[data-ivdel]'))return ivDrop(b.dataset.ivdel,b.dataset.id);
   if(Date.now()-ivSwAt<350)return; if(ivSw){setSw(ivSw,0); ivSw=null; return}
   if(b=e.target.closest('[data-ivdn]'))return ivOpen('dnote',b.dataset.ivdn);
-  if(b=e.target.closest('[data-ivg]')){const x=ivAll().find(x=>x.v.id===b.dataset.ivg); if(!x)return; cur=x.p.id; store.set(CUR,cur); render(); ivSel=x.v.id; renderTime(); $('ivBody').scrollTop=0; return toast(x.p.name)}
+  if(b=e.target.closest('[data-ivg]')){return ivGo(b.dataset.ivg)}
   if(b=e.target.closest('[data-iva]'))return ivAct(b.dataset.iva);
   if(b=e.target.closest('[data-iv]'))return lock?ivLocked():ivOpen(b.dataset.iv);
   if(b=e.target.closest('[data-ivl]'))return ivOpen('line',b.dataset.ivl);
@@ -10371,6 +10465,17 @@ $('ivBody').onclick=e=>{ const v=ivCur(), lock=!!ivSnap(v); let b;
   if(b=e.target.closest('[data-dq]')){const w=ivReal(), id=b.closest('[data-ld]').dataset.ld; w.labs=syClone(ivLabs(w)); const l=w.labs.find(x=>x.id===id); if(!l)return; l.q=String(ivStep(tNum(l.q)||1,+b.dataset.dq)); save(); return renderInv()}
   if(b=e.target.closest('[data-ivn]'))return ivOpen('labor1',b.dataset.ivn);
   if(b=e.target.closest('[data-ivd]')){ if(lock)return ivLocked(); const w=ivReal(), id=b.dataset.ivd, s=w.skip||[]; w.skip=s.includes(id)?s.filter(x=>x!==id):[...s,id]; save(); renderInv() } };
+/* go to an invoice on any job. One from a deleted job opens in the sheet */
+function ivGo(id){ const x=ivAll().find(x=>x.v.id===id); if(!x)return; if(x.p.gone)return ivOpen('old',id); if(ivS)ivShut(); const was=cur; cur=x.p.id; store.set(CUR,cur); render(); ivSel=id; renderTime(); $('ivBody').scrollTop=0; if(was!==cur)toast(x.p.name) }
+/* All invoices: every job's, newest first, by year. ivA = what's searched for, which ones (all, owed, paid) and how far down the list was. Paid goes by the date it was paid */
+var ivA={q:'',f:'all',y:0};
+const ivStat=(v,b)=>v.paid?'Paid '+ivShort(v.paid):!v.sent?'Draft':ivOver(v)?`${ivOver(v)} day${ivOver(v)===1?'':'s'} late`:'Due '+ivShort(b.due);
+const ivARows=()=>ivAll().map(x=>({...x,b:ivAt(x)})).filter(x=>x.b?x.v.sent||!x.p.gone||x.b.tot:x.v.sent);
+function ivADraw(){ const box=$('ivAl'); if(!box)return; const f=ivA.f, w=slug(ivA.q).split('-').filter(Boolean), day=x=>f==='paid'?x.v.paid:x.b.date, all=ivARows().filter(x=>x.b);
+  const L=all.filter(({v})=>f==='all'||(f==='paid'?v.paid:v.sent&&!v.paid)).filter(x=>{const h='-'+slug([x.b.job||x.p.name,x.p.name,x.v.no,x.b.to.c,x.b.to.n,x.b.po].filter(Boolean).join(' ')); return w.every(k=>h.includes(k.length>2?k:'-'+k))}).sort((a,c)=>String(day(c)).localeCompare(String(day(a)))||(c.v.at||0)-(a.v.at||0));
+  const sum=L=>c2(L.reduce((t,x)=>t+(x.v.sent?x.b.tot:0),0)), wd={all:'billed',owed:'owed',paid:'paid'}[f], Y=new Map(); L.forEach(x=>{const y=String(day(x)).slice(0,4); if(!Y.has(y))Y.set(y,[]); Y.get(y).push(x)});
+  box.innerHTML=[...Y].map(([y,A])=>`<div class="cat" style="--k:var(--c-time)"><i></i>${esc(y)} <span>${usd(sum(A))} ${wd}</span></div>`+A.map(x=>`<button type="button" class="ivr${ivOver(x.v)?' od':''}" data-ivg="${esc(x.v.id)}"><span><b>${esc(x.p.name)}</b><small>${esc([x.v.no,x.b.to.c||x.b.to.n].filter(Boolean).join(' · '))}</small></span><span class="ivam"><strong>${usd(x.b.tot)}</strong><small${x.v.paid?' class="pd"':''}><em>${ivStat(x.v,x.b)}</em></small></span>${IVGO}</button>`).join('')).join('')
+    ||`<div class="tnote" style="text-align:center;margin:18px 0">${w.length?'Nothing matches that.':f==='owed'?'Nothing owed to you right now.':f==='paid'?'Nothing marked as paid yet.':'No invoices yet.'}</div>` }
 /* who it's from and to have to be there before it goes out */
 function ivReady(v){const b=ivBuild(v); if(!b.tot){toast('Nothing on this invoice yet');return null}
   if(!b.from.n&&!b.from.c){toast('Add your details first');if(!v.sent)ivOpen('me');return null} if(!b.to.n&&!b.to.c){toast('Add who it’s going to first');if(!v.sent)ivOpen('to');return null} return b}
@@ -10411,12 +10516,17 @@ async function ivSend(){ const S=ivS, v=ivSv(), E=S.em; if(E.busy)return; const 
     if(!await deliverPDF(f.bytes,f.name))return; const a=document.createElement('a'); a.href=ivMailto(E); document.body.appendChild(a); a.click(); a.remove(); done('mail')
   }finally{E.busy=false} }
 const ivKit=()=>{const a=ivMe.filter(x=>String(x.id).startsWith('k:')).sort((x,y)=>(y.at||0)-(x.at||0)); return [...a,...[['Kit rental','day'],['Box rental','day'],['Expendables','each'],['Mileage','each'],['Parking','each'],['Gas','each']].filter(([n])=>!a.some(x=>slug(x.n)===slug(n))).map(([n,per])=>({n,per}))].slice(0,12)};
-function ivOpen(m,id){ blurAll(); const was=ivCur().id, v=m==='me'?ivCur():ivReal(); let fresh=m!=='me'&&was==='new'?JSON.stringify(v):'';
+function ivOpen(m,id){ blurAll(); const was=ivCur().id, own=m==='me'||m==='all'||m==='old', v=own?ivCur():ivReal(); let fresh=!own&&was==='new'?JSON.stringify(v):'';
   if(m==='labor1'){ v.labs=syClone(ivLabs(v)); let l; if(id==='new')v.labs.push(l={id:nid(),n:'',p:'',q:'1'}); else l=v.labs.find(x=>x.id===id); if(!l)return; if(fresh&&id!=='new')fresh=JSON.stringify(v); id=l.id; save() }
   if(m==='line'){ if(ivSnap(v))return ivLocked(); let l; if(id==='new'){l={id:nid(),n:'',p:'',per:'day'}; (v.add=v.add||[]).push(l)} else l=(v.add||[]).find(x=>x.id===id); if(!l)return; id=l.id }
-  ivS={m,id,v:v.id,fresh}; if(m==='email')ivS.em=ivMail(ivBuild(v),ivOver(v)); ivDraw(); document.body.classList.add('ivsh'); setTimeout(()=>{fitH();$('ivSh').scrollTop=0},60) }
+  const back=m==='old'&&!!ivS&&ivS.m==='all'; ivS={m,id,v:v.id,fresh,back}; if(m==='email')ivS.em=ivMail(ivBuild(v),ivOver(v)); ivDraw(); document.body.classList.add('ivsh'); setTimeout(()=>{fitH();$('ivSh').scrollTop=m==='all'?ivA.y:0},60) }
 const ivSv=()=>ivL().find(x=>x.id===ivS.v), ivLn=()=>((ivSv()||{})[ivS.m==='labor1'?'labs':'add']||[]).find(x=>x.id===ivS.id), ivIsLn=()=>ivS.m==='line'||ivS.m==='labor1';
 function ivDraw(){ if(!ivS)return; const m=ivS.m, M=ivM(), v=ivSv()||{}, t=v.to||{}; let h='';
+  if(m==='all'){const n=ivARows(), od=n.filter(x=>x.b&&x.v.sent&&!x.v.paid).length; h='<h2>All invoices</h2>'+(n.length>6?`<input class="svin" id="ivAq" type="search" value="${esc(ivA.q)}" placeholder="Search job, client or number" aria-label="Search invoices" autocomplete="off" autocapitalize="off" enterkeyhint="search" style="margin-bottom:10px">`:'')+`<div class="seg3">${[['all','All'],['owed','Owed'+(od?' '+od:'')],['paid','Paid']].map(([k,t])=>`<button type="button" data-af="${k}" class="${ivA.f===k?'on':''}">${t}</button>`).join('')}</div><div id="ivAl"></div>`}
+  if(m==='old'){const x=ivAll().find(x=>x.v.id===ivS.id), b=x&&ivAt(x); if(!b)return; const o=x.v, od=ivOver(o), L=[...(b.days||[]).map(l=>[l.n,`${+l.q} ${l.u} x ${usd(l.r)}`,l.a,l.note]),...(b.lab||[]).map(d=>[d.date?fmtDay(d.date):'No date',d.L.map(q=>q.t).join(' + '),d.a,d.note]),...(b.kit||[]).map(l=>[l.n,`${+l.q}${l.u?' '+l.u:''} x ${usd(l.r)}`,l.a,l.note])];
+    h=`<div class="ivtop${o.paid?' pd':od?' od':''}"><div><small>Invoice ${esc(o.no)}</small><b>${usd(b.tot)}</b></div><em>${ivStat(o,b)}</em></div><div class="ivr"><span><small>Job, deleted</small><b>${esc(b.job)}</b></span></div><div class="ivr"><span><small>Bill to</small><b>${esc(b.to.c||b.to.n||'No one yet')}</b></span></div>`
+     +L.map(([n,s,a,t])=>`<div class="ivr"><span><b>${esc(n)}</b><small>${esc(s)}</small>${t?`<em class="ivnt">${esc(t)}</em>`:''}</span><strong>${usd(a)}</strong></div>`).join('')
+     +`<div class="ivtwo"><button type="button" class="big back2" data-old="pdf">Save PDF</button><button type="button" class="big ${!o.sent||!o.paid?'save':'back2'}" data-old="${!o.sent?'sent':o.paid?'unpaid':'paid'}">${!o.sent?'Mark as sent':o.paid?'Not paid yet':'Mark as paid'}</button></div><div class="idel" style="margin-top:14px"><button type="button" class="big del" data-old="del">Delete invoice</button></div>`}
   if(m==='me')h='<h2>From: your details</h2>'+ivF('n','Your name',M.n,{ac:'name'})+ivF('c','Company, if you bill as one',M.c)+ivF('a','Address',M.a,{ta:1})+`<div class="iv2">${ivF('ph','Phone',M.ph,{type:'tel',ac:'tel'})}${ivF('e','Email',M.e,{type:'email',cap:'off',ac:'email'})}</div>`+'<div class="tnote">Saved for every invoice, and backed up with the rest of your app.</div>'+ivF('pay','How to pay you',ivPay(),{ta:1,ph:'ACH, Zelle, or where to mail a check'})+'<div class="tnote">Prints at the bottom of the PDF. It stays on this device only: it isn’t backed up or in Export, so type it once on each device you invoice from.</div>';
   if(m==='to'){const C=ivS.C=ivClients().filter(c=>slug((c.c||'')+' '+(c.n||''))!==slug((t.c||'')+' '+(t.n||''))); ivS.q=''; ivS.allc=false; h='<h2>Bill to</h2>'+(C.length>8?`<input class="svin" id="ivCq" type="search" placeholder="Search ${C.length} clients" aria-label="Search clients" autocomplete="off" autocapitalize="off" enterkeyhint="search" style="margin-bottom:10px">`:'')+'<div id="ivCl"></div>'+ivF('c','Company',t.c)+ivF('n','Contact',t.n)+ivF('e','Email',t.e,{type:'email',cap:'off'})+ivF('a','Address',t.a,{ta:1})}
   if(m==='info')h='<h2>Number, date and terms</h2><div class="iv2">'+ivF('no','Invoice number',v.no,{max:24,cap:'characters'})+ivF('date','Date',v.date||ivToday(),{type:'date'})+'</div><h2>Payment due</h2><div class="seg3 seg4" data-seg="terms">'+['0','15','30','45'].map(x=>`<button type="button" data-v="${x}" class="${(v.terms||'30')===x?'on':''}">${x==='0'?'On receipt':'Net '+x}</button>`).join('')+'</div>'+ivF('po','PO or job number, if they gave you one',v.po,{max:40,cap:'characters'});
@@ -10433,7 +10543,7 @@ function ivDraw(){ if(!ivS)return; const m=ivS.m, M=ivM(), v=ivSv()||{}, t=v.to|
   const QR='<div class="qrow"><button type="button" class="qb" data-qs="-1" aria-label="Fewer">−</button><input class="qv" id="ivQ" type="text" inputmode="decimal" enterkeyhint="done" maxlength="7" aria-label="How many" autocomplete="off"><button type="button" class="qb p" data-qs="1" aria-label="More">+</button></div><div class="tnote" id="ivQn" style="text-align:center"></div><div id="ivTot"></div><div class="idel"><button type="button" class="big del" data-ivx="line">Remove line</button></div>';
   if(m==='labor1'){const l=ivLn(); if(!l)return; const W=ivDept(v,()=>ivWho(v)), d=ivDays(v,ivTaken(v)).find(x=>x.id===l.id); h='<h2>Labor: flat days</h2>'+`<div class="ntags">${['Daily','Prep','Travel'].map(x=>W.role+' '+x+' Rate').map(x=>`<button type="button" class="tchip" data-ln="${esc(x)}">${esc(x)}</button>`).join('')}</div>`+ivF('n','What is it',l.n,{ph:esc(W.role)+' Daily Rate'})+ivF('p','Rate for a day',l.p,{ph:d&&d.r&&!tNum(l.p)?'$'+money0(d.r):'$',im:'decimal',max:10})+'<h2>Days</h2>'+QR.replace('<div class="idel">',x=>LN(l)+x)}
   if(m==='line'){const l=ivLn(); if(!l)return; h='<h2>Kit and extras</h2>'+ivChips(ivKit().map(k=>k.n+(k.p?' · $'+money0(+k.p):'')),'kt')+ivF('n','What is it',l.n)+ivF('p','Price',l.p,{ph:'$',im:'decimal',max:10})+`<div class="seg3 seg2" data-seg="per"><button type="button" data-v="day" class="${l.per==='day'?'on':''}">By the day</button><button type="button" data-v="each" class="${l.per!=='day'?'on':''}">By quantity</button></div>`+QR.replace('<div class="idel">',x=>LN(l)+x)}
-  $('ivSh').innerHTML=h; $('ivDone').textContent=m!=='email'||(ivS.em.done&&ivSnap(v))?'Done':ivS.em.done==='share'?'Yes, mark as sent':ivS.em.done?'Mark as sent':{share:'Choose your email app',mail:'Open my email',copy:'Save PDF and copy message'}[ivVia()]; if(m==='to')ivClDraw(); ivPaint() }
+  $('ivSh').innerHTML=h; if(m==='all')ivADraw(); $('ivDone').textContent=ivS.back?'Back to all invoices':m!=='email'||(ivS.em.done&&ivSnap(v))?'Done':ivS.em.done==='share'?'Yes, mark as sent':ivS.em.done?'Mark as sent':{share:'Choose your email app',mail:'Open my email',copy:'Save PDF and copy message'}[ivVia()]; if(m==='to')ivClDraw(); ivPaint() }
 function ivPaint(){ if(!ivS)return; const v=ivSv();
   if(ivS.m==='line'){const l=ivLn(); if(!l)return; const n=ivBuild(v).nd, q=ivQ(l,n); if(document.activeElement!==$('ivQ'))$('ivQ').value=q; $('ivQn').textContent=l.per==='day'&&!tNum(l.q)?`Follows the days on this invoice (${n})`:''; $('ivTot').textContent=tNum(l.p)?`${q} x ${usd(tNum(l.p))} = ${usd(c2(q*tNum(l.p)))}`:''}
   if(ivS.m==='labor1'){const d=ivDays(v,ivTaken(v)).find(x=>x.id===ivS.id); if(!d)return; if(document.activeElement!==$('ivQ'))$('ivQ').value=+d.q; $('ivTot').textContent=d.r?`${+d.q} x ${usd(d.r)} = ${usd(d.a)}`:''}
@@ -10441,6 +10551,7 @@ function ivPaint(){ if(!ivS)return; const v=ivSv();
 $('ivSh').addEventListener('input',e=>{ const i=e.target; if(!ivS)return; const v=ivSv(), l=ivIsLn()&&ivLn(), put=(o,k,x)=>{if(x)o[k]=x; else delete o[k]};
   if(i.id==='ivQ'&&l){i.value=i.value.replace(/[^\d.]/g,''); put(l,'q',tNum(i.value)?i.value:''); save(); return ivPaint()}
   if(i.id==='ivCq'){ivS.q=i.value; return ivClDraw()}
+  if(i.id==='ivAq'){ivA.q=i.value; return ivADraw()}
   const k=i.dataset.f; if(!k)return; let x=i.value.trim(); if(k==='day'||k==='p')x=x.replace(/[^\d.]/g,'');
   if(ivS.m==='me')return k==='pay'?store.set(IVPAY,x):ivSetM(k,x); if(!v)return;
   if(ivS.m==='email'){ivS.em[k]=k==='m'?i.value:x; if(k!=='to'||ivSnap(v))return; v.to=v.to||{}; put(v.to,'e',x); return save()}
@@ -10450,6 +10561,13 @@ $('ivSh').addEventListener('input',e=>{ const i=e.target; if(!ivS)return; const 
 $('ivSh').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('input')){e.preventDefault();e.target.blur()}});
 $('ivSh').addEventListener('focusin',e=>{if(e.target.id==='ivQ')setTimeout(()=>{try{e.target.select()}catch(x){}},0)}); $('ivSh').addEventListener('focusout',e=>{if(e.target.id==='ivQ')setTimeout(ivPaint,0)});
 $('ivSh').addEventListener('click',e=>{ if(!ivS)return; const v=ivSv(), l=ivIsLn()&&ivLn(); let b;
+  if(b=e.target.closest('[data-af]')){ivA.f=b.dataset.af; $('ivSh').querySelectorAll('[data-af]').forEach(x=>x.classList.toggle('on',x===b)); return ivADraw()}
+  if(b=e.target.closest('[data-ivg]')){ivA.y=$('ivSh').scrollTop; return ivGo(b.dataset.ivg)}
+  if(b=e.target.closest('[data-old]')){ const x=ivAll().find(x=>x.v.id===ivS.id), a=b.dataset.old, o=x&&x.v; if(!o)return; const j=x.p.id;
+    if(a==='pdf'){const f=ivFile(ivAt(x)); return f&&deliverPDF(f.bytes,f.name)}
+    if(a==='del')return arm(b,'Delete invoice',()=>{const A=ivArr(j), i=A.indexOf(o), back=ivS.back; A.splice(i,1); save(); if(back)ivOpen('all'); else ivShut(); gUndoShow('Deleted invoice '+o.no,()=>{const A=ivArr(j); A.splice(Math.min(i,A.length),0,o); save(); if(ivS&&ivS.m==='all')ivDraw(); else if(!$('time').hidden)renderTime()})});
+    if(a==='sent'){o.sent=ivToday(); toast('Sent')} else if(a==='paid'){o.paid=ivToday(); toast('Paid')} else delete o.paid;
+    save(); ivDraw(); ivTabs(); if(a!=='unpaid')coinInv(a,o,j); return }
   if(b=e.target.closest('[data-cp]')){const k=b.dataset.cp; return copyOut(b,ivS.em[k],{to:'Address',s:'Subject',m:'Message'}[k]+' copied')}
   if((b=e.target.closest('[data-ln]'))&&l){l.n=b.dataset.ln; save(); return ivDraw()}
   if((b=e.target.closest('[data-qs]'))&&l&&ivS.m==='labor1'){l.q=String(+ivStep(tNum(l.q)||1,+b.dataset.qs).toFixed(2)); save(); $('ivQ').blur(); return ivPaint()}
@@ -10461,14 +10579,14 @@ $('ivSh').addEventListener('click',e=>{ if(!ivS)return; const v=ivSv(), l=ivIsLn
   if((b=e.target.closest('[data-ivx]'))&&v){ const x=b.dataset.ivx; if(x==='no'){if(ivS.em.pin){delete v.date; save()} return closeIv()}
     if(x==='clr'){const q=ivBuild(v); if(!q.lab.length&&!q.days.length&&!(v.add||[]).length&&!q.note)return toast('This invoice is already empty'); return arm(b,'Clear invoice',()=>{ivS.fresh=''; ivSel=v.id; ivShut(); gClear('inv')})}
     if(x==='line')return arm(b,'Remove line',()=>{const id=ivS.id, k=ivS.m==='labor1'?'labs':'add', A=v[k], i=A.indexOf(l); v[k]=A.filter(x=>x.id!==id); save(); ivShut(); delUndo('Removed '+(l.n||'line'),()=>{const w=ivL().find(x=>x.id===v.id)||v; return w[k]=w[k]||[]},l,i,renderTime)});
-    arm(b,'Delete invoice',()=>{const p=P(), i=p.invs.indexOf(v); p.invs=p.invs.filter(x=>x!==v); if(!p.invs.length)delete p.invs; ivSel=null; save(); ivShut(); delUndo('Deleted invoice '+v.no,()=>{const q=P(); return q.invs=q.invs||[]},v,i,()=>{ivSel=v.id; renderTime()})}) } });
+    arm(b,'Delete invoice',()=>{const A=ivArr(P().id), i=A.indexOf(v); if(i>=0)A.splice(i,1); ivSel=null; save(); ivShut(); delUndo('Deleted invoice '+v.no,()=>ivArr(P().id),v,i,()=>{ivSel=v.id; renderTime()})}) } });
 function ivShut(){ clearTimeout(ivShut.t); blurAll(); document.body.classList.remove('ivsh'); ivS=null; if(!$('time').hidden)renderTime() }
 function closeIv(){ if(!document.body.classList.contains('ivsh'))return; const v=ivSv(), l=ivS.m==='line'&&ivLn();
   if(l&&!l.n&&!tNum(l.p)&&!l.note){v.add=v.add.filter(x=>x!==l); save()}
   else if(l&&l.n&&tNum(l.p)){const id='k:'+slug(l.n), o=ivMe.find(x=>x.id===id), n={id,n:l.n,p:l.p,per:l.per,at:Date.now()}; if(!o||o.p!==n.p||o.per!==n.per||o.n!==n.n){ivMe=ivMe.filter(x=>x!==o).concat(n); const K=ivMe.filter(x=>String(x.id).startsWith('k:')).sort((a,b)=>(b.at||0)-(a.at||0)).slice(12); ivMe=ivMe.filter(x=>!K.includes(x)); saveIvMe()}}
-  if(v&&ivS.fresh&&JSON.stringify(v)===ivS.fresh){const p=P(); p.invs=p.invs.filter(x=>x!==v); if(!p.invs.length)delete p.invs; ivSel=null; save()}   /* only looked, typed nothing: no invoice is left behind */
+  if(v&&ivS.fresh&&JSON.stringify(v)===ivS.fresh){const A=ivArr(P().id), i=A.indexOf(v); if(i>=0)A.splice(i,1); ivSel=null; save()}   /* only looked, typed nothing: no invoice is left behind */
   ivShut() }
-$('ivDone').onclick=()=>{if(!ivS||ivS.m!=='email')return closeIv(); if(!ivS.em.done)return ivSend(); if(ivSnap(ivSv()))return closeIv(); const id=ivS.v; ivShut(); ivSel=id; ivAct('sent')};
+$('ivDone').onclick=()=>{if(ivS&&ivS.back)return ivOpen('all'); if(!ivS||ivS.m!=='email')return closeIv(); if(!ivS.em.done)return ivSend(); if(ivSnap(ivSv()))return closeIv(); const id=ivS.v; ivShut(); ivSel=id; ivAct('sent')};
 
 const ivWhat=(d,x)=>x.u?x.t:`${d.role}, ${x.t}`;
 function ivText(b){ const lines=t=>String(t||'').split('\n').map(s=>s.trim()).filter(Boolean), o=['INVOICE '+b.no,'Date: '+ivDate(b.date),'Due: '+ivDate(b.due)+' ('+ivTerm(b.terms)+')']; if(b.po)o.push('PO / job number: '+b.po);
@@ -10499,7 +10617,7 @@ function ivPDF(b){
   return doc.finish(b.job+' - Invoice '+b.no) }
 function ivCopy(){const b=ivReady(ivCur()); if(b)copyOut($('tCopy'),ivText(b),'Copied invoice')}
 function ivPdf(){ let v=ivCur(); if(!ivReady(v))return; if(!ivSnap(v)){v=ivReal(); save(); renderInv()} const f=ivFile(ivBuild(v)); if(f)deliverPDF(f.bytes,f.name) }
-function ivFile(b){ try{return {bytes:ivPDF(b),name:projFile('Invoice '+String(b.no).replace(/[^\w\-]+/g,'-'))}}catch(err){console.error(err);toast('Could not build the PDF');return null} }
+function ivFile(b){ try{return {bytes:ivPDF(b),name:(fileSafe(b.job)||'Project')+' - Invoice '+String(b.no).replace(/[^\w\-]+/g,'-')+'.pdf'}}catch(err){console.error(err);toast('Could not build the PDF');return null} }
 
 /* =====================================================================
    EXPNDBLS — the expendables order: search with shorthand, add quantities, grouped by category.
@@ -12340,7 +12458,7 @@ function coinInv(a,v,pid=P().id){ const k=pid+'|iv:'+a+':'+v.id, r=payNow('inv'+
 function coinWaiting(){
   const today=dkey(new Date()); let ch=false, sum=0, n=0; const more=[];
   Object.keys(G.p).sort((a,b)=>a.split('|')[1]<b.split('|')[1]?-1:1).forEach(k=>{const [j,date]=k.split('|');
-    if(date.startsWith('iv:')){const [,a,id]=date.split(':'), q=projects.find(x=>String(x.id)===j), v=q&&(q.invs||[]).find(x=>x.id===id); if(!v){if(q){delete G.p[k];ch=true} return}
+    if(date.startsWith('iv:')){const [,a,id]=date.split(':'), q=projects.find(x=>String(x.id)===j), v=q&&ivOf(q.id).find(x=>x.id===id); if(!v){if(q){delete G.p[k];ch=true} return}
       if(!v[a])return; const r=payNow('inv'+a,{pid:q.id,item:id}); if(!r.held){delete G.p[k];ch=true} more.push(...r.got); return}
     if(date>today)return;
     const p=projects.find(x=>String(x.id)===j), d=p&&p.time&&Array.isArray(p.time.days)&&p.time.days.find(x=>x.date===date&&dayDone(x));
