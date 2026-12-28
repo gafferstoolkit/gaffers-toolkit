@@ -107,6 +107,7 @@
   .chev svg{width:20px;height:20px;stroke:var(--text);fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 
   /* job dates */
+  .acts #shBtn{background:var(--grad);border-color:transparent;color:#fff} @media (max-width:350px){.acts #shBtn,.acts #joinBtn{font-size:14.5px!important;width:auto;padding:0 12px!important} .acts #shBtn svg{display:none}} .bkb{display:grid;grid-template-columns:1fr 1fr;gap:10px} .bkb .tbtn{width:100%;justify-content:center} #bkRow{margin-top:20px}
   .dates{margin-top:16px}
   .dhead{display:flex;justify-content:space-between;align-items:center;margin:0 4px 8px}
   .dhead .label{margin:0}
@@ -151,7 +152,9 @@
   /* menu labels: tinted toward the tile's own colour + a soft glow of that tint, so they sit in the tile instead of on it */
   .tile .t{font-size:24px;min-width:0;font-weight:700;letter-spacing:.04em;line-height:1.1;white-space:nowrap;
     color:color-mix(in srgb,var(--c) var(--name-tint),#fff);text-shadow:0 0 var(--name-glow) color-mix(in srgb,var(--c) 70%,transparent),0 0 2px color-mix(in srgb,var(--c) 40%,transparent)}
-  .tile.lighting{--c:var(--c-lighting)} .tile.patch{--c:var(--c-patch)} .tile.crew{--c:var(--c-crew)} .tile.load{--c:var(--c-load)} .tile.notes{--c:var(--c-notes)} .tile.time{--c:var(--c-time)}
+  .tile.lighting{--c:var(--c-lighting)} .tile.patch{--c:#3dffa8} .tile.crew{--c:var(--c-crew)} .tile.load{--c:var(--c-load)} .tile.notes{--c:var(--c-patch)} .tile.time{--c:var(--c-time)}
+  /* NOTES is pink and PATCH green (they traded, Dec 27, 2026), so no two buttons side by side or stacked look alike. Elsewhere --c-notes stays the green that means good or paid */
+  #notes,#noteSheet,#locSheet{--c-notes:var(--c-patch)}
   .tile.exp{--c:var(--c-exp)} .tile.metrics{--c:var(--c-metrics)}
 
   /* ---------- LIGHTING LIST ---------- */
@@ -386,9 +389,9 @@
     padding:10px 18px max(env(safe-area-inset-bottom),20px);transform:translateY(105%);
     transition:transform .28s cubic-bezier(.2,.8,.2,1);max-height:86%;max-height:calc(var(--appH,100%)*.86);display:flex;flex-direction:column}
   body.open #scrim,body.itemsh #scrim,body.rdx #scrim,body.crewsh #scrim,body.cats #scrim,body.bgs #scrim,body.savecat #scrim,
-  body.lssh #scrim,body.nsh #scrim,body.lsh #scrim,body.dsh #scrim,body.rsh #scrim,body.gbk #scrim,body.gel #scrim,body.ldsh #scrim,body.amsh #scrim,body.ivsh #scrim{opacity:1;pointer-events:auto}
+  body.lssh #scrim,body.nsh #scrim,body.lsh #scrim,body.dsh #scrim,body.rsh #scrim,body.gbk #scrim,body.gel #scrim,body.ldsh #scrim,body.amsh #scrim,body.ivsh #scrim,body.shsh #scrim{opacity:1;pointer-events:auto}
   body.open #sheet,body.itemsh #itemSheet,body.rdx #rdxSheet,body.crewsh #csSheet,body.cats #catSheet,body.bgs #bgSheet,body.savecat #saveSheet,
-  body.lssh #lstSheet,body.nsh #noteSheet,body.lsh #locSheet,body.dsh #daySheet,body.rsh #rulesSheet,body.gbk #gbSheet,body.gel #gelSheet,body.ldsh #ldSheet,body.amsh #amSheet,body.ivsh #ivSheet{transform:none}
+  body.lssh #lstSheet,body.nsh #noteSheet,body.lsh #locSheet,body.dsh #daySheet,body.rsh #rulesSheet,body.gbk #gbSheet,body.gel #gelSheet,body.ldsh #ldSheet,body.amsh #amSheet,body.ivsh #ivSheet,body.shsh #shSheet{transform:none}
   .grab{width:40px;height:5px;border-radius:3px;background:var(--card-hi);margin:0 auto 16px;flex:none}
   .sheet h2{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--lbl);text-shadow:var(--lbl-glow);font-weight:700;margin:0 4px 12px}
   .list{overflow-y:auto;display:flex;flex-direction:column;gap:8px;min-height:0;max-height:calc(var(--appH,100vh)*.86 - 260px);-webkit-overflow-scrolling:touch;touch-action:none;overscroll-behavior-y:contain}
@@ -1385,6 +1388,10 @@
   #ivBody .seg3{margin:0 0 9px} .ivn{position:relative;display:block;padding:0} .ivnm{display:block;width:100%;text-align:left;padding:11px 16px 9px 18px} .ivnm>span{display:flex;align-items:baseline;gap:10px} .ivnm b{flex:1;min-width:0} .ivnm strong{flex:none;font-size:17px;font-weight:700;font-variant-numeric:tabular-nums} .ivnm small{font-size:15px;height:42px;line-height:42px;margin-top:5px;padding-right:140px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .ivst{position:absolute;right:9px;bottom:9px;display:flex;align-items:center;gap:4px} .ivst button{width:42px;height:42px;border-radius:50%;background:var(--card-hi);font-size:23px;line-height:1;display:grid;place-items:center} .ivst button:disabled{opacity:.35} .ivst .p{background:var(--grad)} .ivst i{font-style:normal;min-width:36px;text-align:center;font-size:19px;font-weight:700;font-variant-numeric:tabular-nums}
   .ivr>.ivam{flex:none;text-align:right} .ivam strong{display:block;font-size:17px;font-weight:700;font-variant-numeric:tabular-nums} .ivam .pd{color:var(--c-notes)} #ivSh .cat span{margin-left:auto;color:var(--lbl-hi);letter-spacing:.02em;font-size:15px} .ivac{position:sticky;left:0;z-index:2;color:var(--lbl-hi)}
+  .shr{display:flex;align-items:center;gap:12px;min-height:60px;padding:9px 9px 9px 18px;margin-bottom:8px;border-radius:18px;background:var(--panel);border:1px solid var(--line)} .shr>span{flex:1;min-width:0} .shr b{display:block;font-size:16.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .shr small{display:block;font-size:13.5px;font-weight:600;color:var(--muted)}
+  .shx{flex:none;height:42px;padding:0 16px;border-radius:999px;background:var(--card-hi);font-size:14.5px;font-weight:700;color:var(--lbl-hi)} .shx.armed{background:#ff4d4d;color:#fff}
+  .shp{margin:0 4px 14px;font-size:15.5px;line-height:1.45;color:var(--lbl-hi)} .shcode{margin:4px 0 14px;padding:18px 8px;text-align:center;border-radius:18px;border:1px solid var(--line);background:var(--card);font-size:30px;font-weight:700;letter-spacing:.08em;font-variant-numeric:tabular-nums;-webkit-user-select:all;user-select:all}
+  #shSheet .big{margin-bottom:10px} #shSheet h2{margin-top:6px} #shIn{text-align:center;font-size:22px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;border-color:var(--line);height:60px} #shErr{color:#ff8f8f;font-weight:600}
   .ivsw{border-radius:18px} .ivsw .ivr{position:relative;margin:0;transition:transform .2s ease}
   .ivr .ivnt,.ivd .ivnt{display:block;font-style:normal;font-size:14px;font-weight:500;line-height:1.35;color:var(--lbl-hi);white-space:pre-wrap;overflow-wrap:anywhere;margin-top:3px}
   .ivnb{flex:none;align-self:stretch;width:50px;display:grid;place-items:center;border-left:1px solid var(--line)} .ivnb svg{width:18px;height:18px;stroke:var(--lbl);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round} .ivnb.on svg{stroke:var(--c-time)}
@@ -1423,6 +1430,7 @@
   #acctSheet p b{color:var(--text)}
   #acctSheet input{height:54px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--text);font:inherit;font-size:17px;padding:0 20px;outline:none;width:100%;-webkit-user-select:text;user-select:text}
   #acctSheet input:focus{border-color:var(--c-crew)}
+  #acctSheet [hidden]{display:none!important} #vIn .amsg:empty{display:none} #vNum{text-align:center;font-size:24px!important;font-weight:700;letter-spacing:.22em} #vNum::placeholder{font-size:17px;font-weight:400;letter-spacing:0}
   #acctSheet .abtn{height:54px;border-radius:999px;font-size:16px;font-weight:700;background:var(--panel);border:1.5px solid var(--line)}
   #acctSheet .abtn.go{background:var(--grad);border:0;color:#fff}
   #acctSheet .abtn:disabled{opacity:.55}
@@ -1438,7 +1446,97 @@
    Stands in for what the Claude viewer provides: claude.use('db') is Firestore, claude.use('user') is the signed-in person.
    The app's own cloud-copy code then works unchanged, saving to data/users/<uid>/... (private to that person by the Firestore rules). */
 window.GT_WEB=true;
-(function(){
+/* ===== the new server (gafferstoolkit.app and test.gafferstoolkit.app) =====
+   Which one is used goes by the web address: the same files run everywhere. There, sign-in is a code sent by email and everything is saved
+   through /v1 on the same address, following server/server-handoff.md. It answers the app's own sync the way Firestore does (doc, get, runTransaction),
+   with three extras: versions() lists every record's version, at() is the version last seen, live() listens for changes. */
+window.GT_V1=/(^|\.)gafferstoolkit\.app$/i.test(location.hostname);
+if(window.GT_V1)(function(){
+  const $=id=>document.getElementById(id), LS=localStorage, trouble=m=>Object.assign(new Error(m||'unavailable'),{code:'unavailable'});
+  const seen=new Map(), held=new Map(); let me=null, signedIn=null, es=null, esT=0; const userP=new Promise(r=>{signedIn=r});
+  try{me=JSON.parse(LS.getItem('gt.me')||'null')}catch(e){}
+
+  /* one request. Only a proper answer from the server itself counts as an answer; anything else (no signal, an error page on the way) is "try again later" */
+  async function api(method,path,body,match){
+    const h={}, c=new AbortController(), t=setTimeout(()=>c.abort(),body?120000:30000); let r, j=null;
+    if(body)h['Content-Type']='application/json'; if(match===null)h['If-None-Match']='*'; else if(match!==undefined)h['If-Match']='"'+match+'"';
+    try{ r=await fetch('/v1'+path,{method,headers:h,credentials:'same-origin',cache:'no-store',signal:c.signal,body:body?JSON.stringify(body):undefined});
+      if(/json/i.test(r.headers.get('content-type')||''))j=await r.json() }catch(e){throw trouble('offline')}finally{clearTimeout(t)}
+    if(r.ok&&j)return j;
+    const e=j&&typeof j.error==='string'?j.error:'';
+    if(!r.ok&&r.status<500&&e==='not_signed_in'){db.out=true; paint(); throw trouble('signed out')}
+    if(!e||r.ok||r.status>=500||(e==='slow_down'&&!/^\/auth/.test(path)))throw trouble('server '+r.status);
+    throw Object.assign(new Error(j.message||e),{code:e,body:j}) }
+
+  /* a record's place in the app's own terms -> on the server. A job is saved flat: what's in it, plus when (mt) and by which device (dev) it was last changed */
+  const at=path=>{const m=/^data\/users\/[^/]+\/(?:app\/(projects|invoices)\/(.+)|(\w+))$/.exec(path); return !m?null:m[1]==='projects'?{k:'job/'+m[2],u:'/jobs/'+m[2],id:m[2]}:m[1]?{k:'invoices/'+m[2],u:'/me/invoices/'+m[2]}:{k:m[3],u:'/me/'+m[3]}};
+  const inn=(a,d)=>{if(!a.id)return d; const {dev,...p}=d; p.id=a.id; return {p,ts:+p.mt||0,dev}}, out=(a,v)=>a.id?{...v.p,mt:v.ts,dev:v.dev}:v;
+  const snap=x=>({exists:!!x.d,gone:x.gone,data:()=>x.d,metadata:{}});
+  async function load(a){ let x; try{const j=await api('GET',a.u); x={v:j.version,d:inn(a,j.data)}}
+    catch(e){ if(e.code==='not_found')x={}; else if(a.id&&(e.code==='deleted'||e.code==='no_access'))x={gone:e.code}; else throw e }
+    held.set(a.k,x); if(x.v)seen.set(a.k,x.v); else seen.delete(a.k); return snap(x) }
+  const ref=path=>({path,get:()=>load(at(path)),collection:n=>({doc:i=>ref(path+'/'+n+'/'+i)})});
+  const db={ out:false, doc:ref, at:k=>seen.get(k),
+    /* read, compare, save in one step: the save names the version it started from, and the server refuses it if someone else got there first */
+    async runTransaction(fn){ for(let i=0;i<3;i++){ let op=null; const o=await fn({get:async r=>{const a=at(r.path); return held.has(a.k)?snap(held.get(a.k)):load(a)},set:(r,v)=>{op=[at(r.path),v]},delete:r=>{op=[at(r.path),null]}});
+        if(!op)return o; const [a,v]=op, x=held.get(a.k)||{};
+        try{ if(v){const d=JSON.parse(JSON.stringify(v)), j=await api('PUT',a.u,{device:v.dev,data:out(a,d)},x.v||null); held.set(a.k,{v:j.version,d}); seen.set(a.k,j.version)}
+          else{await api('DELETE',a.u,undefined,x.v); held.set(a.k,{gone:'deleted'}); seen.delete(a.k)} return o }
+        catch(e){ if(e.code==='version_conflict'&&e.body.data){held.set(a.k,{v:e.body.version,d:inn(a,e.body.data)}); continue}
+          if(/^(deleted|no_access|not_found|version_conflict)$/.test(e.code)){held.delete(a.k); return false} throw e } } return false },
+    /* everything this person can open. Asking who's signed in at the same moment makes sure nobody else has signed in here since, in another tab */
+    async versions(){ const [v,m]=await Promise.all([api('GET','/versions'),api('GET','/me')]); if(!Array.isArray(v.records))throw trouble(); if(!me||m.personId!==me.id){await adopt(m); throw trouble('someone else')}
+      held.clear(); return new Map(v.records.map(r=>[r.kind==='job'?'job/'+r.id:r.kind==='invoices'?'invoices/'+r.id:r.kind,{version:r.version,role:r.role}])) },
+    leave:id=>api('DELETE','/jobs/'+id+'/people/'+me.id),
+    /* the server says at once when something changed on another device. If the line drops, the browser calls back by itself; if it was refused, try again later */
+    live(){ if(es&&es.readyState!==2||db.out||!window.EventSource)return; clearTimeout(esT); es=new EventSource('/v1/changes');
+      es.onopen=()=>cloudSync();   /* catches up on anything missed while it was down */
+      es.onmessage=e=>{let n=null; try{n=JSON.parse(e.data)}catch(x){} if(n&&(!n.device||n.device!==SY.dev))cloudSync(true)};
+      es.onerror=()=>{if(es.readyState===2){clearTimeout(esT); esT=setTimeout(()=>{if(document.visibilityState==='visible')cloudSync(true)},60000)}} } };
+
+  /* a phone that was put away may hold on to a line that's long dead: start a new one (the app's own catch-up, right after this, does it) */
+  let away=0; document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')away=Date.now(); else if(es&&Date.now()-away>20000){es.close(); es=null}});
+
+  /* ---- who is signed in. gt.me = {id, email}: the sign-in itself is a cookie the page can't read, so this is what's shown, also with no signal.
+     gt.owner = whose jobs are on this device. Someone else signing in gets their own, and the first person's are put aside until they're back */
+  const MINE=['projects','current','invoices','rolodex','rolodexTs','catalogs','catalogsTs','myLights','myLightsTs','billing','billingTs','billingPay','game','gameTs','sync','jotPh','shared'].map(k=>'gt.'+k);
+  const reload=()=>{window.GT_SWAP=true; location.reload()};
+  async function adopt(m){ const id=m.personId, was=LS.getItem('gt.owner'), who=JSON.stringify({id,email:m.email||'',name:m.name||''});
+    if(was&&was!==id){ window.GT_SWAP=true; const box={}; MINE.forEach(k=>{const v=LS.getItem(k); if(v!==null)box[k]=v}); let back={}; try{back=JSON.parse(LS.getItem('gt.aside.'+id)||'{}')}catch(e){}
+      try{LS.setItem('gt.aside.'+was,JSON.stringify(box))}catch(e){ window.GT_SWAP=false; try{await api('POST','/auth/signout')}catch(x){} LS.removeItem('gt.me'); db.out=true; paint(); throw Object.assign(new Error(),{code:'no_room'}) }
+      MINE.forEach(k=>LS.removeItem(k)); Object.entries(back).forEach(([k,v])=>LS.setItem(k,v)); LS.removeItem('gt.aside.'+id) }
+    LS.setItem('gt.owner',id); LS.setItem('gt.me',who); if(window.GT_SWAP)return reload();
+    const same=me&&me.id===id; me=JSON.parse(who); db.out=false; paint(); if(same)cloudSync(true); else signedIn({id:async()=>id}) }
+  addEventListener('storage',e=>{if(e.key!=='gt.me')return; let n=null; try{n=JSON.parse(e.newValue||'null')}catch(x){} if((n&&n.id)!==(me&&me.id))reload()});   /* signed in or out in another tab */
+  if(me)signedIn({id:async()=>me.id}); else api('GET','/me').then(adopt).catch(()=>{db.out=false; paint()});   /* the phone forgot, the cookie didn't */
+  window.claude={use:n=>n==='db'?Promise.resolve(db):n==='user'?userP:Promise.resolve(null)};
+
+  /* ---- the sign-in sheet ---- */
+  const say=(t,ok)=>{const m=$('aMsg'); if(m){m.textContent=t||''; m.classList.toggle('ok',!!ok)}}, step=n=>{$('vMail').hidden=n!==1; $('vCode').hidden=n!==2; where()};
+  const where=()=>{const m=$('aMsg'), a=$('acctOut').hidden?$('aDone'):$('vCode').hidden?$('vSend'):$('vGo'); if(m&&m.nextElementSibling!==a)a.before(m)};   /* the message sits right under the box it's about, above the keyboard */
+  const ERR={bad_request:'That doesn’t look right. Check it and try again.',wrong_code:'That code is wrong or ran out. Check it, or send a new one.',slow_down:'Too many tries. Wait a few minutes and try again.',
+    unavailable:'No connection. Try again when you have signal.',no_room:'This device is full, so the jobs already on it can’t be put aside safely. Use Export first, then try again.'};
+  function paint(){ const b=$('acctBtn'), t=$('acctTxt'); if(!b)return; const on=!!me&&!db.out, s=window.GT_SYNC;
+    b.classList.toggle('on',on); t.innerHTML=''; if(on)t.append(s==='ok'?'Backed up · ':s==='wait'?'Not backed up yet, retrying · ':'Checking backup · ',Object.assign(document.createElement('b'),{textContent:me.email||'signed in'}));
+    else t.textContent=me?'Signed out · Sign in to back up':'Back up to the cloud · Sign in';
+    if($('acctOut')){$('acctOut').hidden=on; $('acctIn').hidden=!on; if(on)$('aWho').textContent=me.email||'your account'; if($('vMail'))where()} }
+  addEventListener('gtsync',paint);
+  const close=()=>{document.body.classList.remove('acct'); const a=document.activeElement; if(a&&a.blur)a.blur()};
+  let busy=false; async function run(fn){ if(busy)return; busy=true; say(''); document.querySelectorAll('#acctSheet .abtn').forEach(b=>{b.disabled=true}); try{await fn()}catch(e){say(ERR[e&&e.code]||'Something went wrong. Try again.')}
+    busy=false; document.querySelectorAll('#acctSheet .abtn').forEach(b=>{b.disabled=false}) }
+  document.addEventListener('DOMContentLoaded',()=>{
+    $('fbIn').remove(); $('vIn').hidden=false; document.querySelectorAll('.fbT').forEach(e=>e.remove()); document.querySelectorAll('.vT').forEach(e=>{e.hidden=false}); paint();
+    const mail=()=>$('vEmail').value.trim(), send=()=>run(async()=>{ if(!/^\S+@\S+\.\S+$/.test(mail()))return say('Type your email first.'); await api('POST','/auth/email/start',{email:mail()}); $('vTo').textContent=mail(); $('vNum').value=''; step(2); say('Code sent. It works for 10 minutes.',true); $('vNum').focus() });
+    const go=()=>run(async()=>{ const code=$('vNum').value.replace(/\D/g,''); if(code.length!==6)return say('The code is 6 digits.'); await api('POST','/auth/email/verify',{email:mail(),code}); await adopt(await api('GET','/me')); step(1); close(); if(typeof toast==='function')toast('Signed in') });
+    $('acctBtn').onclick=()=>{say(''); paint(); if(me&&!$('vEmail').value)$('vEmail').value=me.email||''; document.body.classList.add('acct')}; $('aDone').onclick=close; $('scrim').addEventListener('click',close);
+    if(typeof swipeClose==='function')swipeClose($('acctSheet'),'.sbody',close);
+    $('vSend').onclick=send; $('vAgain').onclick=send; $('vGo').onclick=go; $('vBack').onclick=()=>{say(''); step(1)};
+    $('vEmail').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault(); send()}}); $('vNum').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault(); go()}});
+    $('vNum').addEventListener('input',()=>{if($('vNum').value.replace(/\D/g,'').length===6)go()});
+    $('aOut').onclick=()=>run(async()=>{ try{await api('POST','/auth/signout')}catch(e){if(!db.out)throw e} LS.removeItem('gt.me'); reload() });
+  });
+})();
+else (function(){
   const CFG={
   "apiKey": "AIzaSyDKdI1kBlwXoxfXsp4a-fa7hUTwofeHfd0",
   "authDomain": "gaffers-toolkit.firebaseapp.com",
@@ -1498,9 +1596,9 @@ window.GT_WEB=true;
     $('aPass').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('aIn').click()}});
   });
 
-  /* works offline on set: the page and its scripts are kept on the phone */
-  if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 })();
+/* works offline on set: the page and its scripts are kept on the phone */
+if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 
 </script>
 </head>
@@ -1512,6 +1610,8 @@ window.GT_WEB=true;
     <button type="button" class="brand" id="aboutBtn" aria-label="About Gaffer's Toolkit, send feedback">Gaffer's<br><b>Toolkit<i class="bchev" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></i></b></button>
     <div class="acts">
       <button class="tbtn" id="sfxBtn" role="switch" aria-checked="false" aria-label="Sound effects"><svg viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="w" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/><path class="x" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
+      <button type="button" class="tbtn" id="shBtn" hidden><svg viewBox="0 0 24 24"><circle cx="9.5" cy="8" r="3.8"/><path d="M3 20c0-3.8 2.9-6 6.5-6s6.5 2.2 6.5 6M19 7v6M16 10h6"/></svg><span id="shBtnT">Share job</span></button>
+      <button type="button" class="tbtn" id="joinBtn" hidden>Join</button>
       <button class="tbtn" id="expBtn"><svg viewBox="0 0 24 24"><path d="M12 15V4M7 9l5-5 5 5M5 19h14"/></svg>Export</button>
       <button class="tbtn" id="impBtn"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 19h14"/></svg>Import</button>
     </div>
@@ -1540,33 +1640,33 @@ window.GT_WEB=true;
       <div class="ico"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></svg></div>
       <div class="t">EQ</div>
     </button>
-    <button class="tile patch" data-go="soon">
-      <div class="ico"><svg viewBox="0 0 24 24"><path d="M5 3v11.5M5 17.5V21M12 3v3.5M12 9.5V21M19 3v7.5M19 13.5V21"/><rect x="2.3" y="14.5" width="5.4" height="3" rx=".8"/><rect x="9.3" y="6.5" width="5.4" height="3" rx=".8"/><rect x="16.3" y="10.5" width="5.4" height="3" rx=".8"/></svg></div>
-      <div class="t">PATCH</div>
-    </button>
     <button class="tile crew" data-go="crew">
       <div class="ico"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></div>
       <div class="t">CREW</div>
-    </button>
-    <button class="tile load" data-go="amps">
-      <div class="ico"><svg viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></div>
-      <div class="t">AMPS</div>
-    </button>
-    <button class="tile notes" data-go="notes">
-      <div class="ico"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M9 8h6M9 12h6M9 16h3.5"/></svg></div>
-      <div class="t">NOTES</div>
-    </button>
-    <button class="tile time" data-go="time">
-      <div class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3.2 2"/></svg></div>
-      <div class="t">TIME</div>
     </button>
     <button class="tile exp" data-go="exp">
       <div class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg></div>
       <div class="t">EXPNDBLS</div>
     </button>
+    <button class="tile time" data-go="time">
+      <div class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3.2 2"/></svg></div>
+      <div class="t">TIME</div>
+    </button>
+    <button class="tile notes" data-go="notes">
+      <div class="ico"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M9 8h6M9 12h6M9 16h3.5"/></svg></div>
+      <div class="t">NOTES</div>
+    </button>
     <button class="tile metrics" data-go="metrics">
       <div class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.5"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/></svg></div>
       <div class="t">METRICS</div>
+    </button>
+    <button class="tile load" data-go="amps">
+      <div class="ico"><svg viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></div>
+      <div class="t">AMPS</div>
+    </button>
+    <button class="tile patch" data-go="soon">
+      <div class="ico"><svg viewBox="0 0 24 24"><path d="M5 3v11.5M5 17.5V21M12 3v3.5M12 9.5V21M19 3v7.5M19 13.5V21"/><rect x="2.3" y="14.5" width="5.4" height="3" rx=".8"/><rect x="9.3" y="6.5" width="5.4" height="3" rx=".8"/><rect x="16.3" y="10.5" width="5.4" height="3" rx=".8"/></svg></div>
+      <div class="t">PATCH</div>
     </button>
   </div>
 </div>
@@ -1762,7 +1862,21 @@ window.GT_WEB=true;
   <div class="sbody">
     <h2>Cloud backup</h2>
     <div id="acctOut">
-      <div class="acol">
+      <!-- the new server: a code by email, no password (shim.js shows this one there and takes the other away) -->
+      <div class="acol" id="vIn" hidden>
+        <div class="acol" id="vMail">
+          <p>Sign in to back up your projects, invoices, rolodex and catalogs, and keep them the same on every phone and computer you sign in on. No password: we email you a code. Photos stay on this device for now.</p>
+          <input id="vEmail" type="email" placeholder="Email" autocomplete="email" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="email" enterkeyhint="send" aria-label="Email">
+          <button type="button" class="abtn go" id="vSend">Email me a code</button>
+        </div>
+        <div class="acol" id="vCode" hidden>
+          <p>Type the 6-digit code we sent to <b id="vTo"></b>.</p>
+          <input id="vNum" type="text" placeholder="6-digit code" autocomplete="one-time-code" inputmode="numeric" maxlength="7" enterkeyhint="go" aria-label="6-digit code">
+          <button type="button" class="abtn go" id="vGo">Sign in</button>
+          <div class="arow2"><button type="button" class="abtn" id="vBack">Change email</button><button type="button" class="abtn" id="vAgain">Send a new code</button></div>
+        </div>
+      </div>
+      <div class="acol" id="fbIn">
         <p>Sign in to back up your projects, rolodex and catalogs. They stay the same on every phone and computer you sign in on, photos on notes and loss &amp; damage included. Without signing in, everything still saves on this phone.</p>
         <button type="button" class="abtn" id="aGoogle">Continue with Google</button>
         <div class="aor">or with email</div>
@@ -1774,7 +1888,7 @@ window.GT_WEB=true;
     </div>
     <div id="acctIn" hidden>
       <div class="acol">
-        <p>Backing up as <b id="aWho"></b>. Your projects, rolodex, catalogs and photos save to your private cloud space as you work, and changes show up on your other devices.</p>
+        <p>Backing up as <b id="aWho"></b>. Your projects, rolodex, catalogs<span class="fbT"> and photos</span><span class="vT" hidden> and invoices</span> save to your private cloud space as you work, and changes show up on your other devices.<span class="vT" hidden> Photos stay on this device for now.</span></p>
         <button type="button" class="abtn" id="aOut">Sign out</button>
         <p style="font-size:13px">Signing out keeps this phone's copy.</p>
       </div>
@@ -1843,6 +1957,13 @@ window.GT_WEB=true;
   <div class="idone"><button class="big save" id="csDone">Done</button></div>
 </div>
 
+<!-- share a job, or join one -->
+<div class="sheet" id="shSheet">
+  <div class="grab"></div>
+  <div class="sbody" id="shB"></div>
+  <div class="idone"><button class="big save" id="shDone">Done</button></div>
+</div>
+
 <!-- project sheet -->
 <div class="sheet" id="sheet">
   <div class="grab"></div>
@@ -1850,15 +1971,18 @@ window.GT_WEB=true;
     <h2>Projects</h2>
     <div class="list" id="list"></div>
     <button class="new" id="newBtn">+ New Project</button>
+
     <form class="newform" id="newForm">
       <input id="newName" placeholder="Project name" autocomplete="off" maxlength="40">
       <button type="submit">Save</button>
     </form>
+    <div id="bkRow" hidden><h2>Backup file</h2><div class="bkb"></div></div>
   </div>
   <form id="editView">
     <h2>Edit project</h2>
     <input id="editName" placeholder="Project name" autocomplete="off" maxlength="40">
     <button type="submit" class="big save">Save name</button>
+
     <button type="button" class="big del" id="delBtn">Delete project</button>
     <button type="button" class="big back2" id="cancelBtn">Cancel</button>
   </form>
@@ -5965,19 +6089,23 @@ function scoreX(x,qn,qc,tk){
 /* ---------- storage / projects ---------- */
 const KEY='gt.projects', CUR='gt.current';
 const $=id=>document.getElementById(id);
-const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v);return true}catch(e){
+const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{if(window.GT_SWAP)return true;   /* another person is signing in here: the page is about to reload with their things */
+  try{localStorage.setItem(k,v);return true}catch(e){
   if(k==='gt.sync')return false;   /* only sync's own notes: the app works without them */
   try{localStorage.removeItem('gt.sync');localStorage.setItem(k,v);return true}catch(x){}   /* make room, then try once more */
   saveFailed(); return false}}};
 /* the phone wouldn't keep it (storage full or blocked): say so, at most every 20 seconds */
-function saveFailed(){if(Date.now()-(saveFailed.t||0)<20000)return; saveFailed.t=Date.now(); setTimeout(()=>toast('Not saved: this device is out of storage. Export a backup now',6000),0)}
+function saveFailed(){if(Date.now()-(saveFailed.t||0)<20000)return; saveFailed.t=Date.now(); setTimeout(()=>toast('Not saved: this device is out of storage. Export a backup now'+($('bkRow').hidden?'':': tap the project name'),6000),0)}
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}  /* ask the browser not to clear our saved data */
+/* job ids: a number made from the clock, or on the new server (window.GT_V1) a random UUID. Older jobs keep their number until they move there: see jobMove */
+const isUU=s=>/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(s), hexUU=(a,v)=>{a[6]=a[6]&15|v<<4; a[8]=a[8]&63|128; return [...a.slice(0,16)].map((x,i)=>([4,6,8,10].includes(i)?'-':'')+x.toString(16).padStart(2,'0')).join('')};
+const newUU=()=>hexUU(crypto.getRandomValues(new Uint8Array(16)),4), idOf=s=>/^\d+$/.test(s||'')?+s:s||null;
 let projects=JSON.parse(store.get(KEY)||'null')||[
-  {id:Date.now(),name:'Untitled Shoot',date:'Today',cats:['gl']},   /* its own id, so it can't be mixed up with a project from another phone */
+  {id:window.GT_V1?newUU():Date.now(),name:'Untitled Shoot',date:'Today',cats:['gl']},   /* its own id, so it can't be mixed up with a project from another phone */
   ];   /* a new person starts with one blank project */
 if(store.get(KEY)===null)store.set(KEY,JSON.stringify(projects));   /* keep the starter project (and its id) from the first open */
 const LEGACY_NAMES={"Aputure XT52 CF16 Motorized Fresnel":"CF16 Motorized Fresnel","Aputure XT52 PB70 Parallel Beam Reflector":"PB70 Parallel Beam Reflector","Aputure 1200x CF12 Fresnel":"CF12 Fresnel","Aputure Spotlight Max \u0026 Lenses":"Spotlight Max \u0026 Lenses","Aputure 1200x Reflector Set":"1200x Reflector Set","Aputure XT52 Reflector Set":"XT52 Reflector Set","Nanlux FL-45E Motorized Fresnel":"FL-45E Motorized Fresnel","Nanlux NL70 Parallel Beam Reflector":"NL70 Parallel Beam Reflector","Nanlux FL-35E Motorized Fresnel":"FL-35E Motorized Fresnel","Nanlite FL-20G Fresnel":"FL-20G Fresnel","Nanlite Projection Mount 19° / 36°":"Projection Mount 19° / 36°","Nanlux FL-35 Fresnel (for 1200B \u0026 900C)":"FL-35 Fresnel (for 1200B \u0026 900C)","Nanlux FL-12 Fresnel (for 150C)":"FL-12 Fresnel","Nanlite FL-11 Fresnel (for 60C)":"FL-11 Fresnel","Nanlux 26° \u0026 60° Reflectors (for 900C \u0026 1200B)":"26° \u0026 60° Reflectors (for 900C \u0026 1200B)","Nanlux 30° \u0026 60° Reflectors (for 2400B \u0026 5000B)":"30° \u0026 60° Reflectors (for 2400B \u0026 5000B)","ARRI S60 Intensifier":"S60 Intensifier","DMG DOT Round Diffuser (for DASH)":"DOT Round Diffuser","Nanlite PJ-FMM Projection Mount w/ 19° \u0026 36° (for 60C \u0026 150C)":"PJ-FMM Projection Mount w/ 19° \u0026 36° (for 60C \u0026 150C)","Nanlux NL to BE Adapter":"NL to BE Adapter","Nanlux AS-PJA-NLM Projection Adapter for NL Mount":"AS-PJA-NLM Projection Adapter for NL Mount","LiteGear Hybrid 4 Amp Dimmer":"Hybrid 4 Amp Dimmer","Litegear V2 V Mount Dual Battery Plate for LM2, 2L, \u0026 4":"V2 V Mount Dual Battery Plate for LM2, 2L, \u0026 4","Litegear V Mount Battery Plate for LM1":"V Mount Battery Plate for LM1","LiteGear NiMH Batteries":"NiMH Batteries","Nanlite 60cm (2ft) Round Softbox with Grid (FM Mount)":"60cm (2ft) Round Softbox with Grid (FM Mount)","Nanlite 60cm (2ft) Lantern with Skirt (FM \u0026 Bowens Mount)":"60cm (2ft) Lantern with Skirt (FM \u0026 Bowens Mount)","Nanlite 80cm (2.5ft) Lantern with Skirt (Bowens Mount)":"80cm (2.5ft) Lantern with Skirt (Bowens Mount)","Nanlite 90cm (3ft) Round Softbox with Grid (Bowens Mount)":"90cm (3ft) Round Softbox with Grid (Bowens Mount)","Nanlux 120cm (4ft) Lantern with Skirt (NL Mount)":"120cm (4ft) Lantern with Skirt (NL Mount)","Nanlite 120cm (4ft) Round Softbox w/ Grid (Bowens)":"120cm (4ft) Round Softbox w/ Grid (Bowens)","Nanlite 12\" x 55\" Strip Softbox with Grid (Bowens Mount)":"12\" x 55\" Strip Softbox with Grid (Bowens Mount)","Nanlux 150cm (5ft) Round Softbox with Grid (NL Mount)":"150cm (5ft) Round Softbox with Grid (NL Mount)","Nanlux 150cm (5ft) Octagon Chimera with Grid (NL Mount)":"150cm (5ft) Octagon Chimera with Grid (NL Mount)","K5600 Kurve 3ft Parabolic Umbrella":"Kurve 3ft Parabolic Umbrella","K5600 Kurve 4.5ft Parabolic Umbrella":"Kurve 4.5ft Parabolic Umbrella"};
-let cur=+store.get(CUR)||projects[0].id;
+let cur=idOf(store.get(CUR))||projects[0].id;
 
 /* ---------- catalogs: saved on this device for every project, and in the backup / cloud copy ----------
    [{id, name, text (catalog file text, if imported), add:[{name,cat}] (gear you added by hand)}]
@@ -6174,7 +6302,7 @@ $('dClear').onclick=()=>{const p=P();if(p.start)pushFrom(p,p.start);p.start=p.en
 function render(){
   const p=P();
   $('projName').innerHTML='<em>'+esc(p.name)+'</em>';
-  renderDates();
+  renderDates(); shHome();
   $('list').innerHTML=projects.map(x=>
     `<div class="row ${x.id===cur?'sel':''}"><button class="pick" data-id="${x.id}"><span class="n">${esc(x.name)}</span><span class="d">${esc(x.start?fmtRange(x.start,x.end):'No dates yet')}</span></button><button class="pen" data-edit="${x.id}" aria-label="Edit ${esc(x.name)}"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/></svg></button></div>`).join('');
 }
@@ -6183,13 +6311,15 @@ const disarm=()=>{clearTimeout(armTimer);$('delBtn').classList.remove('armed');$
 const closeEdit=()=>{document.body.classList.remove('editing');editing=null;disarm()};
 const toggle=o=>{document.body.classList.toggle('open',o);if(!o){closeEdit();$('newForm').classList.remove('show');$('newBtn').style.display=''}};
 $('projBtn').onclick=()=>toggle(true);
-$('scrim').onclick=()=>{if(document.body.classList.contains('gel')){closeGel();return} closeLD(); closeGB(); toggle(false);closeItem();closeRdx();closeCrew();closeCats();closeBG();closeSave();closeNote();closeLoc();closeDay();closeRules();closeIv();closeAmps();lsClose()};
+$('scrim').onclick=()=>{if(document.body.classList.contains('gel')){closeGel();return} closeLD(); closeGB(); toggle(false);closeItem();closeRdx();closeCrew();closeCats();closeBG();closeSave();closeNote();closeLoc();closeDay();closeRules();closeIv();closeAmps();lsClose();closeSh()};
 $('list').onclick=e=>{
   const pen=e.target.closest('.pen');
-  if(pen){editing=+pen.dataset.edit;const p=projects.find(x=>x.id===editing);if(!p)return;
+  if(pen){editing=idOf(pen.dataset.edit);const p=projects.find(x=>x.id===editing);if(!p)return;
     $('editName').value=p.name;disarm();document.body.classList.add('editing');return}
-  const r=e.target.closest('.pick');if(!r)return;cur=+r.dataset.id;save();render();toggle(false)};
+  const r=e.target.closest('.pick');if(!r)return;cur=idOf(r.dataset.id);save();render();toggle(false)};
 $('cancelBtn').onclick=closeEdit;
+$('shBtn').onclick=()=>shOpen(P().id);
+$('joinBtn').onclick=()=>shJoin('');
 $('editView').onsubmit=e=>{e.preventDefault();const n=$('editName').value.trim();if(!n||editing==null)return;
   const p=projects.find(x=>x.id===editing);if(p&&p.name!==n){p.name=n;gcChanged(p)}save();render();closeEdit()};
 $('delBtn').onclick=()=>{
@@ -6199,13 +6329,94 @@ $('delBtn').onclick=()=>{
     armTimer=setTimeout(disarm,3000);return}
   const i=projects.findIndex(x=>x.id===editing), gone=projects[i], was=cur; if(!gone)return; const kept=ivFreeze(gone);
   projects.splice(i,1); let blank=null;
-  if(!projects.length)projects.push(blank={id:Date.now(),name:'Untitled Shoot',date:'Today',cats:['gl']});
+  if(!projects.length)projects.push(blank={id:syNewId(),name:'Untitled Shoot',date:'Today',cats:['gl']});
   if(cur===editing)cur=projects[0].id;
   save();render();closeEdit();toggle(false); phGone(phIds(gone).concat(JP[gone.id]||[]));
   gUndoShow('Deleted '+gone.name+(kept?' · invoices kept':''),()=>{if(blank)projects=projects.filter(p=>p!==blank); projects.splice(Math.min(i,projects.length),0,gone); cur=was; save(); render()})};
 $('newBtn').onclick=()=>{$('newBtn').style.display='none';$('newForm').classList.add('show');$('newName').focus()};
 $('newForm').onsubmit=e=>{e.preventDefault();const n=$('newName').value.trim();if(!n)return;
-  const id=Date.now();projects.unshift({id,name:n,date:'Today',...newCats()});cur=id;$('newName').value='';save();render();toggle(false)};
+  const id=syNewId();projects.unshift({id,name:n,date:'Today',...newCats()});cur=id;$('newName').value='';save();render();toggle(false)};
+
+/* ---------- sharing a job ----------
+   The owner invites one person at a time with a code that works once. People on a job see and edit all of it; invoices, the Rolodex and other jobs stay their owner's.
+   Every request follows server/server-handoff.md. The website keeps all of this hidden until the new server is ready (window.GT_SHARE).
+   The Claude version has no server, so it runs on a pretend one in memory: nothing is sent, and no real job is ever joined, left or removed there. */
+const shTry=()=>!window.GT_WEB, shOn=()=>shTry()||window.GT_SHARE===true;
+const SHAB='23456789ABCDEFGHJKMNPQRSTUVWXYZ';   /* no 0, O, 1, I or L */
+const shClean=c=>String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,''), shFmt=c=>c.slice(0,5)+' '+c.slice(5);
+const shWhen=t=>{const d=new Date(t); return isNaN(d)?'':d.toLocaleString('en-US',{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})};
+/* {status, error} on anything but a yes. Only a JSON reply with an error in it counts as the server's word: a hotel Wi-Fi page is just trouble */
+async function shApi(method,path,body){
+  if(shTry())return shPretend(method,path,body);
+  let r; try{r=await fetch('/v1'+path,{method,credentials:'same-origin',cache:'no-store',headers:body?{'Content-Type':'application/json'}:{},body:body?JSON.stringify(body):undefined})}catch(e){throw {status:0,error:'offline'}}
+  let j=null; try{j=/json/i.test(r.headers.get('content-type')||'')?await r.json():null}catch(e){}
+  if(r.ok&&(j||r.status===204))return j||{}; throw {status:r.status,error:!r.ok&&j&&j.error||'server_trouble'} }
+const SHERR={offline:'No connection. Sharing needs one: try again when you have signal.',not_signed_in:'Sign in first, then try again.',no_access:'You’re no longer on this job.',deleted:'This job was deleted.',
+  invite_over:'That invite was already used, was canceled or ran out. Ask for a new one.',not_found:'That code doesn’t match an invite. Check it and try again.',slow_down:'Too many tries. Wait a few minutes and try again.'};
+const shErr=(e,o)=>(o&&o[e&&e.error])||SHERR[e&&e.error]||'Something went wrong. Nothing was changed.';
+var shS=null, shP=null;   /* shS = the screen: {m:'share'|'code'|'name'|'join'|'in', id, me, people, inv, ...} */
+/* the pretend server: one made-up best boy, and what's been invited since the page opened */
+function shPretend(method,path,body){ const D=shP=shP||{name:'',jobs:{},n:0,as:'owner'}, no=(status,error)=>{throw {status,error}}, now=Date.now();
+  const [,a,id,b,x]=path.split('/'), J=id&&a==='jobs'?D.jobs[id]=D.jobs[id]||{joined:[],inv:[]}:null; if(J)J.inv=J.inv.filter(i=>i.t>now);
+  if(a==='me'){if(method==='PUT')D.name=body.name; return {personId:'me',name:D.name,email:''}}
+  if(a==='invites'){const c=shClean(body.code); for(const [k,j] of Object.entries(D.jobs))if(j.inv.some(i=>i.code===c))return {jobId:k}; no(404,'not_found')}
+  if(b==='people'){ if(method==='DELETE'){J.joined=J.joined.filter(p=>p.personId!==x); return {}} const own=D.as==='owner';
+    return {people:[{personId:own?'me':'boss',name:own?D.name:'Pretend Gaffer',role:'owner'},...(own?J.joined:[{personId:'me',name:D.name||'Pretend Best Boy',role:'member'}])]} }
+  if(b==='invites'){ if(method==='GET')return {invites:J.inv.map(i=>({inviteId:i.inviteId,expires:new Date(i.t).toISOString()}))};
+    if(method==='DELETE'){J.inv=J.inv.filter(i=>i.inviteId!==x); return {}}
+    const i={inviteId:'i'+(++D.n),code:Array.from({length:10},()=>SHAB[Math.floor(Math.random()*SHAB.length)]).join(''),t:now+48*36e5}; J.inv.push(i); return {inviteId:i.inviteId,code:i.code,expires:new Date(i.t).toISOString()} }
+  no(404,'not_found') }
+const shPath=x=>'/jobs/'+encodeURIComponent(shS.id)+x, shJob=()=>(projects.find(p=>p.id===shS.id)||{}).name||'This job';
+function shShow(s){ shS=s; shDraw(); document.body.classList.add('shsh'); setTimeout(()=>{fitH(); $('shB').scrollTop=0},60) }
+function closeSh(){ if(!shS)return; blurAll(); document.body.classList.remove('shsh'); shS=null; if(shP)shP.as='owner' }
+function shOpen(id){ shShow({m:'share',id}); shLoad() }
+function shJoin(code){ shShow({m:'join',code:shClean(code).slice(0,10)}) }
+/* every request goes through here: one at a time, and an answer that comes back after the screen moved on is dropped */
+async function shDo(fn,own){ const s=shS; if(!s||s.busy)return; s.busy=true; s.err=''; shDraw(); try{await fn(s)}catch(e){s.err=shErr(e,own)} s.busy=false; if(shS===s)shDraw() }
+const shGet=async s=>{ const id='/jobs/'+encodeURIComponent(s.id); s.me=await shApi('GET','/me'); s.people=(await shApi('GET',id+'/people')).people||[]; s.own=(s.people.find(p=>p.personId===s.me.personId)||{}).role==='owner'; s.inv=s.own?(await shApi('GET',id+'/invites')).invites||[]:[];
+  if(!shTry()){let m={}; try{m=JSON.parse(store.get('gt.shared')||'{}')||{}}catch(e){} m[s.id]=s.people.length-1; store.set('gt.shared',JSON.stringify(m)); shHome()} };
+const shLoad=()=>shDo(shGet);
+const shMake=()=>shDo(async s=>{ if(!s.me.name){s.m='name'; s.next='invite'; return} const v=await shApi('POST',shPath('/invites')); s.v={code:shClean(v.code),expires:v.expires,inviteId:v.inviteId}; s.m='code' });
+const shAccept=()=>shDo(async s=>{ const c=shClean(s.code); if(c.length!==10){s.err='A code has 10 letters and numbers.'; return} if([...c].some(x=>!SHAB.includes(x))){s.err='Codes never have 0, O, 1, I or L. Check it and try again.'; return}
+  s.me=s.me||await shApi('GET','/me'); if(!s.me.name){s.m='name'; s.next='join'; return} const r=await shApi('POST','/invites/accept',{code:c}); s.m='in'; if(!shTry()){s.id=r.jobId; cloudSync(true)} });
+const shLink=c=>(window.GT_WEB?location.origin:'https://gafferstoolkit.app')+'/#join='+c;
+const shText=()=>`Join my job ${shJob()} in Gaffer’s Toolkit:\n${shLink(shS.v.code)}\n\nOr open the app, tap Join at the top, and type ${shFmt(shS.v.code)}\n\nIt works once, until ${shWhen(shS.v.expires)}.`;
+/* a job you've left or been taken off goes from this device. Your own invoices for it stay, in All invoices */
+function shGone(id){ const i=projects.findIndex(p=>p.id===id), p=projects[i]; if(!p)return; ivFreeze(p); projects.splice(i,1); if(!projects.length)projects.push({id:syNewId(),name:'Untitled Shoot',date:'Today',cats:['gl']}); if(cur===id)cur=projects[0].id; save(); render(); go('home') }
+function shDraw(){ const s=shS; if(!s)return; const dis=s.busy?' disabled style="opacity:.5"':'', err=s.err?`<p class="shp" id="shErr" role="alert">${esc(s.err)}</p>`:'', tag=shTry()?'<span class="ivsee">Preview: nothing is sent</span>':''; let h='', done='Done';
+  if(s.m==='share'){ h=`<h2>Share</h2><p class="shp"><b>${esc(shJob())}</b><br>${s.people&&!s.own?'You can see and edit everything on this job. Your invoices, Rolodex and other jobs stay private to you.':'People you invite can see and edit all of it, pay rates and crew phone numbers included. Your invoices, Rolodex and other jobs stay private.'}</p>${err}`;
+    if(!s.people)h+=s.busy?'<p class="shp">Loading…</p>':'<button type="button" class="big back2" data-sh="again">Try again</button>';
+    else{ if(s.own)h+=`<button type="button" class="big save" data-sh="invite"${dis}>Invite someone</button>`; h+='<h2>On this job</h2>'+s.people.map(p=>{const me=p.personId===s.me.personId; return `<div class="shr"><span><b>${esc(p.name||(me?'You':'No name yet'))}</b><small>${p.role==='owner'?'Owner':'Can edit'}${me&&p.name?' · you':''}</small></span>${s.own&&!me?`<button type="button" class="shx" data-shp="${esc(p.personId)}">Remove</button>`:''}</div>`}).join('');
+      if(s.own){ h+=(s.inv.length?'<h2>Invites not used yet</h2>':'')+s.inv.map(i=>`<div class="shr"><span><b>For one person</b><small>Until ${esc(shWhen(i.expires))}</small></span><button type="button" class="shx" data-shi="${esc(i.inviteId)}">Cancel</button></div>`).join('') }
+      else h+=`<button type="button" class="big del" style="margin-top:8px" data-sh="leave"${dis}>Leave this job</button><p class="shp">The job goes from your app. Your own invoices for it stay.</p>`;
+      if(shTry())h+=`<div class="ntags">${s.own&&s.inv.length?'<button type="button" class="tchip" data-sh="fake">Pretend someone joins</button>':''}<button type="button" class="tchip" data-sh="as">${s.own?'See what they see':'Back to the owner’s view'}</button></div>` } }
+  if(s.m==='code'){ const share=window.GT_WEB&&navigator.share; h=`<h2>Invite</h2><p class="shp">Send this to one person. It works once, until ${esc(shWhen(s.v.expires))}. For someone else, make another.</p><div class="shcode">${esc(shFmt(s.v.code))}</div>${share?'<button type="button" class="big save" data-sh="send">Send invite</button>':''}<button type="button" class="big ${share?'back2':'save'}" data-sh="copy">Copy invite message</button><p class="shp">You won’t see this code again after you close it.</p>`; done='Back' }
+  if(s.m==='name'){ h='<h2>Your name</h2><p class="shp">So the people on a job know who’s who.</p>'+err+`<input class="svin" id="shNm" maxlength="60" autocomplete="name" autocapitalize="words" enterkeyhint="done" aria-label="Your name" value="${esc(s.nm===undefined?ivM().n||'':s.nm)}">`; done='Continue' }
+  if(s.m==='join'){ h='<h2>Join a job</h2><p class="shp">Type the code from your invite.</p>'+err+`<input class="svin" id="shIn" maxlength="16" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-label="Invite code" value="${esc(s.code.length>5?shFmt(s.code):s.code)}">`; done=s.busy?'Joining…':'Join' }
+  if(s.m==='in')h=`<h2>You’re in</h2><p class="shp">${shTry()?'On the website, the job would now show up in your projects.':'The job is on its way. It shows up in your projects in a moment.'}</p>`;
+  $('shB').innerHTML=tag+h; $('shDone').textContent=done; $('shDone').className='big '+(s.m==='share'||s.m==='code'?'back2':'save'); $('shDone').disabled=!!s.busy&&(s.m==='join'||s.m==='name') }
+$('shB').addEventListener('input',e=>{ if(!shS)return; if(e.target.id==='shIn')shS.code=shClean(e.target.value); if(e.target.id==='shNm')shS.nm=e.target.value });
+$('shB').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('input')){e.preventDefault(); $('shDone').click()}});
+$('shB').addEventListener('click',e=>{ const s=shS; let b; if(!s||s.busy)return;
+  if(b=e.target.closest('[data-shp]')){const id=b.dataset.shp; return arm(b,'Remove',()=>shDo(async s=>{await shApi('DELETE',shPath('/people/'+encodeURIComponent(id))); await shGet(s); toast('Removed. The job goes from their app')}))}
+  if(b=e.target.closest('[data-shi]')){const id=b.dataset.shi; return shDo(async s=>{await shApi('DELETE',shPath('/invites/'+encodeURIComponent(id))); await shGet(s); toast('Invite canceled')})}
+  if(!(b=e.target.closest('[data-sh]')))return; const a=b.dataset.sh;
+  if(a==='again')shLoad(); if(a==='invite')shMake();
+  if(a==='copy')copyOut(b,shText(),'Invite copied. Paste it into a text');
+  if(a==='send')navigator.share({text:shText()}).catch(()=>{});
+  if(a==='leave')arm(b,'Leave this job',()=>shDo(async s=>{ const id=s.id; await shApi('DELETE',shPath('/people/'+encodeURIComponent(s.me.personId))); if(shTry())return toast('Preview: your job is still here'); closeSh(); shGone(id); toast('You left the job') }));
+  if(a==='fake'&&shTry()){const J=shP.jobs[s.id]; J.inv.shift(); J.joined.push({personId:'p'+(++shP.n),name:'Pretend Best Boy',role:'member'}); shLoad()}
+  if(a==='as'&&shTry()){shP.as=shP.as==='owner'?'member':'owner'; shLoad()} });
+$('shDone').onclick=()=>{ const s=shS; if(!s)return; if(s.busy&&(s.m==='join'||s.m==='name'))return; blurAll();
+  if(s.m==='join')return shAccept(); if(s.m==='code'){s.m='share'; s.v=null; shDraw(); return shLoad()}
+  if(s.m==='name'){ const n=(s.nm===undefined?$('shNm').value:s.nm).trim(); if(!n){s.err='Type your name first.'; return shDraw()} return shDo(async s=>{s.me=await shApi('PUT','/me',{name:n}); if(!s.me||!s.me.name)s.me={...(s.me||{}),name:n}; s.m=s.next==='join'?'join':'share'}).then(()=>{if(shS===s&&!s.err)s.next==='join'?shAccept():shMake()}) }
+  closeSh() };
+/* Share and Join sit at the top of the home screen, where Export and Import were; those two move into the project menu. While sharing is hidden (the website, for now) they stay put.
+   Once people are on a job, Share says how many (not in the preview: no one really is) */
+function shHome(){ const on=!window.GT_WEB||window.GT_SHARE===true; $('shBtn').hidden=$('joinBtn').hidden=!on; if(!on)return; if($('bkRow').hidden){$('bkRow').hidden=false; $('bkRow').querySelector('.bkb').append($('expBtn'),$('impBtn'))}
+  let n=0; if(window.GT_WEB)try{n=+(JSON.parse(store.get('gt.shared')||'{}')||{})[P().id]||0}catch(e){} $('shBtnT').textContent=n?'Shared · '+n:'Share job'; $('shBtn').setAttribute('aria-label',n?`Shared with ${n}. Who is on this job`:'Share this job') }
+/* an invite link: gafferstoolkit.app/#join=CODE. The code is taken out of the address right away */
+function shHash(){ const m=/^#join=([\w%\- ]{1,40})/i.exec(location.hash); if(!m||!shOn())return false; try{history.replaceState(null,'',location.pathname+location.search)}catch(e){} let c=m[1]; try{c=decodeURIComponent(c)}catch(e){} shJoin(c); return true }
 
 /* ---------- backup ---------- */
 $('expBtn').onclick=async()=>{
@@ -6227,12 +6438,13 @@ $('file').onchange=async e=>{
   try{
     const d=JSON.parse(await f.text());
     if(!d||!Array.isArray(d.projects))throw 0;
+    await jobMoveFile(d);
     let added=0, kept=0;
     d.projects.forEach(p=>{ if(!p||!p.name)return; const i=projects.findIndex(x=>x.id===p.id), have=projects[i], iv=Array.isArray(p.invs)?p.invs:[]; delete p.invs;   /* a backup carries a job's invoices inside it */
       const bring=()=>{if(!iv.length)return; const A=ivArr(p.id); iv.forEach(v=>{if(v&&v.id&&!A.some(x=>x.id===v.id))A.push(v)})};
       if(!have){projects.push(p);bring();added++;return}
       if(syBlankP(have)&&!(syBlankP(p)&&!iv.length)){projects[i]=p;bring();added++;return}                     /* only the empty starter project was in its place */
-      if(have.name!==p.name){p.id=syNewId();projects.push(p);bring();added++;return}   /* a different job that happens to share its id */
+      if(have.name!==p.name&&!isUU(p.id)){p.id=syNewId();projects.push(p);bring();added++;return}   /* a different job that happens to share its id */
       if(iv.length&&!INV[p.id]){bring();added++;return}                    /* the job is here, its invoices aren't */
       if(syEq(syLoose(have),syLoose(p))&&(!iv.length||syEq(iv,ivOf(p.id))))return;                            /* the same project, nothing to do */
       kept++ });                                                           /* the same job, changed since the backup: yours stays */
@@ -6279,7 +6491,7 @@ function go(view){
   try{location.hash=view==='home'?'':view}catch(e){}
   show(view);
 }
-addEventListener('hashchange',()=>show(hashView()));
+addEventListener('hashchange',()=>{if(!shHash())show(hashView())});
 /* tiles light up on touch and stay lit for a beat, so you see the press before the screen changes */
 const toolsEl=document.querySelector('.tools'); let tileGoing=false;
 const unlitTiles=()=>toolsEl.querySelectorAll('.tile.lit').forEach(t=>t.classList.remove('lit'));
@@ -8226,6 +8438,23 @@ function syLoose(p){ const strip=v=>{ if(Array.isArray(v)){const a=v.map(strip).
   delete n.gear;   /* only copies of the gear on its lists */
   ['eqLists','xLists'].forEach(K=>{if(n[K].length===1&&n[K][0].name==='List 1'){delete n[K][0].id; delete n[K][0].name}});
   return strip(n)||{} }
+/* ---------- jobs moving to the new server get a UUID in place of their number ----------
+   It's worked out from the account and the old number, so a phone and a computer that both hold the job come to the same one, and it never shows up twice */
+const jobUU=async(id,who)=>{ const ns=who.replace(/-/g,'').match(/../g).map(x=>parseInt(x,16)), n=new TextEncoder().encode('job:'+id); return hexUU(new Uint8Array(await crypto.subtle.digest('SHA-1',new Uint8Array([...ns,...n]))),5) };
+const reKey=(o,a,b)=>{Object.keys(o||{}).forEach(k=>{if(k===a||k.startsWith(a+'|')){const n=b+k.slice(a.length); if(typeof o[k]==='number')o[n]=Math.max(+o[n]||0,o[k]); else if(!(n in o))o[n]=o[k]; delete o[k]}})};
+/* everything kept under a job's id goes along: its invoices, coins already paid, and photos waiting on a note. tomb = the cloud has invoices under the old id: empty them there */
+function jobReId(p,old,to,tomb){ const a=String(old), b=String(to); if(p)p.id=to; if(cur===old)cur=to;
+  if(INV[a]){ const L=ivOf(a), h=ivOf(b); invSet(b,[...h,...L.filter(v=>!h.some(x=>x.id===v.id))]); if(tomb)invSet(a,[]); else{delete INV[a]; delete invWas[a]} invStore() }
+  [G.m,G.p,(G.d||{}).k].forEach(o=>reKey(o,a,b)); reKey(JP,a,b); store.set(JPKEY,JSON.stringify(JP)); if(push&&push.id===old)push=null }
+/* true = nothing left to move, false = you're in the middle of something: later */
+async function jobMove(who){
+  const olds=[...new Set([...projects.map(p=>String(p.id)),...Object.keys(INV)])].filter(id=>!isUU(id)); if(!olds.length)return true;
+  const to={}; for(const id of olds)to[id]=await jobUU(id,who); if(syBusy())return false;
+  olds.forEach(id=>{ if(projects.some(p=>p.id===to[id]))to[id]=newUU(); jobReId(projects.find(p=>String(p.id)===id),idOf(id),to[id]) });
+  if(!store.set(KEY,JSON.stringify(projects)))return false; store.set(CUR,cur); store.set(GKEY,JSON.stringify(G)); render(); return true }
+/* a backup file from before the move: the same change, so its jobs are recognized as the ones already here */
+async function jobMoveFile(d){ const who=window.GT_V1&&store.get('gt.owner'); if(!who)return; const ids=new Set([...d.projects.map(p=>String((p||{}).id)),...Object.keys(syObj(d.oldInvoices)?d.oldInvoices:{})]);
+  for(const id of ids){ if(!/^\d+$/.test(id))continue; const n=await jobUU(id,who); d.projects.forEach(p=>{if(p&&String(p.id)===id)p.id=n}); if(syObj(d.oldInvoices)&&d.oldInvoices[id]){d.oldInvoices[n]=d.oldInvoices[id]; delete d.oldInvoices[id]} if(syObj(d.game))reKey(d.game.m,id,n) } }
 const syBlankP=p=>p.name==='Untitled Shoot'&&!ivOf(p.id).length&&!Object.keys(syLoose(p)).some(k=>k!=='id'&&k!=='name');
 /* jobs from before Dec 28, 2026 have their invoices inside: move them out. What this device and the cloud agreed on moves along, so the
    next sync still knows who changed what. SY.ivNew = the cloud doesn't have these on their own yet. Kept first, then taken out of the job */
@@ -8321,60 +8550,70 @@ async function syProj(id,s,cx){
     if(!syEq(m,o)){ if(syBusy()){cx.defer=true; return} invSet(id,m); (SY.ib=SY.ib||{})[id]=R; (SY.ivNew=SY.ivNew||{})[id]=1; cx.changed=cx.again=true; return}
     delete d.p.invs }
   if(b&&'invs' in b){b={...b}; delete b.invs}
+  /* the new server says plainly why a job is gone, and remembers it: a deleted job's id can't be used again */
+  if(s.gone){ if(!L){delete SY.p[id]; return} if(syBusy()){cx.defer=true; return}
+    if(b&&(s.gone==='no_access'||(SY.r||{})[id]==='member'||syEq(syNorm(L),b))){ if(s.gone==='no_access'||(SY.r||{})[id]==='member'){ivFreeze(L); invKeep(); cx.out=L.name} projects=projects.filter(p=>p!==L); delete SY.p[id]; cx.changed=true; return}
+    jobReId(L,L.id,syNewId(),true); saveGame(); delete SY.p[id]; cx.changed=cx.again=true; return }   /* changed here since, or back from a backup: it stays, as a new job */
   const r=d&&d.p?syNorm(d.p):null, l=L?syNorm(L):null;
   const take=n=>{ if(syBusy()){cx.defer=true; return false} const q=syOut(n,L); q.mt=+d.ts||0;
-    if(L){Object.keys(L).forEach(k=>{delete L[k]}); Object.assign(L,q); if(L.id===cur)cx.cur=true} else syAdd(q,+d.ord||0); cx.changed=true; SY.p[id]=r; return true};
+    if(L){Object.keys(L).forEach(k=>{delete L[k]}); Object.assign(L,q); if(L.id===cur)cx.cur=true} else{const at=CLOUD.versions?projects.findIndex(p=>(p.mt||0)<q.mt):+d.ord||0; syAdd(q,at<0?projects.length:at)} cx.changed=true; SY.p[id]=r; return true};
   const send=async()=>{const p=projects.find(p=>String(p.id)===id), n=syNorm(p); if(await syPush(ref,sySig(s),{ord:projects.indexOf(p),p:syClone(p)},cx)){SY.p[id]=n; if(SY.ib)delete SY.ib[id]}};
   if(!l&&!r){if(b)SY.tell=1; delete SY.p[id]; return}
   if(l&&r&&syEq(l,r)){if(had)return send(); sySame(b,r,cx); SY.p[id]=r; return}
   if(l&&!r){
-    if(b&&syEq(l,b)&&!cx.wiped){   /* deleted on another device, untouched here */
+    if(b&&syEq(l,b)&&!cx.wiped&&!CLOUD.versions){   /* deleted on another device, untouched here */
       if(syBusy()){cx.defer=true; return} projects=projects.filter(p=>p!==L); delete SY.p[id]; cx.changed=true; return}
     return send()}
-  if(!l){ if(b&&syEq(r,b)){if(await syPush(ref,sySig(s),null,cx))delete SY.p[id]; return} if(take(r)&&had)await send(); return}   /* deleted here; or new to this device */
+  if(!l){ if(b&&(SY.r||{})[id]==='member'){await CLOUD.leave(id); delete SY.p[id]; return} if(b&&syEq(r,b)){if(await syPush(ref,sySig(s),null,cx))delete SY.p[id]; return} if(take(r)&&had)await send(); return}   /* deleted here; or new to this device */
   if(b){ if(syEq(l,b)){if(take(r)&&had)await send(); return} if(syEq(r,b))return send(); if(take(syProjMerge(b,l,r,(L.mt||0)>=(+d.ts||0))))await send(); return}
   /* the first sync of a project both sides already have: if they differ, keep both rather than guess */
   if(syEq(syLoose(L),syLoose(d.p))||syBlankP(L)){if(take(r)&&had)await send(); return} if(syBlankP(d.p))return send();
   if(syBusy()){cx.defer=true; return}
   const c=syClone(L), i=projects.indexOf(L); c.id=syNewId(); c.name=L.name+' (this device’s copy)'; delete c.gcal; if(take(r)){syAdd(c,i+1); cx.two=c.name; cx.again=true} }
-function syNewId(){let i=Date.now(); while(projects.some(p=>p.id===i)||SY.p[i])i++; return i}
+function syNewId(){if(window.GT_V1)return newUU(); let i=Date.now(); while(projects.some(p=>p.id===i)||SY.p[i])i++; return i}
 function syPersist(){store.set(SKEY,JSON.stringify(SY))}
 function syApplied(cx){ migElectric(); if(!projects.length)projects.push({id:syNewId(),name:'Untitled Shoot',date:'Today',cats:['gl']});
   if(!projects.some(p=>p.id===cur)){cur=projects[0].id; cx.cur=true} gearNeed();
   store.set(KEY,JSON.stringify(projects)); store.set(CUR,cur); render(); const v=Object.keys(VIEWS).find(k=>!VIEWS[k].hidden); if(v&&v!=='home'&&v!=='about')show(v);
-  if(cx.two)toast('Two versions found, both kept: look for “'+cx.two+'”',6000); else if(cx.cur&&!cx.first)toast('Updated from your other device') }
+  if(cx.two)toast('Two versions found, both kept: look for “'+cx.two+'”',6000); else if(cx.out)toast('You’re no longer on “'+cx.out+'”',6000); else if(cx.cur&&!cx.first)toast('Updated from your other device') }
 function cloudSoon(){ if(!CLOUD)return; clearTimeout(cloudT); cloudT=setTimeout(()=>{cloudT=0; cloudSync()},2500) }
 async function cloudSync(full){
-  if(!CLOUD||!UID)return; if(syOn){syAgain=full?'full':syAgain||true; return} syOn=true; clearTimeout(syRetry);
+  if(!CLOUD||!UID||CLOUD.out||window.GT_SWAP)return; if(syOn){syAgain=full?'full':syAgain||true; return} syOn=true; clearTimeout(syRetry);
   const cx={}; let bad=null;
-  const one=async(fn,what)=>{ if(bad&&bad.net)return; try{await fn()}catch(e){const net=navigator.onLine===false||/unavailable|offline|deadline|revoked|exhausted/i.test((e&&e.code)+' '+(e&&e.message)); bad={net,what};
-    if(!net&&!syTold.has(what)){syTold.add(what); console.error('sync',what,e); toast('Couldn’t back up '+what+': use Export to keep a copy',6000)}} finally{ if(cx.changed){cx.drew=Object.assign(cx.drew||{},{y:1}); cx.changed=false; syApplied(cx); cx.two=null; cx.cur=false} }};
+  const one=async(fn,what)=>{ if(bad&&bad.net)return; try{await fn()}catch(e){if(window.GT_SWAP)return; const net=navigator.onLine===false||/unavailable|offline|deadline|revoked|exhausted/i.test((e&&e.code)+' '+(e&&e.message)); bad={net,what};
+    if(!net&&!syTold.has(what)){syTold.add(what); console.error('sync',what,e); toast('Couldn’t back up '+what+': use Export to keep a copy',6000)}} finally{ if(cx.changed){cx.drew=Object.assign(cx.drew||{},{y:1}); cx.changed=false; syApplied(cx); cx.two=cx.out=null; cx.cur=false} }};
   try{
-    if(SY.uid!==UID){SY.uid=UID; SY.p={}; SY.d={}; delete SY.ib; delete SY.ivNew; SY.ph={}; SY.pg={}; SY.head=0; full=true; cx.first=true}
-    const hr=CLOUD.doc(syPath()+'/sync'), hs=await syGet(hr), ht=hs.exists?(hs.data()||{}).ts||0:0;
-    full=(full||ht!==SY.head)&&!syWait;
-    for(const K of syKinds()){const T={}, now=K.cat?syCatN(K.get(),T):K.get(); if(full||(+store.get(K.ts)&&!syEq(now,SY.d[K.k])))await one(()=>syDoc(K,null,cx),K.k==='game'?'your cards':K.k==='lights'?'your lights':K.k==='billing'?'your invoice details':'your '+K.k)}
+    if(SY.uid!==UID){SY.uid=UID; SY.p={}; SY.d={}; SY.v={}; SY.r={}; delete SY.ib; delete SY.ivNew; SY.ph={}; SY.pg={}; SY.head=0; full=true; cx.first=true}
+    /* the new server (web-src/shim.js) lists every record with its version: V. Only what has a version this device hasn't dealt with is loaded. SY.v = the versions dealt with, SY.r = owner or member */
+    const V=CLOUD.versions?await CLOUD.versions():null, hr=V?null:CLOUD.doc(syPath()+'/sync'), hs=V?{}:await syGet(hr), ht=hs.exists?(hs.data()||{}).ts||0:0;
+    full=(V||full||ht!==SY.head)&&!syWait; if(V){if(!SY.v)SY.v={}; if(!SY.r)SY.r={}; V.forEach((x,k)=>{if(x.role)SY.r[k.slice(4)]=x.role}); if(!await jobMove(UID))throw 'busy'}
+    const due=k=>full&&(!V||(V.get(k)||{}).version!==SY.v[k]);
+    const rec=async(k,fn,what)=>{ if(!V)return one(fn,what); const was=cx.defer; let ok=false; cx.defer=false; await one(async()=>{await fn(); ok=true},what);
+      if(ok&&!cx.defer){const v=CLOUD.at(k)??(V.get(k)||{}).version; if(v==null)delete SY.v[k]; else SY.v[k]=v} cx.defer=cx.defer||was };
+    for(const K of syKinds()){const T={}, now=K.cat?syCatN(K.get(),T):K.get(); if(due(K.k)||(+store.get(K.ts)&&!syEq(now,SY.d[K.k])))await rec(K.k,()=>syDoc(K,null,cx),K.k==='game'?'your cards':K.k==='lights'?'your lights':K.k==='billing'?'your invoice details':'your '+K.k)}
     /* invoices, one document per job, before the jobs themselves. ivBad = not safely up yet, so an older copy inside its job stays where it is */
     const ivD=new Map(), ivBad=new Set(), pre=ivK('');
-    if(full){const c=await syGet(CLOUD.doc(syPath()+'/app').collection('invoices')); c.docs.forEach(s=>{const d=s.data(); if(d&&d.job)ivD.set(String(d.job),s)})}
+    if(V)V.forEach((x,k)=>{if(k.startsWith('invoices/'))ivD.set(k.slice(9),null)});
+    else if(full){const c=await syGet(CLOUD.doc(syPath()+'/app').collection('invoices')); c.docs.forEach(s=>{const d=s.data(); if(d&&d.job)ivD.set(String(d.job),s)})}
     for(const id of new Set([...Object.keys(INV),...ivD.keys(),...Object.keys(SY.d).filter(k=>k.startsWith(pre)).map(k=>k.slice(pre.length))])){ const K=syInv(id), nw=!!(SY.ivNew&&SY.ivNew[id]);
-      if(full||nw||(K.t()&&!syEq(K.get(),SY.d[K.k]||[])))await one(()=>syDoc(K,full?ivD.get(id)||{exists:false}:null,cx),'your invoices');
+      if(due('invoices/'+id)||nw||(K.t()&&!syEq(K.get(),SY.d[K.k]||[])))await rec('invoices/'+id,()=>syDoc(K,full&&!V?ivD.get(id)||{exists:false}:null,cx),'your invoices');
       if(!syEq(SY.d[K.k]||[],K.get())||(bad&&nw))ivBad.add(id); else if(nw)delete SY.ivNew[id] }
     const docs=new Map();
-    if(full){const c=await syGet(CLOUD.doc(syPath()+'/app').collection('projects')); c.docs.forEach(s=>{const d=s.data(); if(d&&d.p)docs.set(String(d.p.id),s)});
+    if(V)V.forEach((x,k)=>{if(k.startsWith('job/'))docs.set(k.slice(4),null)});
+    if(full){if(!V){const c=await syGet(CLOUD.doc(syPath()+'/app').collection('projects')); c.docs.forEach(s=>{const d=s.data(); if(d&&d.p)docs.set(String(d.p.id),s)})}
       cx.wiped=!docs.size;   /* an empty cloud never deletes what's on this device */
-      if(cx.first&&docs.size&&!syBusy()){const k=projects.filter(p=>docs.has(String(p.id))||!syBlankP(p)); if(k.length<projects.length){projects=k; cx.changed=true}}}   /* the untouched starter project steps aside */
+      if(cx.first&&(docs.size||V&&projects.some(p=>!syBlankP(p)))&&!syBusy()){const k=projects.filter(p=>docs.has(String(p.id))||!syBlankP(p)); if(k.length<projects.length){projects=k; cx.changed=true}}}   /* the untouched starter project steps aside */
     const ids=new Set([...docs.keys(),...Object.keys(SY.p),...projects.map(p=>String(p.id))]);
     for(const id of ids){ const p=projects.find(p=>String(p.id)===id);
-      if(!full&&p&&SY.p[id]&&syEq(syNorm(p),SY.p[id]))continue;
+      if(!due('job/'+id)&&(p?SY.p[id]&&syEq(syNorm(p),SY.p[id]):V&&!SY.p[id]))continue;
       if(ivBad.has(id)&&((SY.p[id]||{}).invs||(SY.ib||{})[id])){if(!cx.defer)cx.again=true; continue}
-      await one(()=>syProj(id,docs.get(id)||(full?{exists:false}:null),cx),p?'“'+p.name+'”':'a project') }
+      await rec('job/'+id,()=>syProj(id,docs.get(id)||(full&&!V?{exists:false}:null),cx),p?'“'+p.name+'”':'a project') }
     if(cx.changed)await one(async()=>{},'');
-    if(SY.tell||phUp){ const h=syStamp({}), was=await syTell(hr,ht,h,cx); if(!was)cx.again=true; else if(!bad&&!cx.defer&&!cx.again)SY.head=h.ts; if(was!==null){delete SY.tell; phUp=false} }
+    if(V){delete SY.tell; CLOUD.live()} else if(SY.tell||phUp){ const h=syStamp({}), was=await syTell(hr,ht,h,cx); if(!was)cx.again=true; else if(!bad&&!cx.defer&&!cx.again)SY.head=h.ts; if(was!==null){delete SY.tell; phUp=false} }
     else if(!bad&&!cx.defer&&!cx.again&&(full||ht===SY.head))SY.head=ht;
-    if(!sySub&&hr.onSnapshot)sySub=hr.onSnapshot(s=>{if(s.metadata&&s.metadata.fromCache)return; const d=s.exists&&s.data(); if(d&&d.dev!==SY.dev&&d.ts!==SY.head)cloudSync(true)},()=>{sySub=null});
-  }catch(e){bad={net:true}}
-  syPersist(); syOn=false;
+    if(!sySub&&hr&&hr.onSnapshot)sySub=hr.onSnapshot(s=>{if(s.metadata&&s.metadata.fromCache)return; const d=s.exists&&s.data(); if(d&&d.dev!==SY.dev&&d.ts!==SY.head)cloudSync(true)},()=>{sySub=null});
+  }catch(e){if(e==='busy')cx.defer=true; else bad={net:true}}
+  syPersist(); syOn=false; if(CLOUD.out)return sySay('out');
   if(bad){sySay('wait'); syFails++; syRetry=setTimeout(()=>cloudSync(),Math.min(bad.net?60000:300000,6000*Math.pow(2,syFails-1)))} else {syFails=0; sySay(phLeft?'wait':'ok'); phSync(full)}
   if(cx.defer){syWait=true; clearInterval(syIdle); syIdle=setInterval(()=>{if(syBusy())return; clearInterval(syIdle); syWait=false; cloudSync(true)},1500)}
   if((syAgain||cx.again)&&!bad){const all=syAgain==='full'; syAgain=false; clearTimeout(syRetry); syRetry=setTimeout(()=>cloudSync(all),cx.again?2000+Math.random()*2000:300)} else syAgain=false;
@@ -8384,7 +8623,7 @@ async function cloudSync(full){
    on their own, after everything else, so a slow upload never holds up a project. SY.ph = photos known to be in the cloud; SY.pg = when one
    stopped being used by any project: a week later it's deleted, so Undo and a device that was offline can still have it back. */
 var phOn=false, phMore=null, phLeft=0, phUp=false, phT=0, phFail=0; const phTried=new Map();
-const phCloud=()=>!!(window.GT_WEB&&CLOUD&&UID), PH_KEEP=7*864e5;
+const phCloud=()=>!!(window.GT_WEB&&!window.GT_V1&&CLOUD&&UID),   /* the new server takes photos later (its milestone 4) */ PH_KEEP=7*864e5;
 const phRef=id=>CLOUD.doc(syPath()+'/app').collection('photos').doc(id);
 const phOk=v=>!!v&&typeof v.d==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(v.d)&&v.w>0&&v.h>0;
 const phUsed=()=>new Set(projects.flatMap(phIds));
@@ -12856,7 +13095,7 @@ function hintTick(){
 setInterval(()=>{if(hCur||Object.keys(HINTS).some(k=>!hSeen[k]))hintTick()},700);
 
 render();
-show(hashView());
+show(hashView()); shHash();
 </script>
 </body>
 </html>
