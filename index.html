@@ -1515,14 +1515,14 @@ if(window.GT_V1)(function(){
   const say=(t,ok)=>{const m=$('aMsg'); if(m){m.textContent=t||''; m.classList.toggle('ok',!!ok)}}, step=n=>{$('vMail').hidden=n!==1; $('vCode').hidden=n!==2; where()};
   const where=()=>{const m=$('aMsg'), a=$('acctOut').hidden?$('aDone'):$('vCode').hidden?$('vSend'):$('vGo'); if(m&&m.nextElementSibling!==a)a.before(m)};   /* the message sits right under the box it's about, above the keyboard */
   const ERR={bad_request:'That doesn’t look right. Check it and try again.',wrong_code:'That code is wrong or ran out. Check it, or send a new one.',slow_down:'Too many tries. Wait a few minutes and try again.',
-    unavailable:'No connection. Try again when you have signal.',no_room:'This device is full, so the jobs already on it can’t be put aside safely. Use Export first, then try again.'};
+    unavailable:'No connection. Try again when you have signal.',server:'The server is having trouble, not your signal. Try again later.',no_room:'This device is full, so the jobs already on it can’t be put aside safely. Use Export first, then try again.'};
   function paint(){ const b=$('acctBtn'), t=$('acctTxt'); if(!b)return; const on=!!me&&!db.out, s=window.GT_SYNC;
     b.classList.toggle('on',on); t.innerHTML=''; if(on)t.append(s==='ok'?'Backed up · ':s==='wait'?'Not backed up yet, retrying · ':'Checking backup · ',Object.assign(document.createElement('b'),{textContent:me.email||'signed in'}));
     else t.textContent=me?'Signed out · Sign in to back up':'Back up to the cloud · Sign in';
     if($('acctOut')){$('acctOut').hidden=on; $('acctIn').hidden=!on; if(on)$('aWho').textContent=me.email||'your account'; if($('vMail'))where()} }
   addEventListener('gtsync',paint);
   const close=()=>{document.body.classList.remove('acct'); const a=document.activeElement; if(a&&a.blur)a.blur()};
-  let busy=false; async function run(fn){ if(busy)return; busy=true; say(''); document.querySelectorAll('#acctSheet .abtn').forEach(b=>{b.disabled=true}); try{await fn()}catch(e){say(ERR[e&&e.code]||'Something went wrong. Try again.')}
+  let busy=false; async function run(fn){ if(busy)return; busy=true; say(''); document.querySelectorAll('#acctSheet .abtn').forEach(b=>{b.disabled=true}); try{await fn()}catch(e){say(ERR[e&&e.code==='unavailable'&&/^server/.test(e.message)?'server':e&&e.code]||'Something went wrong. Try again.')}
     busy=false; document.querySelectorAll('#acctSheet .abtn').forEach(b=>{b.disabled=false}) }
   document.addEventListener('DOMContentLoaded',()=>{
     $('fbIn').remove(); $('vIn').hidden=false; document.querySelectorAll('.fbT').forEach(e=>e.remove()); document.querySelectorAll('.vT').forEach(e=>{e.hidden=false}); paint();
