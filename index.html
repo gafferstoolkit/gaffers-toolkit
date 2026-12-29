@@ -1447,6 +1447,11 @@
   .acctrow b{color:var(--text);font-weight:700}
   body.acct #scrim{opacity:1;pointer-events:auto}
   body.acct #acctSheet{transform:none}
+  /* the privacy page: over the sign-in sheet or the About page */
+  body.priv #scrim{opacity:1;pointer-events:auto} body.priv #pvSheet{transform:none} #pvSheet{z-index:8}
+  #pvSheet .sbody{padding:0 4px 12px} #pvSheet h3{margin:20px 0 6px;font-size:17px;font-weight:700} #pvSheet p,#pvSheet li{font-size:15.5px;line-height:1.5;color:var(--lbl-hi)} #pvSheet p{margin:0 0 10px} #pvSheet ul{margin:0 0 10px;padding-left:20px} #pvSheet li{margin-bottom:6px} #pvSheet a{color:var(--c-lighting);-webkit-user-select:text;user-select:text}
+  #pvSheet .abtn{width:100%;height:54px;border-radius:999px;font-size:16px;font-weight:700;background:var(--panel);border:1.5px solid var(--line);margin-top:10px}
+  .pvl{display:block;margin:18px auto 6px;min-height:44px;padding:6px 18px;font-size:15px;color:var(--muted);text-decoration:underline}
   #acctSheet .sbody{display:flex;flex-direction:column;gap:12px;padding-bottom:4px}
   #acctSheet .acol{display:flex;flex-direction:column;gap:12px;padding-right:2px}
   #acctSheet p{margin:0 4px;color:var(--muted);font-size:14.5px;line-height:1.45}
@@ -1562,6 +1567,10 @@ if(window.GT_V1)(function(){
     const go=()=>run(async()=>{ const code=$('vNum').value.replace(/\D/g,''); if(code.length!==6)return say('The code is 6 digits.'); await api('POST','/auth/email/verify',{email:mail(),code}); await adopt(await api('GET','/me')); step(1); close(); if(window.GT_SWAP)return; if(typeof toast==='function')toast('Signed in'); dispatchEvent(new Event('gtin')) });
     $('acctBtn').onclick=()=>{say(''); delStep(0); paint(); if(me&&!$('vEmail').value)$('vEmail').value=me.email||''; document.body.classList.add('acct')}; $('aDone').onclick=close; $('scrim').addEventListener('click',close);
     if(typeof swipeClose==='function')swipeClose($('acctSheet'),'.sbody',close);
+    /* the privacy page: a link under Email me a code, and one at the end of the About page. It opens over either one and goes back to it */
+    const pvClose=()=>document.body.classList.remove('priv'), pv=()=>{const a=document.activeElement; if(a&&a.blur)a.blur(); $('pvSheet').querySelector('.sbody').scrollTop=0; document.body.classList.add('priv')};
+    $('abBody').append(Object.assign(document.createElement('button'),{type:'button',className:'pvl',id:'pvAb',textContent:'Privacy',onclick:pv})); $('pvIn').onclick=pv; $('pvDone').onclick=pvClose;
+    $('scrim').addEventListener('click',pvClose); if(typeof swipeClose==='function')swipeClose($('pvSheet'),'.sbody',pvClose);
     $('vSend').onclick=send; $('vAgain').onclick=send; $('vGo').onclick=go; $('vBack').onclick=()=>{say(''); step(1)};
     $('vEmail').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault(); send()}}); $('vNum').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault(); go()}});
     $('vNum').addEventListener('input',()=>{if($('vNum').value.replace(/\D/g,'').length===6)go()});
@@ -1922,6 +1931,7 @@ if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('
           <p>Sign in to back up your projects, photos, invoices, rolodex and catalogs, and keep them the same on every phone and computer you sign in on. No password: we email you a code.</p>
           <input id="vEmail" type="email" placeholder="Email" autocomplete="email" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="email" enterkeyhint="send" aria-label="Email">
           <button type="button" class="abtn go" id="vSend">Email me a code</button>
+          <button type="button" class="alink" id="pvIn">Privacy</button>
         </div>
         <div class="acol" id="vCode" hidden>
           <p>Type the 6-digit code we sent to <b id="vTo"></b>.</p>
@@ -1959,6 +1969,40 @@ if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('
     <div class="amsg" id="aMsg"></div>
     <button type="button" class="abtn" id="aDone">Done</button>
   </div>
+</div>
+
+<!-- the privacy page (the new server only: shim.js shows its two links). The words are drafts/privacy-page.md, approved Dec 29, 2026: change both together.
+     AT LAUNCH: put the date under the title. -->
+<div class="sheet" id="pvSheet" role="dialog" aria-label="Your privacy">
+  <div class="grab"></div>
+  <div class="sbody">
+    <h2>Your privacy</h2>
+    <p>Gaffer's Toolkit is free of ads and trackers. We don't sell your information.</p>
+    <h3>Without an account</h3>
+    <p>Everything you enter stays on your device. It isn't sent to our server.</p>
+    <h3>With an account</h3>
+    <p>We store these on our server, so they're backed up and the same on all your devices:</p>
+    <ul><li>Your email address and the name you choose</li><li>Your jobs: gear, crew names, phone numbers, emails and pay rates, hours, notes, power plans, drawings and photos</li><li>Your invoices, rolodex, gear lists, billing name and address, and coins</li></ul>
+    <p><b>Payment details for your invoices stay on your device.</b> They're never sent to our server. They do print on the invoices you make.</p>
+    <h3>Who sees a job</h3>
+    <p>Other users can't see your jobs unless you share one. Everyone you share a job with sees all of it, including crew phone numbers and pay rates. They never see your invoices, or your full rolodex.</p>
+    <p>The few people who run the server could technically open what's stored there.</p>
+    <p>You can remove someone at any time. The job then disappears from their app.</p>
+    <h3>Other people's details</h3>
+    <p>You may add crew phone numbers, emails and rates. Please only add what you need for the job, and share it with care.</p>
+    <h3>How we protect it</h3>
+    <ul><li>Everything travels over an encrypted connection.</li><li>The database isn't open to the internet.</li><li>There's no password to steal. You sign in with a code we email you.</li></ul>
+    <h3>Companies that help us run the app</h3>
+    <ul><li><b>Akamai (Linode)</b> carries the app's traffic and stores the data, in Los Angeles. Encrypted backups are kept in Chicago. Akamai sees your internet address when it delivers the app, and may keep its own records of it.</li><li><b>Resend</b> sends your sign-in codes, so it gets your email address.</li><li><b>Web3Forms</b> delivers the notes you send from the About page: your message, your email if you add it, and your browser and device type with a bug report.</li></ul>
+    <h3>A few other things we keep</h3>
+    <ul><li>One cookie, to keep you signed in.</li><li>To stop people guessing codes, we count sign-in and invite tries by internet address, for about an hour.</li></ul>
+    <h3>Deleting your account</h3>
+    <p>Tap the backup line on the home page, then Delete account. It removes your account, jobs, photos, invoices and rolodex from our server. Jobs you shared disappear for everyone on them.</p>
+    <ul><li>What you added to someone else's job stays with that job.</li><li>Copies already on your own devices stay there until you delete them.</li><li>Our backups keep a copy for about another month.</li></ul>
+    <h3>Changes and questions</h3>
+    <p>If we change what we collect, we'll update this page before the change starts. Questions, or want a copy of what we have? Write to <a href="mailto:ryan@gafferstoolkit.com">ryan@gafferstoolkit.com</a>.</p>
+  </div>
+  <button type="button" class="abtn" id="pvDone">Done</button>
 </div>
 
 
