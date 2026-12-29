@@ -1181,7 +1181,7 @@
   }
   /* side by side, on an iPad on its side or a computer (dock() sets the marks): the list on the left, and what's open in it stays beside it on the right */
   :root{--eqp:clamp(430px,45vw,620px)}
-  html.side :is(#lighting,#time,#notes,#exp){padding-left:18px;padding-right:calc(var(--eqp) + 30px)}
+  html.side :is(#lighting,#time,#exp){padding-left:18px;padding-right:calc(var(--eqp) + 30px)}
   html.side .sheet.dk{left:auto;right:14px;width:var(--eqp);max-width:none;top:calc(env(safe-area-inset-top) + 14px);bottom:calc(max(env(safe-area-inset-bottom),14px) + var(--kb,0px));max-height:none;margin:0;padding:18px;border:1px solid var(--line);border-radius:26px;z-index:5;transform:none;transition:none}
   html.side .sheet.dk.kbtop{bottom:auto;height:var(--kbtopH)}   /* typing: the menu ends where the keyboard starts */
   html.side .sheet.dk .sbody{max-height:none;flex:1 1 auto} html.side .sheet.dk :is(.grab,.idone),.dkn,html.side .sheet.dk.off>*{display:none}
@@ -2064,7 +2064,6 @@ if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('
 
 <!-- notes: one note -->
 <div class="sheet" id="noteSheet">
-  <div class="dkn">Tap a note to change it here</div>
   <div class="grab"></div>
   <div class="sbody">
     <h2>Note</h2>
@@ -6269,7 +6268,7 @@ const disarm=()=>{clearTimeout(armTimer);$('delBtn').classList.remove('armed');$
 const closeEdit=()=>{document.body.classList.remove('editing');editing=null;disarm()};
 const toggle=o=>{document.body.classList.toggle('open',o);if(!o){closeEdit();$('newForm').classList.remove('show');$('newBtn').style.display=''}};
 $('projBtn').onclick=()=>toggle(true);
-$('scrim').onclick=()=>{if(document.body.classList.contains('gel')){closeGel();return} sdOn('ldSheet')||closeLD(); closeGB(); toggle(false);eqOn()||closeItem();closeRdx();closeCrew();closeCats();closeBG();closeSave();sdOn('noteSheet')||closeNote();closeLoc();sdOn('daySheet')||closeDay();closeRules();closeIv();lsClose();closeSh()};
+$('scrim').onclick=()=>{if(document.body.classList.contains('gel')){closeGel();return} sdOn('ldSheet')||closeLD(); closeGB(); toggle(false);eqOn()||closeItem();closeRdx();closeCrew();closeCats();closeBG();closeSave();closeNote();closeLoc();sdOn('daySheet')||closeDay();closeRules();closeIv();lsClose();closeSh()};
 $('list').onclick=e=>{
   const pen=e.target.closest('.pen');
   if(pen){editing=idOf(pen.dataset.edit);const p=projects.find(x=>x.id===editing);if(!p)return;
@@ -6390,7 +6389,7 @@ const shAccept=()=>shDo(async s=>{ const c=shClean(s.code); if(c.length!==10){s.
   if(shSign({m:'join',c}))return; s.me=s.me||await shApi('GET','/me'); if(!s.me.name){s.m='name'; s.next='join'; return} const r=await shApi('POST','/invites/accept',{code:c}); s.m='in';
   if(window.GT_ACCT){ shWant=r.jobId; shMeId=s.me.personId; closeSh(); go('home'); if(shArrived()){save(); render()} else{toast('You’re in. Getting the job…',5000); cloudSync(true)} } });
 const shLink=c=>(window.GT_WEB?location.origin:'https://gafferstoolkit.app')+'/#join='+c;
-const shText=()=>`Join my job ${shJob()} in Gaffer’s Toolkit:\n${shLink(shS.v.code)}\n\nNew to it? The link opens the app in your browser. Nothing to download, just sign in with your email. Then put it on your home screen, the app shows you how.\n\nAlready have it? Open the app, tap Join at the top, and type ${shFmt(shS.v.code)}\n\nIt works once, until ${shWhen(shS.v.expires)}.`;
+const shText=()=>`Join my job ${shJob()} in Gaffer’s Toolkit.\n\nNew to it? The link below opens the app in your browser. Nothing to download, just sign in with your email. Then put it on your home screen, the app shows you how.\n\nAlready have it? Open the app, tap Join at the top, and type ${shFmt(shS.v.code)}\n\nIt works once, until ${shWhen(shS.v.expires)}.\n\n${shLink(shS.v.code)}`;   /* the link goes last, with nothing after it: in the middle of the text, Messages leaves out the picture */
 async function shLeave(id){ const A=window.GT_ACCT; if(A&&!A.on())return toast('Sign in first, then leave the job',4000); try{await shApi('DELETE','/jobs/'+encodeURIComponent(id)+'/people/'+encodeURIComponent((await shApi('GET','/me')).personId))}
   catch(e){ if(!/^(no_access|not_found|deleted)$/.test(e&&e.error))return toast(e&&e.error==='offline'?'No connection. Leave the job when you have signal.':shErr(e),5000) } shGone(id); toast('You left the job') }
 /* a job you've left or been taken off goes from this device. Your own invoices for it stay, in All invoices */
@@ -6504,7 +6503,7 @@ function dock(id,on,open,away,cls,close){ const sh=$(id), c=sh.classList, was=c.
   if(on){ c.add('dk'); c.toggle('off',!open); eqH.add('side'); if(open)B.remove(cls); return true }
   if(was){ sh.style.transition='none'; c.remove('dk','off'); if(!document.querySelector('.sheet.dk'))eqH.remove('side'); if(open){if(away)close(); else B.add(cls)} void sh.offsetHeight; sh.style.transition='' } return false }
 const sdTyping=id=>{const a=document.activeElement; return !!a&&/^(INPUT|TEXTAREA)$/.test(a.tagName)&&$(id).contains(a)};
-eqMq.addEventListener('change',()=>{const v=Object.keys(VIEWS).find(k=>!VIEWS[k].hidden); if(/^(lighting|time|notes|metrics|exp)$/.test(v))show(v)});
+eqMq.addEventListener('change',()=>{const v=Object.keys(VIEWS).find(k=>!VIEWS[k].hidden); if(/^(lighting|time|metrics|exp)$/.test(v))show(v)});
 /* EQ. Called whenever the list is drawn or another page opens */
 function eqSide(){ const on=eqMq.matches&&!lvEl.hidden&&!ckOn;
   if(on&&lastId&&lastId!==openId&&!$('q').value.trim()&&lst().some(x=>x.id===lastId)){ if(openId)itemFin(cur_e()); openId=lastId; iDisarm(); builtFor=null; $('itemSheet').querySelector('.sbody').scrollTop=0 }   /* what you just added */
@@ -6517,7 +6516,7 @@ const hashView=()=>({'#metrics':'metrics','#lighting':'lighting','#crew':'crew',
 function show(view){
   if(!VIEWS[view])view='home'; roPaint();
   Object.keys(VIEWS).forEach(k=>VIEWS[k].hidden=k!==view);
-  if(view!=='lighting')ckOn=null; eqSide(); tmSide(); neSide(); ldSide();
+  if(view!=='lighting')ckOn=null; eqSide(); tmSide(); ldSide();
   if(view==='lighting')renderLighting(); else if(view==='crew')renderCrew();
   else if(view==='notes')renderNotes(); else if(view==='plot')plOpen(); else if(view==='time')renderTime();
   else if(view==='exp')renderExp(); else if(view==='amps'){amOpen(); setTimeout(()=>popTick(),60)} else if(view==='cards')renderCards(); else if(view==='metrics')renderMx(); else if(view==='about')renderAbout(); else fit();
@@ -8925,7 +8924,7 @@ function todoHtml(L){
   return '<div class="todo">Still to check'+miss.map(g=>`<button class="tchip" data-tag="${g.id}" style="--k:${g.c}"><i></i>${g.label}</button>`).join('')+'</div>';
 }
 function renderNotes(){
-  neSide(); const N=nd(), L=curLoc(); if(L)N.sel=L.id;
+  const N=nd(), L=curLoc(); if(L)N.sel=L.id;
   $('nsub').textContent=P().name;
   $('locBar').innerHTML=N.locs.map(l=>`<button class="lchip${L&&l.id===L.id?' on':''}" data-loc="${l.id}"><span>${esc(l.name)}</span>${L&&l.id===L.id?PEN:''}</button>`).join('')
     +'<button class="lchip add" data-loc="new">+ Location</button>';
@@ -8943,7 +8942,7 @@ function renderNotes(){
   NTAGS.forEach(g=>{const ns=notesIn(L,g); if(!ns.length)return;
     h+=`<div class="cat" style="--k:${g.c}"><i></i>${esc(g.label)} <span>${ns.length}</span></div>`
       +ns.map(n=>`<div class="sw nsw" data-sw="${n.id}"><button class="del" data-ndel="${n.id}" aria-label="Delete note">Delete</button>`
-        +`<button class="nrow${sdOn('noteSheet')&&n.id===neId?' here':''}" style="--k:${g.c}" data-n="${n.id}">${n.t?`<p>${esc(n.t)}</p>`:''}${ntRow(n)}<small>${esc(fmtWhen(n.at))}</small></button></div>`).join('')});
+        +`<button class="nrow" style="--k:${g.c}" data-n="${n.id}">${n.t?`<p>${esc(n.t)}</p>`:''}${ntRow(n)}<small>${esc(fmtWhen(n.at))}</small></button></div>`).join('')});
   nOpen=null;
   B.innerHTML=h+'<div class="bcap lcap">Tap a note to edit it · Swipe left to delete</div>';
 }
@@ -10072,19 +10071,14 @@ function renderNe(){
   const others=nd().locs.filter(l=>l!==f.L); $('neMoveWrap').hidden=!others.length;
   $('neLocs').innerHTML=others.map(l=>`<button type="button" class="tchip" data-mv="${l.id}" style="--k:var(--c-notes)">${esc(l.name)}</button>`).join('');
 }
-/* side by side: the open note stays beside the list. A note from another location closes */
-let neSig=''; const neLive=()=>{if(sdOn('noteSheet')&&!$('notes').hidden)renderNotes()};
-function neSide(){ const away=$('notes').hidden, on=eqMq.matches&&!away, f=neId&&neFind(); if(on&&neId){ if(!f)neId=null; else if(f.L!==curLoc()){closeNote(); return} }
-  if(!dock('noteSheet',on,!!neId,away,'nsh',closeNote)||!neId)return; if(!sdTyping('noteSheet'))$('neText').value=f.n.t; renderNe(); const s=neId+(f.n.ph||[]).join(); if(s!==neSig){neSig=s; nePhPaint()} }
-function openNote(id){ if(sdOn('noteSheet')&&neId&&neId!==id)closeNote(); neId=id; const f=neFind(); if(!f)return; $('neText').value=f.n.t; neWas={t:f.n.t,pick:false};
-  if(sdOn('noteSheet')){ blurAll(); neSig=''; renderNotes(); $('noteSheet').querySelector('.sbody').scrollTop=0; fitNe(); return } renderNe(); nePhPaint();
+function openNote(id){neId=id; const f=neFind(); if(!f)return; $('neText').value=f.n.t; neWas={t:f.n.t,pick:false}; renderNe(); nePhPaint();
   document.body.classList.add('nsh'); setTimeout(()=>{fitH();fitNe()},60)}
-function neCommit(){const f=neFind(); if(!f)return; const t=$('neText').value.trim(); if((t||(f.n.ph||[]).length)&&t!==f.n.t){f.n.t=t;save();neLive()}}
-function closeNote(){if(!neId)return; clearTimeout(neCommit.t); neCommit(); blurAll();
+function neCommit(){const f=neFind(); if(!f)return; const t=$('neText').value.trim(); if((t||(f.n.ph||[]).length)&&t!==f.n.t){f.n.t=t;save()}}
+function closeNote(){if(!document.body.classList.contains('nsh'))return; clearTimeout(neCommit.t); neCommit(); blurAll();
   {const f=neFind(); if(f&&neWas&&!neWas.t&&f.n.t&&!neWas.pick&&f.n.tag==='gen'){const g=autoTag(f.n.t); if(g!=='gen'){f.n.tag=g; save(); toast('Filed under '+tagOf(g).label)}}}   /* a photo that just got its words files itself */
   document.body.classList.remove('nsh'); neId=null; renderNotes()}
 $('neText').addEventListener('input',()=>{fitNe();clearTimeout(neCommit.t);neCommit.t=setTimeout(neCommit,600)});
-$('neTags').onclick=e=>{const b=e.target.closest('[data-tag]'),f=neFind(); if(!b||!f)return; f.n.tag=b.dataset.tag; if(neWas)neWas.pick=true; save(); renderNe(); neLive()};
+$('neTags').onclick=e=>{const b=e.target.closest('[data-tag]'),f=neFind(); if(!b||!f)return; f.n.tag=b.dataset.tag; if(neWas)neWas.pick=true; save(); renderNe()};
 $('neLocs').onclick=e=>{const b=e.target.closest('[data-mv]'),f=neFind(); if(!b||!f)return;
   const to=nd().locs.find(l=>l.id===b.dataset.mv); if(!to)return;
   neCommit(); f.L.notes=f.L.notes.filter(x=>x!==f.n); to.notes.push(f.n); save(); toast('Moved to '+to.name); closeNote()};
@@ -15116,8 +15110,11 @@ function fit(){
   ts.forEach(t=>t.style.fontSize=min+'px');
 }
 /* ---------- size the app to the REAL visible area (phones: viewer frame, keyboard, toolbars) ---------- */
+const kbTyping=()=>{let a=document.activeElement; while(a&&a.shadowRoot&&a.shadowRoot.activeElement)a=a.shadowRoot.activeElement; return !!a&&(a.isContentEditable||a.matches('textarea,input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=date]):not([type=time]):not([type=range])'))};
 function fitH(){
-  const vv=window.visualViewport, ch=document.documentElement.clientHeight||innerHeight;
+  const ch=document.documentElement.clientHeight||innerHeight; let vv=window.visualViewport;
+  /* turned upright, an iPad can go on giving the height it had on its side. A gap that big is a keyboard only while someone is typing; otherwise go by the page */
+  if(vv&&ch-vv.height-vv.offsetTop>150&&!kbTyping())vv=null;
   const h=Math.round(vv&&vv.height?Math.min(vv.height,ch):ch);
   if(h>200)document.documentElement.style.setProperty('--appH',h+'px');
   /* keyboard up on iOS: the layout viewport stays tall, so lift the sheets to sit above the keyboard */
@@ -15129,7 +15126,7 @@ function fitH(){
   document.documentElement.style.setProperty('--vvTop',(vv?Math.max(0,Math.round(vv.offsetTop)):0)+'px');
   if(window.scrollY||document.documentElement.scrollTop)scrollTo(0,0);
 }
-fitH(); addEventListener('resize',fitH); addEventListener('orientationchange',()=>setTimeout(fitH,250));
+fitH(); const fitSoon=()=>{fitH(); clearTimeout(fitSoon.a); clearTimeout(fitSoon.b); fitSoon.a=setTimeout(fitH,350); fitSoon.b=setTimeout(fitH,1200)}; addEventListener('resize',fitSoon); addEventListener('orientationchange',fitSoon);   /* and again once the turn has settled */
 /* on a phone, typing in a pop-up sheet lifts it to the top of the screen until the keyboard goes away */
 {const coarse=matchMedia('(pointer:coarse)').matches, typing=t=>t&&t.matches&&t.matches('input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=date]):not([type=time]),textarea');
  /* bring the field being typed in into view inside the sheet's own scrolling area (once the keyboard has settled) */
@@ -15138,7 +15135,7 @@ fitH(); addEventListener('resize',fitH); addEventListener('orientationchange',()
    if(r.top<b.top+8||r.bottom>b.bottom-8)box.scrollTop+=r.top-b.top-Math.max(8,(b.height-r.height)/3)};
  document.addEventListener('focusin',e=>{if(!coarse||!typing(e.target))return; const sh=e.target.closest('.sheet'); if(sh){sh.classList.add('kbtop'); fitH();
    const el=e.target; [60,320,650].forEach(t=>setTimeout(()=>{fitH(); showField(el)},t))}});
- document.addEventListener('focusout',()=>setTimeout(()=>{const a=document.activeElement;
+ document.addEventListener('focusout',()=>setTimeout(()=>{fitH(); const a=document.activeElement;
    document.querySelectorAll('.sheet.kbtop').forEach(sh=>{if(sh.contains(a)&&typing(a))return; sh.style.transition='none'; sh.classList.remove('kbtop'); void sh.offsetHeight; sh.style.transition=''})},80));}
 if(window.visualViewport){visualViewport.addEventListener('resize',fitH);visualViewport.addEventListener('scroll',fitH)}
 /* start scrolling the list -> drop the keyboard so the whole list is reachable */
