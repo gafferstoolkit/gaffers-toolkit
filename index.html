@@ -107,6 +107,17 @@
   .chev svg{width:20px;height:20px;stroke:var(--text);fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 
   /* job dates */
+  /* a job you can only look at (see "view only" in the script) */
+  .ro .ltitle small,.ro .project .name>span{font-size:0} .ro .ltitle small>*{display:none} .ro .ltitle small::before,.ro .project .name>span::before{content:'View only';font-size:14.5px;color:var(--gold);font-weight:700} .ro .project .name>span::before{content:'View only · Tap to switch'}
+  .ro #metrics .ltitle small,.ro #cards .ltitle small{font-size:14px} .ro :is(#metrics,#cards) .ltitle small>*{display:revert} .ro :is(#metrics,#cards) .ltitle small::before{content:none}
+  .ro :is(#lbody,#nbody,#tbody,#xbody) .note,.ro .amhint{font-size:0;padding-top:40px} .ro :is(#lbody,#nbody,#tbody,#xbody) .note>*,.ro .amhint>*{display:none} .ro :is(#lbody,#nbody,#tbody,#xbody) .note::before,.ro .amhint::before{content:'Nothing here yet';font-size:16px}
+  .ro #dClear,.ro .lchip.add,.ro .locbar .lchip.on svg,.ro #sform,.ro .catrow,.ro .lbody:not(#ivBody):not(#mxBody) .bcap,.ro #bcap,.ro .clrall[data-clr],.ro #rdxBtn,.ro #splitBtn,.ro #jotForm,.ro #jotPh,.ro #tagBar,.ro .todo,.ro .ldphb,.ro #ldPh .ldadd,
+  .ro .stamprow,.ro #tAdd,.ro #xform,.ro .xstep button,.ro .gbopen,.ro .amadd,.ro .ampowbig,.ro #amPow,.ro #amFoot,.ro #crew .bh{display:none!important}
+  .ro :is(#itemSheet,#csSheet,#noteSheet,#ldSheet,#daySheet,#whoSheet,#rulesSheet) :is(.idel,.addacc,.wholebtn,.tdcopy,.qb,.qlabel,.npt.add,#neMoveWrap,#csRole small,#iCat small,.arow:not(.on),.ast button,.nowb,.clrb,#neTags .tchip:not(.on)){display:none!important}
+  .ro .inote::placeholder{color:transparent} .ro #itemSheet .qrow,.ro #ldSheet .qrow{justify-content:center} .ro #accWrap:not(:has(.arow.on)),.ro #noteSheet h2:has(+.ldaway+#nePh>.npt.add:first-child){display:none}
+  .ro :is(#itemSheet,#csSheet,#noteSheet,#ldSheet,#daySheet,#whoSheet,#rulesSheet,#exp .xstep) :is(input,textarea,select),.ro #home .dfield input{pointer-events:none}
+  .ro .xunit::after{content:none!important} #editView.rov :is(input,.save){display:none}
+  .shw2{flex-wrap:wrap;padding-bottom:11px} .shw2 .seg3{--k:var(--c-crew);flex:1 0 100%;margin:0} .shw2 .seg3 button{min-height:42px}
   .pick .shw{display:block;font-size:12.5px;font-weight:600;color:var(--c-crew);margin-top:1px}
   .acts #shBtn{background:var(--grad);border-color:transparent;color:#fff} @media (max-width:350px){.acts #shBtn,.acts #joinBtn{font-size:14.5px!important;width:auto;padding:0 12px!important} .acts #shBtn svg{display:none}} .bkb{display:grid;grid-template-columns:1fr 1fr;gap:10px} .bkb .tbtn{width:100%;justify-content:center} #bkRow{margin-top:20px}
   .dates{margin-top:16px}
@@ -1493,7 +1504,7 @@ if(window.GT_V1)(function(){
         try{ if(v){const d=JSON.parse(JSON.stringify(v)), j=await api('PUT',a.u,{device:v.dev,data:out(a,d)},x.v||null); held.set(a.k,{v:j.version,d}); seen.set(a.k,j.version)}
           else{await api('DELETE',a.u,undefined,x.v); held.set(a.k,{gone:'deleted'}); seen.delete(a.k)} return o }
         catch(e){ if(e.code==='version_conflict'&&e.body.data){held.set(a.k,{v:e.body.version,d:inn(a,e.body.data)}); continue}
-          if(/^(deleted|no_access|not_found|version_conflict)$/.test(e.code)){held.delete(a.k); return false} throw e } } return false },
+          if(/^(deleted|no_access|view_only|not_found|version_conflict)$/.test(e.code)){held.delete(a.k); return false} throw e } } return false },
     /* everything this person can open. Asking who's signed in at the same moment makes sure nobody else has signed in here since, in another tab */
     async versions(){ const [v,m]=await Promise.all([api('GET','/versions'),api('GET','/me')]); if(!Array.isArray(v.records))throw trouble(); if(!me||m.personId!==me.id){await adopt(m); throw trouble('someone else')}
       held.clear(); return new Map(v.records.map(r=>[r.kind==='job'?'job/'+r.id:r.kind==='invoices'?'invoices/'+r.id:r.kind,{version:r.version,role:r.role}])) },
@@ -6020,7 +6031,7 @@ function gearFill(p,X,only){ const ch=X.ch, had=new Map(gList(p).map(g=>[g.id,g]
 function gearRaw(){ const raw={}, add={}, put=(k,v)=>{raw[k]=(raw[k]||'')+JSON.stringify(v)};
   catalogs.forEach(c=>(c.add||[]).forEach(a=>{const k=slug(a.name||''); put(k,[c.id,a]); (add[k]=add[k]||[]).push([c.id,a])})); myLights.forEach(m=>put(slug(m.n||''),m)); return {raw,add} }
 function gearKeep(){ let any=false; try{ const {raw,add}=gearRaw(), X={add,all:new Map(gearAll().map(([,g])=>[g.id,g])),ch:new Set(gearWas?Object.keys(raw).filter(k=>raw[k]!==gearWas[k]):[])}, ch=X.ch; gearWas=raw;
-    projects.forEach(p=>{ const me=p===P(); if(!me&&(!ch.size||!shMine(p.id)))return;   /* someone else's job isn't changed behind their back */ const n=gearFill(p,X,!me); if(syEq(n,p.gear||[]))return; if(n.length)p.gear=n; else delete p.gear; if(!me)p.mt=Date.now(); any=true }) }catch(e){console.error(e)} return any }
+    projects.forEach(p=>{ const me=p===P(); if(syView(p.id)||!me&&(!ch.size||!shMine(p.id)))return;   /* someone else's job isn't changed behind their back */ const n=gearFill(p,X,!me); if(syEq(n,p.gear||[]))return; if(n.length)p.gear=n; else delete p.gear; if(!me)p.mt=Date.now(); any=true }) }catch(e){console.error(e)} return any }
 
 /* the same light under a second name in another catalog: on a job that uses both, looking for either finds the first. (METRICS gets this from MX_DATA: "as") */
 const TWIN={'arri-2k-fresnel-t2':'2k-fresnel','arri-1k-fresnel-t1':'1k-fresnel'};
@@ -6172,7 +6183,7 @@ const invStore=()=>store.set(INVKEY,JSON.stringify(INV));
 /* how to pay you never stays in a sent invoice's saved copy, wherever the invoice came from (an older version, a backup, another device): it's kept on this device only */
 function invWash(L){ L.forEach(v=>{if(!v||!v.snap||!/"pay":/.test(v.snap))return; try{const s=JSON.parse(v.snap); if(s.from&&'pay' in s.from){if(s.from.pay&&!store.get('gt.billingPay'))store.set('gt.billingPay',s.from.pay); delete s.from.pay; v.snap=JSON.stringify(s)}}catch(e){}}); return L }
 function invSet(id,L,ts){ invWash(L); INV[id]={ts:ts||Date.now(),list:L}; invWas[id]=JSON.stringify(L); return invStore() }
-const save=()=>{const p=P(); if(p)p.mt=Date.now(); invKeep(); gearKeep(); store.set(KEY,JSON.stringify(projects));store.set(CUR,cur);cloudSoon()};
+const save=()=>{const p=P(); if(p&&!syView(p.id))p.mt=Date.now(); invKeep(); gearKeep(); if(roFix())setTimeout(roSay,0); store.set(KEY,JSON.stringify(projects));store.set(CUR,cur);cloudSoon()};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const P=()=>projects.find(x=>x.id===cur)||projects[0];
 const lst=()=>{const p=P();if(!Array.isArray(p.lighting))p.lighting=[];return p.lighting};
@@ -6318,9 +6329,9 @@ $('dClear').onclick=()=>{const p=P();if(p.start)pushFrom(p,p.start);p.start=p.en
 function render(){
   const p=P();
   $('projName').innerHTML='<em>'+esc(p.name)+'</em>';
-  renderDates(); shHome();
+  renderDates(); shHome(); roPaint();
   $('list').innerHTML=projects.map(x=>
-    `<div class="row ${x.id===cur?'sel':''}"><button class="pick" data-id="${x.id}"><span class="n">${esc(x.name)}${window.GT_ACCT&&shAny(x.id)?`<small class="shw">${shMine(x.id)?'Shared':'Shared with you'}</small>`:''}</span><span class="d">${esc(x.start?fmtRange(x.start,x.end):'No dates yet')}</span></button><button class="pen" data-edit="${x.id}" aria-label="Edit ${esc(x.name)}"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/></svg></button></div>`).join('');
+    `<div class="row ${x.id===cur?'sel':''}"><button class="pick" data-id="${x.id}"><span class="n">${esc(x.name)}${window.GT_ACCT&&shAny(x.id)?`<small class="shw">${shMine(x.id)?'Shared':syView(x.id)?'Shared with you · View only':'Shared with you'}</small>`:''}</span><span class="d">${esc(x.start?fmtRange(x.start,x.end):'No dates yet')}</span></button><button class="pen" data-edit="${x.id}" aria-label="Edit ${esc(x.name)}"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/></svg></button></div>`).join('');
 }
 let editing=null,armTimer;
 const disarm=()=>{clearTimeout(armTimer);$('delBtn').classList.remove('armed');$('delBtn').textContent=editing!=null&&!shMine(editing)?'Leave this job':'Delete project'};   /* only the owner can delete a shared job */
@@ -6331,7 +6342,7 @@ $('scrim').onclick=()=>{if(document.body.classList.contains('gel')){closeGel();r
 $('list').onclick=e=>{
   const pen=e.target.closest('.pen');
   if(pen){editing=idOf(pen.dataset.edit);const p=projects.find(x=>x.id===editing);if(!p)return;
-    $('editName').value=p.name;disarm();document.body.classList.add('editing');return}
+    $('editName').value=p.name;$('editView').classList.toggle('rov',syView(editing));disarm();document.body.classList.add('editing');return}
   const r=e.target.closest('.pick');if(!r)return;cur=idOf(r.dataset.id);save();render();toggle(false)};
 $('cancelBtn').onclick=closeEdit;
 $('shBtn').onclick=()=>shOpen(P().id);
@@ -6378,8 +6389,8 @@ function shPretend(method,path,body){ const D=shP=shP||{name:'',jobs:{},n:0,as:'
   const [,a,id,b,x]=path.split('/'), J=id&&a==='jobs'?D.jobs[id]=D.jobs[id]||{joined:[],inv:[]}:null; if(J)J.inv=J.inv.filter(i=>i.t>now);
   if(a==='me'){if(method==='PUT')D.name=body.name; return {personId:'me',name:D.name,email:''}}
   if(a==='invites'){const c=shClean(body.code); for(const [k,j] of Object.entries(D.jobs))if(j.inv.some(i=>i.code===c))return {jobId:k}; no(404,'not_found')}
-  if(b==='people'){ if(method==='DELETE'){J.joined=J.joined.filter(p=>p.personId!==x); return {}} const own=D.as==='owner';
-    return {people:[{personId:own?'me':'boss',name:own?D.name:'Pretend Gaffer',role:'owner'},...(own?J.joined:[{personId:'me',name:D.name||'Pretend Best Boy',role:'member'}])]} }
+  if(b==='people'){ if(method==='PUT'){J.joined.forEach(p=>{if(p.personId===x)p.role=body.role}); return {ok:true}} if(method==='DELETE'){J.joined=J.joined.filter(p=>p.personId!==x); return {}} const own=D.as==='owner';
+    return {people:[{personId:own?'me':'boss',name:own?D.name:'Pretend Gaffer',role:'owner'},...(own?J.joined:[{personId:'me',name:D.name||'Pretend Best Boy',role:(J.joined[0]||{}).role||'member'}])]} }
   if(b==='invites'){ if(method==='GET')return {invites:J.inv.map(i=>({inviteId:i.inviteId,expires:new Date(i.t).toISOString()}))};
     if(method==='DELETE'){J.inv=J.inv.filter(i=>i.inviteId!==x); return {}}
     const i={inviteId:'i'+(++D.n),code:Array.from({length:10},()=>SHAB[Math.floor(Math.random()*SHAB.length)]).join(''),t:now+48*36e5}; J.inv.push(i); return {inviteId:i.inviteId,code:i.code,expires:new Date(i.t).toISOString()} }
@@ -6393,7 +6404,7 @@ function shJoin(code){ shShow({m:'join',code:shClean(code).slice(0,10)}) }
 var shNext=null, shWant=null, shMeId='', shGoing=false;
 /* what each person does on this job: kept in the job itself (p.who = {person: role}), so everyone on it sees it. gt.role = the last one you picked, used when you join the next job */
 const shRole=id=>shTry()?(shP&&id==='me'&&shP.role)||(/^p\d/.test(id)?'BBE':''):((projects.find(p=>p.id===shS.id)||{}).who||{})[id]||'';
-function shSetRole(id,who,r){ if(shTry()){shP.role=r; return} const p=projects.find(p=>p.id===id); if(!p||!who||((p.who||{})[who]||'')===(r||''))return; p.who={...p.who}; if(r)p.who[who]=r; else delete p.who[who]; save() }
+function shSetRole(id,who,r){ if(shTry()){shP.role=r; return} const p=projects.find(p=>p.id===id); if(!p||!who||syView(id)||((p.who||{})[who]||'')===(r||''))return; p.who={...p.who}; if(r)p.who[who]=r; else delete p.who[who]; save() }
 function shSign(n){ const A=window.GT_ACCT; if(!A||A.on())return false; shNext=n; if(n.m==='join')store.set('gt.join',JSON.stringify({c:n.c,t:Date.now()}));
   closeSh(); A.open(n.m==='join'?'Sign in to join the job. New here? Just type your email.':'Sign in to share this job. New here? Just type your email.'); return true }
 function shBack(){ let n=shNext, j=null; shNext=null; try{j=JSON.parse(store.get('gt.join')||'null')}catch(e){} localStorage.removeItem('gt.join');
@@ -6404,7 +6415,7 @@ async function shUp(p){ if(gearKeep())save(); const up=()=>SY.uid&&(SY.r||{})[p.
   toast('Getting the job ready to share…',4000); while(!up()&&Date.now()-t<15000&&navigator.onLine!==false&&projects.includes(p)){if(n++%8===0)cloudSync(true); await new Promise(r=>setTimeout(r,250))}
   shGoing=false; if(up())return true; toast(projects.includes(p)?SHERR.offline:'That job isn’t here anymore',5000); return false }
 function shCount(){try{return JSON.parse(store.get('gt.shared')||'{}')||{}}catch(e){return {}}}
-function shMine(id){return !(SY&&SY.r&&SY.r[id]==='member')}   /* false = someone else's job you were invited to */
+function shMine(id){return !/^(member|viewer)$/.test((SY&&SY.r||{})[id])}   /* false = someone else's job you were invited to */
 function shAny(id){return !shMine(id)||+shCount()[id]>0}
 function shKeep(id,n){const m=shCount(); if(m[id]===n)return; m[id]=n; store.set('gt.shared',JSON.stringify(m)); render()}
 /* who's on the job can change while you're looking: shLook while the screen is open, shPeek now and then for the job you're on */
@@ -6414,11 +6425,28 @@ async function shLook(){ const s=shS; if(!window.GT_ACCT||!s||s.busy||!s.own||!/
 setInterval(shLook,20000); addEventListener('gtjob',e=>{ if(shS)return shLook(); if(shPeek.t)delete shPeek.t[e.detail] });   /* the server says so when someone joins or leaves */
 async function shPeek(){ const id=P().id; if(!window.GT_ACCT||!GT_ACCT.on()||shS||!SY.p[id]||Date.now()-((shPeek.t||{})[id]||0)<60000)return; (shPeek.t=shPeek.t||{})[id]=Date.now();
   try{const L=(await shApi('GET','/jobs/'+encodeURIComponent(id)+'/people')).people; if(Array.isArray(L))shKeep(id,L.length-1)}catch(e){} }
+/* ---------- view only ----------
+   The owner can let someone look at a job without changing it (role 'viewer'; the server refuses their saves). On such a job <html> has the class ro: the
+   add, edit and delete buttons are hidden (see the styles), taps that would change something say so instead, and whatever still gets through is put back by save() */
+function syView(id){return (SY&&SY.r||{})[id]==='viewer'}
+const roNow=()=>syView(P().id), roPaint=()=>document.documentElement.classList.toggle('ro',roNow());
+const roDirty=p=>!syEq(syLoose(p),syLoose(syOut(SY.p[p.id],p)));   /* a real change, not the empty shelves a page puts in when it opens */
+function roFix(){ let hit=false; projects.forEach(p=>{ if(!syView(p.id)||!SY.p[p.id]||!roDirty(p))return; const mt=p.mt, q=syOut(SY.p[p.id],p); Object.keys(p).forEach(k=>{delete p[k]}); Object.assign(p,q); if(mt)p.mt=mt; hit=true }); return hit }
+const roTell=()=>toast('View only: the job’s owner can let you edit',2600);
+function roSay(){ gUndoHide(); render(); const v=Object.keys(VIEWS).find(k=>!VIEWS[k].hidden); if(v&&v!=='home'&&v!=='about')show(v); roTell() }
+function roNews(ids){ roPaint(); const p=ids.includes(P().id)?P():projects.find(p=>ids.includes(p.id)); if(!syBusy()){render(); const v=Object.keys(VIEWS).find(k=>!VIEWS[k].hidden); if(v&&v!=='home'&&v!=='about')show(v)} else if(!$('plot').hidden)PLOT.ui();
+  toast(syView(p.id)?'You can look at “'+p.name+'” now, but not change it':'You can edit “'+p.name+'” now',5000) }
+/* what still works in a view only job. Pages: moving around, PDFs, copying, opening a row to read it, and your own invoices. Sheets: Done, photos, calling someone */
+const RO_PG='#home .dates,#home #dClear,#lighting,#crew,#notes,#time,#exp,#amps', RO_SH='#itemSheet,#csSheet,#noteSheet,#ldSheet,#daySheet,#whoSheet,#rulesSheet',
+  RO_OK='.back,.pdfb:not(#amPow),.lchip:not(.on):not(.add),.deptseg button,#tTabs button,#tFold,#tText,#tRules,#crewMsg,#ivBar,#ivBody,.item[data-open],.nrow,.tday,.tcrew,.bar,.blbl,[data-ld],[data-gel],[data-ampk],.idone,#iSpec,#pkgTog,#csCon,#gcBtn,#calPick,#goDates,[data-pv]:not([data-pv=add])';
+document.addEventListener('click',e=>{ const t=e.target; if(!t.closest||!roNow()||!t.closest(RO_PG+','+RO_SH)||t.closest(RO_OK))return; e.stopPropagation(); e.preventDefault(); if(t.closest('button,label,input,textarea,[role=button],[data-dg],[data-amit]'))roTell() },true);
+document.addEventListener('touchstart',e=>{ const t=e.target; if(t.closest&&t.closest('#lbody,#nbody,#tbody,#xbody,#ambody')&&roNow())e.stopPropagation() },{capture:true,passive:true});   /* no swiping rows to delete, no dragging */
+document.addEventListener('submit',e=>{ if(e.target.closest(RO_PG)&&roNow()){e.stopPropagation(); e.preventDefault()} },true);
 /* the job you just joined has arrived: open it. The empty starter project steps aside */
-function shArrived(){ const p=shWant&&projects.find(p=>p.id===shWant); if(!p)return false; shWant=null; const r=store.get('gt.role')||''; if(shMeId&&r&&!(p.who||{})[shMeId]){p.who={...p.who,[shMeId]:r}; p.mt=Date.now(); cloudSoon()} const o=projects.find(x=>x!==p); if(projects.length===2&&shMine(o.id)&&syBlankP(o))projects=[p]; cur=p.id; toast('You’re on “'+p.name+'”',5000); return true }
+function shArrived(){ const p=shWant&&projects.find(p=>p.id===shWant); if(!p)return false; shWant=null; const r=store.get('gt.role')||''; if(shMeId&&r&&!syView(p.id)&&!(p.who||{})[shMeId]){p.who={...p.who,[shMeId]:r}; p.mt=Date.now(); cloudSoon()} const o=projects.find(x=>x!==p); if(projects.length===2&&shMine(o.id)&&syBlankP(o))projects=[p]; cur=p.id; toast('You’re on “'+p.name+'”',5000); return true }
 /* every request goes through here: one at a time, and an answer that comes back after the screen moved on is dropped */
 async function shDo(fn,own){ const s=shS; if(!s||s.busy)return; s.busy=true; s.err=''; shDraw(); try{await fn(s)}catch(e){ if(e&&e.error==='not_signed_in'&&window.GT_ACCT){s.busy=false; GT_ACCT.lost(); if(shS===s)shSign(s.m==='join'||s.next==='join'?{m:'join',c:shClean(s.code)}:{m:'share'}); return} s.err=shErr(e,own)} s.busy=false; if(shS===s)shDraw() }
-const shGet=async s=>{ const id='/jobs/'+encodeURIComponent(s.id); s.me=await shApi('GET','/me'); s.people=(await shApi('GET',id+'/people')).people||[]; s.own=(s.people.find(p=>p.personId===s.me.personId)||{}).role==='owner'; s.inv=s.own?(await shApi('GET',id+'/invites')).invites||[]:[];
+const shGet=async s=>{ const id='/jobs/'+encodeURIComponent(s.id); s.me=await shApi('GET','/me'); s.people=(await shApi('GET',id+'/people')).people||[]; s.mine=(s.people.find(p=>p.personId===s.me.personId)||{}).role; s.own=s.mine==='owner'; s.inv=s.own?(await shApi('GET',id+'/invites')).invites||[]:[];
   if(!shTry())shKeep(s.id,s.people.length-1) };
 const shLoad=()=>shDo(shGet,{not_found:'This job isn’t backed up yet. Try again in a moment.'});
 const shMake=()=>shDo(async s=>{ if(!s.me.name){s.m='name'; s.next='invite'; return} const v=await shApi('POST',shPath('/invites')); s.v={code:shClean(v.code),expires:v.expires,inviteId:v.inviteId}; s.m='code' });
@@ -6432,15 +6460,15 @@ async function shLeave(id){ const A=window.GT_ACCT; if(A&&!A.on())return toast('
 /* a job you've left or been taken off goes from this device. Your own invoices for it stay, in All invoices */
 function shGone(id){ const i=projects.findIndex(p=>p.id===id), p=projects[i]; if(!p)return; ivFreeze(p); phGone(phIds(p)); projects.splice(i,1); if(!projects.length)projects.push({id:syNewId(),name:'Untitled Shoot',date:'Today',cats:['gl']}); if(cur===id)cur=projects[0].id; ['p','r'].forEach(k=>{if(SY[k])delete SY[k][id]}); if(SY.v)delete SY.v['job/'+id]; save(); render(); go('home') }
 function shDraw(){ const s=shS; if(!s)return; const dis=s.busy?' disabled style="opacity:.5"':'', err=s.err?`<p class="shp" id="shErr" role="alert">${esc(s.err)}</p>`:'', tag=shTry()?'<span class="ivsee">Preview: nothing is sent</span>':''; let h='', done='Done';
-  if(s.m==='share'){ h=`<h2>Share</h2><p class="shp"><b>${esc(shJob())}</b><br>${s.people&&!s.own?'You can see and edit everything on this job. Your invoices, Rolodex and other jobs stay private to you.':'People you invite can see and edit all of it, pay rates and crew phone numbers included. Your invoices, Rolodex and other jobs stay private.'}</p>${err}`;
+  if(s.m==='share'){ h=`<h2>Share</h2><p class="shp"><b>${esc(shJob())}</b><br>${s.people&&!s.own?(s.mine==='viewer'?'You can see everything on this job, but not change it. The owner can let you edit. Your':'You can see and edit everything on this job. Your')+' invoices, Rolodex and other jobs stay private to you.':'People you invite can see and edit all of it, pay rates and crew phone numbers included. Your invoices, Rolodex and other jobs stay private.'}</p>${err}`;
     if(!s.people)h+=s.busy?'<p class="shp">Loading…</p>':'<button type="button" class="big back2" data-sh="again">Try again</button>';
-    else{ if(s.own)h+=`<button type="button" class="big save" data-sh="invite"${dis}>Invite someone</button>`; h+='<h2>On this job</h2>'+s.people.map(p=>{const me=p.personId===s.me.personId; return `<div class="shr"><span><b>${esc(p.name||(me?'You':'No name yet'))}</b><small>${shRole(p.personId)?esc(shRole(p.personId))+' · ':''}${p.role==='owner'?'Owner':'Can edit'}${me&&p.name?' · you':''}</small></span>${s.own&&!me?`<button type="button" class="shx" data-shp="${esc(p.personId)}">Remove</button>`:me&&!shTry()?'<button type="button" class="shx" data-sh="name">Change</button>':''}</div>`}).join('');
+    else{ if(s.own)h+=`<button type="button" class="big save" data-sh="invite"${dis}>Invite someone</button>`; h+='<h2>On this job</h2>'+s.people.map(p=>{const me=p.personId===s.me.personId; const how=s.own&&!me?'':p.role==='owner'?'Owner':p.role==='viewer'?'View only':'Can edit', sub=[esc(shRole(p.personId)),how,me&&p.name?'you':''].filter(Boolean).join(' · '); return `<div class="shr${how?'':' shw2'}"><span><b>${esc(p.name||(me?'You':'No name yet'))}</b>${sub?`<small>${sub}</small>`:''}</span>${s.own&&!me?`<button type="button" class="shx" data-shp="${esc(p.personId)}">Remove</button>`:me&&!shTry()?'<button type="button" class="shx" data-sh="name">Change</button>':''}${how?'':`<div class="seg3 seg2" role="group" aria-label="What ${esc(p.name||'this person')} can do">${[['member','Can edit'],['viewer','View only']].map(([v,n])=>`<button type="button" class="${(p.role==='viewer')===(v==='viewer')?'on':''}" aria-pressed="${(p.role==='viewer')===(v==='viewer')}" data-shv="${v}" data-who="${esc(p.personId)}">${n}</button>`).join('')}</div>`}</div>`}).join('');
       if(s.own){ h+=(s.inv.length?'<h2>Invites not used yet</h2>':'')+s.inv.map(i=>`<div class="shr"><span><b>For one person</b><small>Until ${esc(shWhen(i.expires))}</small></span><button type="button" class="shx" data-shi="${esc(i.inviteId)}">Cancel</button></div>`).join('') }
       else h+=`<button type="button" class="big del" style="margin-top:8px" data-sh="leave"${dis}>Leave this job</button><p class="shp">The job goes from your app. Your own invoices for it stay.</p>`;
       if(shTry())h+=`<div class="ntags">${s.own&&s.inv.length?'<button type="button" class="tchip" data-sh="fake">Pretend someone joins</button>':''}<button type="button" class="tchip" data-sh="as">${s.own?'See what they see':'Back to the owner’s view'}</button></div>` } }
   if(s.m==='code'){ const share=window.GT_WEB&&navigator.share; h=`<h2>Invite</h2><p class="shp">Send this to one person. It works once, until ${esc(shWhen(s.v.expires))}. For someone else, make another.</p><div class="shcode">${esc(shFmt(s.v.code))}</div>${share?'<button type="button" class="big save" data-sh="send">Send invite</button>':''}<button type="button" class="big ${share?'back2':'save'}" data-sh="copy">Copy invite message</button><p class="shp">You won’t see this code again after you close it.</p>`; done='Back' }
   if(s.m==='name'){ h=`<h2>${s.next==='join'?'Last step: your name':'Your name'}</h2><p class="shp">${s.next==='join'?'You’re done with the code. ':''}This is the name the people on the job see.</p>`+err+`<input class="svin" id="shNm" maxlength="60" placeholder="First and last name" autocomplete="name" autocapitalize="words" enterkeyhint="done" aria-label="Your name" value="${esc(s.nm===undefined?ivM().n||'':s.nm)}">`; if(s.role===undefined){s.role=(s.next==='name'&&shRole(s.me.personId))||store.get('gt.role')||''} const all=s.roles||(s.role&&s.role!=='BBE');
-    h+=`<h2 style="margin-top:18px">Your role on this job</h2><div class="ntags">${(all?['BBE',...ROLES.map(r=>r[0]).filter(r=>r!=='BBE')]:['BBE']).map(r=>`<button type="button" class="tchip${s.role===r?' on':''}" data-shr="${esc(r)}" aria-pressed="${s.role===r}" style="--k:${(ROLES.find(x=>x[0]===r)||[])[1]}"><i></i>${esc(r)}</button>`).join('')}${all?'':'<button type="button" class="tchip" data-shr="*">Other</button>'}</div>`; done=s.next==='name'?'Save':'Continue' }
+    if(!(s.next==='name'&&s.mine==='viewer'))h+=`<h2 style="margin-top:18px">Your role on this job</h2><div class="ntags">${(all?['BBE',...ROLES.map(r=>r[0]).filter(r=>r!=='BBE')]:['BBE']).map(r=>`<button type="button" class="tchip${s.role===r?' on':''}" data-shr="${esc(r)}" aria-pressed="${s.role===r}" style="--k:${(ROLES.find(x=>x[0]===r)||[])[1]}"><i></i>${esc(r)}</button>`).join('')}${all?'':'<button type="button" class="tchip" data-shr="*">Other</button>'}</div>`; done=s.next==='name'?'Save':'Continue' }
   if(s.m==='join'){ h='<h2>Join a job</h2><p class="shp">Type the code from your invite. The space goes in by itself.</p>'+err+`<input class="svin" id="shIn" maxlength="600" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-label="Invite code" value="${esc(s.code.length>5?shFmt(s.code):s.code)}">`; done=s.busy?'Joining…':'Join' }
   if(s.m==='in')h=`<h2>You’re in</h2><p class="shp">${shTry()?'On the website, the job would now show up in your projects.':'The job is on its way. It shows up in your projects in a moment.'}</p>`;
   $('shB').innerHTML=tag+h; $('shDone').textContent=done; $('shDone').className='big '+(s.m==='share'||s.m==='code'?'back2':'save'); $('shDone').disabled=!!s.busy&&(s.m==='join'||s.m==='name') }
@@ -6453,6 +6481,8 @@ $('shB').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('in
 $('shB').addEventListener('click',e=>{ const s=shS; let b; if(!s||s.busy)return;
   if(b=e.target.closest('[data-shr]')){ const r=b.dataset.shr; if(r==='*')s.roles=true; else s.role=s.role===r?'':r; if($('shNm'))s.nm=$('shNm').value; s.err=''; return shDraw() }
   if(b=e.target.closest('[data-shp]')){const id=b.dataset.shp; return arm(b,'Remove',()=>shDo(async s=>{await shApi('DELETE',shPath('/people/'+encodeURIComponent(id))); await shGet(s); toast('Removed. The job goes from their app')}))}
+  if(b=e.target.closest('[data-shv]')){ const id=b.dataset.who, v=b.dataset.shv, p=s.people.find(p=>p.personId===id); if(!p||p.role===v)return;
+    return shDo(async s=>{await shApi('PUT',shPath('/people/'+encodeURIComponent(id)),{role:v}); p.role=v; toast((p.name||'They')+(v==='viewer'?' can look, but not change anything':' can edit now'),3000); await shGet(s)},{not_found:'They’re no longer on this job.'}) }
   if(b=e.target.closest('[data-shi]')){const id=b.dataset.shi; return shDo(async s=>{await shApi('DELETE',shPath('/invites/'+encodeURIComponent(id))); await shGet(s); toast('Invite canceled')})}
   if(!(b=e.target.closest('[data-sh]')))return; const a=b.dataset.sh;
   if(a==='again')shLoad(); if(a==='invite')shMake(); if(a==='name'){s.m='name'; s.next='name'; s.nm=s.me.name||''; s.err=''; shDraw()}
@@ -6534,7 +6564,7 @@ const homeEl=$('home'), lvEl=$('lighting'), crewEl=$('crew');
 const VIEWS={home:homeEl,lighting:lvEl,crew:crewEl,notes:$('notes'),plot:$('plot'),time:$('time'),exp:$('exp'),amps:$('amps'),metrics:$('metrics'),cards:$('cards'),about:$('about')};
 const hashView=()=>({'#metrics':'metrics','#lighting':'lighting','#crew':'crew','#notes':'notes','#plot':'plot','#time':'time','#exp':'exp','#amps':'amps','#cards':'cards','#about':'about'}[location.hash]||'home');
 function show(view){
-  if(!VIEWS[view])view='home';
+  if(!VIEWS[view])view='home'; roPaint();
   Object.keys(VIEWS).forEach(k=>VIEWS[k].hidden=k!==view);
   if(view!=='lighting')ckOn=null;
   if(view==='lighting')renderLighting(); else if(view==='crew')renderCrew();
@@ -7140,7 +7170,7 @@ $('lbody').onclick=e=>{
   if(e.target.closest('[data-cpl]')){lsOpen('eq','new',true);return}
   const d=e.target.closest('[data-del]');if(d){removeGear(d.dataset.del);return}
   const o=e.target.closest('[data-open]');
-  if(o){ if(openSw&&openSw.contains(o)){setSw(openSw,0);openSw=null;return} $('q').blur(); if(e.target.closest('.q')){qoShow(o.dataset.open);return} qoHide(); openItem(o.dataset.open) }
+  if(o){ if(openSw&&openSw.contains(o)){setSw(openSw,0);openSw=null;return} $('q').blur(); if(e.target.closest('.q')&&!roNow()){qoShow(o.dataset.open);return} qoHide(); openItem(o.dataset.open) }
   else if(!e.target.closest('[data-clr]'))qoHide();
 };
 
@@ -7602,12 +7632,12 @@ const placeBar=(el,s,e,a)=>{el.style.left=(s*B.cw+3)+'px';el.style.width=((e-s+1
 bd.addEventListener('touchstart',e=>{
   const lb=e.target.closest('.blbl'), el=lb?bd.querySelector(`.bar[data-id="${CSS.escape(lb.dataset.lb)}"]`):e.target.closest('.bar'); if(!el||!B.n)return;   /* holding the name holds its bar */
   const a=crewOf().find(x=>x.id===el.dataset.id); if(!a)return;
-  const t=e.touches[0], h=e.target.closest('.bh'), [s,en]=span(a,B.days), ri=Math.max(0,B.rows.findIndex(r=>r.includes(a)));
+  const t=e.touches[0], h=!roNow()&&e.target.closest('.bh'), [s,en]=span(a,B.days), ri=Math.max(0,B.rows.findIndex(r=>r.includes(a)));
   const k0=Math.max(0,Math.min(B.n-1,Math.floor((t.clientX-bd.getBoundingClientRect().left+bd.scrollLeft)/B.cw)));
   drag={a,el,mode:h?h.dataset.h:'move',s0:s,e0:en,s:s,e:en,row0:ri,slot:ri,top:TOPPAD+ri*STEP,k0,
     x0:t.clientX,y0:t.clientY,sl0:bd.scrollLeft,st0:bd.scrollTop,lx:t.clientX,ly:t.clientY,armed:!!h,moved:false,timer:0,raf:0};
   if(h){el.classList.add('lift');bd.classList.add('dragging');dragLoop()}
-  else drag.timer=setTimeout(()=>{
+  else if(!roNow())drag.timer=setTimeout(()=>{
     if(!drag||drag.el!==el)return;
     drag.armed=true;drag.ax=drag.lx;drag.ay=drag.ly;el.classList.add('lift');bd.classList.add('dragging');
     if(k0>s&&k0<en){const m=document.createElement('i');m.className='cutm';m.style.left=((k0-s)*B.cw-3-1.5)+'px';m.style.width=B.cw+'px';el.appendChild(m)}   /* shows where a cut would land */
@@ -8607,20 +8637,21 @@ async function syProj(id,s,cx){
   if(b&&'invs' in b){b={...b}; delete b.invs}
   /* the new server says plainly why a job is gone, and remembers it: a deleted job's id can't be used again */
   if(s.gone){ if(!L){delete SY.p[id]; return} if(syBusy()){cx.defer=true; return}
-    if(b&&(s.gone==='no_access'||(SY.r||{})[id]==='member'||syEq(syNorm(L),b))){ if(s.gone==='no_access'||(SY.r||{})[id]==='member'){ivFreeze(L); invKeep(); phGone(phIds(L)); cx.out=L.name} projects=projects.filter(p=>p!==L); delete SY.p[id]; cx.changed=true; return}
+    if(b&&(s.gone==='no_access'||!shMine(id)||syEq(syNorm(L),b))){ if(s.gone==='no_access'||!shMine(id)){ivFreeze(L); invKeep(); phGone(phIds(L)); cx.out=L.name} projects=projects.filter(p=>p!==L); delete SY.p[id]; cx.changed=true; return}
     jobReId(L,L.id,syNewId(),true); saveGame(); delete SY.p[id]; cx.changed=cx.again=true; return }   /* changed here since, or back from a backup: it stays, as a new job */
   const r=d&&d.p?syNorm(d.p):null, l=L?syNorm(L):null;
   const take=n=>{ if(syBusy()){cx.defer=true; return false} const q=syOut(n,L); q.mt=+d.ts||0;
     if(L){Object.keys(L).forEach(k=>{delete L[k]}); Object.assign(L,q); if(L.id===cur)cx.cur=true} else{const at=CLOUD.versions?projects.findIndex(p=>(p.mt||0)<q.mt):+d.ord||0; syAdd(q,at<0?projects.length:at)} cx.changed=true; SY.p[id]=r; return true};
   const send=async()=>{const p=projects.find(p=>String(p.id)===id), n=syNorm(p); if(await syPush(ref,sySig(s),{ord:projects.indexOf(p),p:syClone(p)},cx)){SY.p[id]=n; if(SY.ib)delete SY.ib[id]}};
   if(!l&&!r){if(b)SY.tell=1; delete SY.p[id]; return}
+  if(l&&r&&syView(id)){ if(syEq(l,r)){SY.p[id]=r; return} const lost=b&&roDirty(L); if(take(r)&&lost)cx.ro=L.name; return }   /* view only: what's on the server is what's here */
   if(l&&r&&syEq(l,r)){if(had)return send(); sySame(b,r,cx); SY.p[id]=r; return}
   if(l&&!r){
     if(b&&syEq(l,b)&&!cx.wiped&&!CLOUD.versions){   /* deleted on another device, untouched here */
       if(syBusy()){cx.defer=true; return} projects=projects.filter(p=>p!==L); delete SY.p[id]; cx.changed=true; return}
     return send()}
   if(!l){ if(b&&syBusy()){cx.defer=true; return}   /* there may still be an Undo for it */
-    if(b&&(SY.r||{})[id]==='member'){await CLOUD.leave(id); delete SY.p[id]; return} if(b&&syEq(r,b)){if(await syPush(ref,sySig(s),null,cx))delete SY.p[id]; return} if(take(r)&&had)await send(); return}   /* deleted here; or new to this device */
+    if(b&&!shMine(id)){await CLOUD.leave(id); delete SY.p[id]; return} if(b&&syEq(r,b)){if(await syPush(ref,sySig(s),null,cx))delete SY.p[id]; return} if(take(r)&&had)await send(); return}   /* deleted here; or new to this device */
   if(b){ if(syEq(l,b)){if(take(r)&&had)await send(); return} if(syEq(r,b))return send(); if(take(syProjMerge(b,l,r,(L.mt||0)>=(+d.ts||0))))await send(); return}
   /* the first sync of a project both sides already have: if they differ, keep both rather than guess */
   if(syEq(syLoose(L),syLoose(d.p))||syBlankP(L)){if(take(r)&&had)await send(); return} if(syBlankP(d.p))return send();
@@ -8632,7 +8663,7 @@ function syApplied(cx){ migElectric(); if(!projects.length)projects.push({id:syN
   if(!projects.some(p=>p.id===cur)){cur=projects[0].id; cx.cur=true} if(shArrived())cx.cur=false; if(cx.cur&&shAny(cur))cx.cur=false;   /* on a shared job changes come in all day: no message each time */ gearNeed();
   store.set(KEY,JSON.stringify(projects)); store.set(CUR,cur); render(); const v=Object.keys(VIEWS).find(k=>!VIEWS[k].hidden); if(v&&v!=='home'&&v!=='about')show(v);
   if(shS&&shS.id&&window.GT_ACCT){ if(!projects.some(p=>p.id===shS.id))closeSh(); else if(shS.m==='share'&&shS.people&&!shS.busy&&!$('shB').querySelector('.armed'))shDraw() }
-  if(cx.two)toast('Two versions found, both kept: look for “'+cx.two+'”',6000); else if(cx.out)toast('You’re no longer on “'+cx.out+'”',6000); else if(cx.cur&&!cx.first)toast('Updated from your other device') }
+  if(cx.two)toast('Two versions found, both kept: look for “'+cx.two+'”',6000); else if(cx.out)toast('You’re no longer on “'+cx.out+'”',6000); else if(cx.ro){toast('“'+cx.ro+'” is view only for you now. Your last changes on this device weren’t saved',7000); cx.ro=null} else if(cx.cur&&!cx.first)toast('Updated from your other device') }
 function cloudSoon(){ if(!CLOUD)return; clearTimeout(cloudT); cloudT=setTimeout(()=>{cloudT=0; cloudSync()},2500) }
 async function cloudSync(full){
   if(!CLOUD||!UID||CLOUD.out||window.GT_SWAP)return; if(syOn){syAgain=full?'full':syAgain||true; return} syOn=true; clearTimeout(syRetry);
@@ -8643,7 +8674,7 @@ async function cloudSync(full){
     if(SY.uid!==UID){SY.uid=UID; SY.p={}; SY.d={}; SY.v={}; SY.r={}; delete SY.ib; delete SY.ivNew; SY.ph={}; SY.pg={}; SY.head=0; full=true; cx.first=true}
     /* the new server (web-src/shim.js) lists every record with its version: V. Only what has a version this device hasn't dealt with is loaded. SY.v = the versions dealt with, SY.r = owner or member */
     const V=CLOUD.versions?await CLOUD.versions():null, hr=V?null:CLOUD.doc(syPath()+'/sync'), hs=V?{}:await syGet(hr), ht=hs.exists?(hs.data()||{}).ts||0:0;
-    full=(V||full||ht!==SY.head)&&!syWait; if(V){if(!SY.v)SY.v={}; if(!SY.r)SY.r={}; V.forEach((x,k)=>{if(x.role)SY.r[k.slice(4)]=x.role}); if(!await jobMove(UID))throw 'busy'}
+    full=(V||full||ht!==SY.head)&&!syWait; if(V){if(!SY.v)SY.v={}; if(!SY.r)SY.r={}; const nw=[]; V.forEach((x,k)=>{if(!x.role)return; const id=k.slice(4), o=SY.r[id]; SY.r[id]=x.role; if(o&&o!==x.role&&projects.some(p=>p.id===id))nw.push(id)}); if(nw.length)roNews(nw); if(!await jobMove(UID))throw 'busy'}
     const due=k=>full&&(!V||(V.get(k)||{}).version!==SY.v[k]);
     const rec=async(k,fn,what)=>{ if(!V)return one(fn,what); const was=cx.defer; let ok=false; cx.defer=false; await one(async()=>{await fn(); ok=true},what);
       if(ok&&!cx.defer){const v=CLOUD.at(k)??(V.get(k)||{}).version; if(v==null)delete SY.v[k]; else SY.v[k]=v} cx.defer=cx.defer||was };
@@ -8662,6 +8693,7 @@ async function cloudSync(full){
       if(cx.first&&(docs.size||V&&projects.some(p=>!syBlankP(p)))&&!syBusy()){const k=projects.filter(p=>docs.has(String(p.id))||!syBlankP(p)); if(k.length<projects.length){projects=k; cx.changed=true}}}   /* the untouched starter project steps aside */
     const ids=new Set([...docs.keys(),...Object.keys(SY.p),...projects.map(p=>String(p.id))]);
     for(const id of ids){ const p=projects.find(p=>String(p.id)===id);
+      if(p&&syView(id)&&SY.p[id]&&!due('job/'+id)&&!roDirty(p))continue;   /* view only: at most empty shelves the pages put in for themselves */
       if(!due('job/'+id)&&(p?SY.p[id]&&syEq(syNorm(p),SY.p[id]):V&&!SY.p[id]))continue;
       if(ivBad.has(id)&&((SY.p[id]||{}).invs||(SY.ib||{})[id])){if(!cx.defer)cx.again=true; continue}
       await rec('job/'+id,()=>syProj(id,docs.get(id)||(full&&!V?{exists:false}:null),cx),p?'“'+p.name+'”':'a project') }
@@ -8688,8 +8720,8 @@ const phSlots=()=>!CLOUD.photo?[...phUsed()].map(id=>[id,id]):projects.filter(p=
 const phDue=k=>Date.now()-(phTried.get(k)||0)>=Math.min(600000,2500*Math.pow(2,phMiss.get(k)||0)), phFresh=()=>{phMiss.clear(); phTried.clear()};
 const phSize=d=>new Promise(r=>{const i=new Image(); i.onload=()=>r({d,w:i.naturalWidth,h:i.naturalHeight}); i.onerror=()=>r(null); i.src=d});
 async function phLoad(id,job){ if(!job){const s=await syGet(phRef(id)); return s.exists&&s.data()} try{return await phSize(await phSrv('GET',job,id))}catch(e){if(/^(not_found|no_access|deleted)$/.test(e&&e.code))return null; throw e} }
-async function phDrop(k){ const [job,id]=k.split('/'); if(!id)return CLOUD.runTransaction(async tx=>{tx.delete(phRef(k))});
-  if(projects.some(p=>p.id===job))try{await phSrv('DELETE',job,id)}catch(e){if(!/^(not_found|no_access|deleted)$/.test(e&&e.code))throw e} }
+async function phDrop(k){ const [job,id]=k.split('/'); if(!id)return CLOUD.runTransaction(async tx=>{tx.delete(phRef(k))}); if(syView(job))return;
+  if(projects.some(p=>p.id===job))try{await phSrv('DELETE',job,id)}catch(e){if(!/^(not_found|no_access|deleted|view_only)$/.test(e&&e.code))throw e} }
 const phRef=id=>CLOUD.doc(syPath()+'/app').collection('photos').doc(id);
 const phOk=v=>!!v&&typeof v.d==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(v.d)&&v.w>0&&v.h>0;
 const phUsed=()=>new Set([...projects.flatMap(phIds),...PLOT.photos()]);   /* PLOT's Undo can still bring one back */
@@ -8700,11 +8732,11 @@ async function phSync(full){
   const isNet=e=>navigator.onLine===false||/unavailable|offline|deadline|revoked|exhausted/i.test((e&&e.code)+' '+(e&&e.message));
   try{
     for(const [k,id,job] of phSlots()){ delete SY.pg[k];
-      if(await phHas(id)){if(!SY.ph[k]&&!phBad.has(k))send.push([k,id,job])} else if(job?phDue(k):full||Date.now()-(phTried.get(k)||0)>600000)need.push([k,id,job]) }
+      if(await phHas(id)){if(!SY.ph[k]&&!phBad.has(k)&&!(job&&syView(job)))send.push([k,id,job])} else if(job?phDue(k):full||Date.now()-(phTried.get(k)||0)>600000)need.push([k,id,job]) }
     phLeft=send.length; if(phLeft)sySay('wait');
     for(const [k,id,job] of send){ const v=await phGet(id); if(!v||!phSlots().some(x=>x[0]===k)){phLeft--; continue}   /* removed while waiting */
       try{ if(job)await phSrv('PUT',job,id,v.d); else if(await syWrite(phRef(id),'',{d:v.d,w:v.w,h:v.h,ts:Date.now(),dev:SY.dev},{}))sent=true; SY.ph[k]=1; phLeft-- }
-      catch(e){ if(isNet(e)||(job&&e.code==='not_found')){net=true; break} if(job){phLeft--; if(/^(no_access|deleted)$/.test(e.code))continue; phBad.add(k)}
+      catch(e){ if(isNet(e)||(job&&e.code==='not_found')){net=true; break} if(job){phLeft--; if(/^(no_access|deleted|view_only)$/.test(e.code))continue; phBad.add(k)}
         if(!syTold.has(id)){syTold.add(id); console.error('photo',id,e); toast('Couldn’t back up a photo: use Export to keep a copy',6000)} } }
     if(!net)for(const [k,id,job] of need){
       try{ const d=await phLoad(id,job); phTried.set(k,Date.now()); if(!phOk(d)){if(job)phMiss.set(k,(phMiss.get(k)||0)+1); continue} phMiss.delete(k);
@@ -10021,8 +10053,8 @@ function plPut(M){ const L=lst(), one=n=>plKeyN(oneLight(n)), hp=projCats().incl
   builtFor=null; save(); sfx('add') }
 function plAcc(e,n,k){ const g=BYID[slug(n)], id=g?g.id:n; e.acc=e.acc||{}; if(!accRows(e).includes(id)){e.xacc=e.xacc||[]; if(!e.xacc.includes(id))e.xacc.push(id)} e.acc[id]=(+e.acc[id]||0)+k }
 const plOff=()=>{try{const a=JSON.parse(store.get('gt.plph')||'[]'); return Array.isArray(a)?a:[]}catch(e){return []}};
-const PLAPP={ root:$('plotHost').attachShadow({mode:'open'}), id:plId, on:()=>!$('plot').hidden, back:()=>go('home'), name:()=>(plCur()||{name:'Plot 1'}).name, data:plData,
-  keep(D){ if(plAt!==plKey())return; const l=plCur()||plNew(); Object.assign(l,plTrim({set:JSON.stringify(plTrim({pts:D.pts,walls:D.walls,ops:D.ops})),blocks:D.blocks,gear:D.gear})); if((D.skip||[]).length)l.skip=[...D.skip]; else delete l.skip; if(D.img)l.img=JSON.stringify(plTrim(D.img)); else delete l.img; P().plot.sel=l.id; plAt=plKey(); plWas=cs(plData()); save() },
+const PLAPP={ root:$('plotHost').attachShadow({mode:'open'}), id:plId, on:()=>!$('plot').hidden, ro:()=>roNow(), back:()=>go('home'), name:()=>(plCur()||{name:'Plot 1'}).name, data:plData,
+  keep(D){ if(plAt!==plKey()||roNow())return; const l=plCur()||plNew(); Object.assign(l,plTrim({set:JSON.stringify(plTrim({pts:D.pts,walls:D.walls,ops:D.ops})),blocks:D.blocks,gear:D.gear})); if((D.skip||[]).length)l.skip=[...D.skip]; else delete l.skip; if(D.img)l.img=JSON.stringify(plTrim(D.img)); else delete l.img; P().plot.sel=l.id; plAt=plKey(); plWas=cs(plData()); save() },
   /* floor plan photos: kept, backed up and cleared like the ones on notes. off = taken off the drawing: it goes the next time the app opens, so Undo works until then */
   ph:{ async add(f){ const v=await phShrink(f,1600), id='ph'+Date.now().toString(36)+Math.floor(Math.random()*46656).toString(36); try{await phPut(id,v)}catch(e){throw {full:true}} return {id,w:v.w,h:v.h} }, get:phGet, off(id){store.set('gt.plph',JSON.stringify([...plOff(),id]))}, gone:phGone },
   pdf:plPdf, key:plKeyN, eq:plEq, put:plPut, one:n=>oneLight(n), on4:n=>[...new Set(plEq().filter(x=>x.on&&plKeyN(oneLight(x.on))===plKeyN(n)).map(x=>x.n))],
@@ -10144,7 +10176,7 @@ h1{font-size:18px;font-weight:700;flex:1;pointer-events:none;white-space:nowrap;
 <div id="over" hidden><div class="oh"><b id="ot"></b><button class="b fit" id="oc" data-o="copy">Copy</button><button class="b go fit" id="ox" data-o="close">Done</button></div>
   <div id="os"><input id="lq" type="search" placeholder="Search lights: m18, 1200, 8 bank" aria-label="Search lights" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"></div><div id="ob"></div></div>
 `;
-const DOC=APP?APP.root:document, $=id=>DOC.getElementById(id), cv=$('cv'), KEY='overheadTryout.v1';
+const DOC=APP?APP.root:document, $=id=>DOC.getElementById(id), cv=$('cv'), KEY='overheadTryout.v1', RO=()=>!!(APP&&APP.ro&&APP.ro());   /* RO = a job you can only look at: move around, zoom, gear list and PDF */
 let g=cv.getContext('2d'), pr=false;   /* pr = drawing it for the PDF, not the screen */
 if(!g.roundRect)CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h){this.rect(x,y,w,h)};   /* iPhones before iOS 16: square corners */
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -10291,7 +10323,7 @@ function haul(w,dx,dy){ const u=dir(w); let d=half(-dx*u.y+dy*u.x), a=half(dx*u.
 const cancel=()=>{ unhold(); if(act&&act.base)D=JSON.parse(act.base); stroke=null; ghost=null; guides=[]; act=null; finger=null; hud('') };
 cv.addEventListener('pointerdown',e=>{ const a=DOC.activeElement; if(a&&a.blur)a.blur(); try{cv.setPointerCapture(e.pointerId)}catch(x){} const s=pos(e); F.set(e.pointerId,s);
   if(F.size===2){cancel(); const [a,b]=[...F.values()]; pinch={d:dist(a,b),m:{x:(a.x+b.x)/2,y:(a.y+b.y)/2},V:{...V}}; draw(); return} if(F.size>2)return;
-  act={s,last:s,moved:false,base:JSON.stringify(D),V:{...V},touch:e.pointerType!=='mouse',kind:'pan'};
+  act={s,last:s,moved:false,base:JSON.stringify(D),V:{...V},touch:e.pointerType!=='mouse',kind:'pan'}; if(RO())return;
   if(menu==='photo'&&D.img){ const m=D.img,E=['a','b'].map(n=>[dist(s,sx(imW(m,m[n]))),n]).sort((a,b)=>a[0]-b[0])[0],[u,v]=imIn(m,fx(s)); if(E[0]<36){act.kind='ring';act.n=E[1]} else if(Math.abs(u)<=.5&&Math.abs(v)<=.5)act.kind='photo'; draw(); return }
   if(grp!=='set'){ const c=sel&&sel.t==='gear'?get(sel):null, k=c&&dist(s,gknob(c)), h0=hitGear(s,grp), up1=lightOver(s,h0,0), h=up1||lightOver(s,h0)||h0, e=rigEnds(c).map(([n,p])=>[dist(s,p),n]).sort((a,b)=>a[0]-b[0])[0]; if(up1){act.kind='gear';act.id=up1.id} else if(e&&e[0]<26&&e[0]<k&&e[0]<Math.max(14,dist(s,sx(c))*.8)){act.kind='reach';act.n=e[1]} else if(c&&k<30&&(k<dist(s,sx(c))||!h||h!==c))act.kind='aim'; else if(h&&(h===c||!wide(h))){act.kind='gear';act.id=h.id} draw(); return }
   const q=fx(s), cur=get(sel);
@@ -10333,7 +10365,7 @@ cv.addEventListener('pointermove',e=>{ if(!F.has(e.pointerId))return; const s=po
     else{const X=half(dx),Y=half(dy); if(X)move(shove([k],X,0),X,0); if(Y)move(shove([k],0,Y),0,Y); const w=get(sel)&&sel.t==='wall'?get(sel):at2(k).sort((a,b)=>{const c=w=>{const u=dir(w);return Math.abs(u.x*dx+u.y*dy)};return c(b)-c(a)})[0]; if(w)hud(ft(len(w)))} }
   else if(act.kind==='room'){redo(); let X=half(dx),Y=half(dy); const mine=new Set(sel.ids), R=sel.ids.map(P), O=Object.keys(D.pts).filter(k=>!mine.has(k)).map(P); guides=[]; for(const [c,v] of [['x',dx],['y',dy]]){let m=12/V.s,best=null; R.forEach(p=>O.forEach(o=>{const d=o[c]-p[c]; if(Math.abs(d-v)<m){m=Math.abs(d-v);best=d}})); if(best!==null){if(c==='x')X=best;else Y=best}} R.forEach(p=>{p.x+=X;p.y+=Y})}
   draw() });
-function up(e){ if(!F.has(e.pointerId))return; F.delete(e.pointerId); unhold(); if(pinch){if(F.size===0)pinch=null; return} if(!act)return; const a=act; act=null; finger=null; hud('');
+function up(e){ if(!F.has(e.pointerId))return; F.delete(e.pointerId); unhold(); if(pinch){if(F.size===0)pinch=null; return} if(!act)return; const a=act; act=null; finger=null; hud(''); if(RO())return ui();
   if(e.type==='pointercancel'){D=JSON.parse(a.base);stroke=null;ghost=null;guides=[];ui();return}
   if(menu==='photo'){ if(a.moved&&a.kind!=='pan')done(); else ui(); return }
   if(a.kind==='draw'||a.kind==='end'||(tool==='draw'&&!a.moved)){ if(a.kind==='draw'&&a.moved)strokeDone(); else{stroke=null; const h=hit(a.s); if(h)pick(h)} ui(); return }
@@ -10384,23 +10416,23 @@ function block(b,hot){ const c=sx(b),w=b.w*V.s,h=b.h*V.s,k=hot?C.sel:C.block; g.
   if(b.k==='stairs'){const n=Math.max(3,Math.round(b.h/.92));for(let i=1;i<n;i++){const y=-h/2+h*i/n;g.moveTo(-w/2,y);g.lineTo(w/2,y)}}
   if(b.k==='car'){g.moveTo(-w/2+4,-h/2+h*.3);g.lineTo(w/2-4,-h/2+h*.3);g.moveTo(-w/2+4,h/2-h*.18);g.lineTo(w/2-4,h/2-h*.18)} g.stroke();g.restore();
   g.font='600 13px "Chakra Petch",sans-serif'; const tw=g.measureText(b.name).width, side=b.r%180===90, sw=side?h:w, sh=side?w:h; const busy=grp!=='set'&&D.gear.some(q=>q.g!=='frame'&&Math.abs(sx(q).x-c.x)<tw/2+12&&Math.abs(sx(q).y-c.y)<18); if(tw<sw-4&&sh>15&&!busy){tagB.push({x0:c.x-tw/2,x1:c.x+tw/2,y0:c.y-9,y1:c.y+9});text(b.name,c.x,c.y,13,grp==='set'?'#eafff5':'#a9b3cc','rgba(10,7,32,.72)')} else if(V.s>6&&!hot){const o=Math.max(sw,sh)/2*(b.r%90?1:sh/Math.max(sw,sh))+12, low=D.blocks.some(q=>q!==b&&inBlock(q,fx({x:c.x,y:c.y+o}))); {const y=c.y+(low?-o:o);tagB.push({x0:c.x-tw/2,x1:c.x+tw/2,y0:y-9,y1:y+9})} text(b.name,c.x,c.y+(low?-o:o),13,grp==='set'?'#bff5dc':'#a9b3cc','rgba(10,7,32,.72)')} }
-function paint(loupe){ tagB=[]; C=pr?{...C0,bg:'#000000'}:grp==='set'?C0:C1;
+function paint(loupe){ tagB=[]; C=pr?{...C0,bg:'#000000'}:grp==='set'||RO()?C0:C1;
   g.fillStyle=C.bg;g.fillRect(0,0,W,H); photoD(); const a=fx({x:0,y:0}),b=fx({x:W,y:H}); for(const [st,al] of V.s>13?[[1,.1],[5,.22]]:V.s>2.4?[[5,.17]]:[[20,.17]]){g.beginPath();g.strokeStyle=`rgba(165,140,255,${al})`;g.lineWidth=1;for(let x=Math.ceil(a.x/st)*st;x<b.x;x+=st){g.moveTo(x*V.s+V.x,0);g.lineTo(x*V.s+V.x,H)}for(let y=Math.ceil(a.y/st)*st;y<b.y;y+=st){g.moveTo(0,y*V.s+V.y);g.lineTo(W,y*V.s+V.y)}g.stroke()}
   g.lineCap='round'; const t=Math.max(5,.42*V.s), on=(k,id)=>sel&&sel.t===k&&sel.id===id;
   D.blocks.forEach(b=>block(b,on('block',b.id)));
   D.walls.forEach(w=>{run(w,0,span(w),on('wall',w.id)||(sel&&sel.t==='room'&&sel.ids.includes(w.a)&&sel.ids.includes(w.b))?C.sel:C.wall,act&&act.held&&on('wall',w.id)?t+5:t)});
   D.ops.forEach(o=>opening(o,on('op',o.id))); if(ghost)opening(ghost,true);
-  { const O=q=>isDn(q)?.7:q.g==='frame'?(q.tilt>=20?0:4):{rig:.5,person:1,cam:2,light:3}[q.g]; [...D.gear].sort((a,b)=>O(a)-O(b)).forEach(q=>{g.globalAlpha=pr?1:grp==='set'?.4:GR[q.g]===grp?1:.62; gear(q,on('gear',q.id),loupe); g.globalAlpha=1}) }
+  { const O=q=>isDn(q)?.7:q.g==='frame'?(q.tilt>=20?0:4):{rig:.5,person:1,cam:2,light:3}[q.g]; [...D.gear].sort((a,b)=>O(a)-O(b)).forEach(q=>{g.globalAlpha=pr||RO()?1:grp==='set'?.4:GR[q.g]===grp?1:.62; gear(q,on('gear',q.id),loupe); g.globalAlpha=1}) }
   guides.forEach(([p,q])=>line(sx(p),sx(q),C.win,1.5,[6,6]));
   if(stroke&&!stroke.end&&stroke.out){const s=sx(stroke.cs[0]);g.beginPath();g.arc(s.x,s.y,13,0,7);g.strokeStyle=C.sel;g.lineWidth=3;g.stroke()}
   if(stroke&&stroke.end){const c=[...stroke.cs]; if(stroke.fix)c[c.length-1]=stroke.fix; c.push(stroke.end); for(let i=1;i<c.length;i++)line(sx(c[i-1]),sx(c[i]),C.win,t); c.forEach((p,i)=>{const s=sx(p),j=i===c.length-1&&(p.k||p.first||p.on);g.beginPath();g.arc(s.x,s.y,j?11:5,0,7);g.fillStyle=j?'#3dffa8':'#fff';g.fill()}); if(!loupe)for(let i=1;i<c.length-1;i++){const m=sx({x:(c[i-1].x+c[i].x)/2,y:(c[i-1].y+c[i].y)/2});text(ft(dist(c[i-1],c[i])),m.x,m.y,14,'#fff','rgba(20,14,51,.95)')}}
-  if(!pr&&grp==='set'&&(tool==='draw'||(tool==='move'&&(!sel||sel.t==='wall'))))for(const k in D.pts){const w=sel&&sel.t==='wall'&&get(sel), mine=w&&(w.a===k||w.b===k); const s=sx(P(k));g.beginPath();g.arc(s.x,s.y,mine?14:11,0,7);g.fillStyle=mine?C.sel:tool==='draw'&&!firm(k)?C.win:C.wall;g.fill();g.strokeStyle=C.bg;g.lineWidth=2.5;g.stroke()}
+  if(!pr&&!RO()&&grp==='set'&&(tool==='draw'||(tool==='move'&&(!sel||sel.t==='wall'))))for(const k in D.pts){const w=sel&&sel.t==='wall'&&get(sel), mine=w&&(w.a===k||w.b===k); const s=sx(P(k));g.beginPath();g.arc(s.x,s.y,mine?14:11,0,7);g.fillStyle=mine?C.sel:tool==='draw'&&!firm(k)?C.win:C.wall;g.fill();g.strokeStyle=C.bg;g.lineWidth=2.5;g.stroke()}
   if(sel&&sel.t==='wall'&&get(sel)){const m=belly(get(sel));g.beginPath();g.arc(m.x,m.y,11,0,7);g.fillStyle=C.bg;g.fill();g.strokeStyle=C.sel;g.lineWidth=4;g.stroke()}
   if(sel&&sel.t==='block'&&get(sel))ears(get(sel)).forEach(p=>{g.beginPath();g.arc(p.x,p.y,10,0,7);g.fillStyle=C.wall;g.fill();g.strokeStyle=C.bg;g.lineWidth=2.5;g.stroke()});
   if(loupe)return;
   /* lengths, on the outside of the set, never on top of each other */
   const mid={x:0,y:0},K=Object.values(D.pts); K.forEach(p=>{mid.x+=p.x/K.length;mid.y+=p.y/K.length}); tags=[]; const dots=K.map(sx); if(sel&&sel.t==='wall'&&get(sel))dots.push(belly(get(sel))); if(sel&&sel.t==='block'&&get(sel))dots.push(...ears(get(sel)),knob(get(sel)));
-  if(grp==='set'||pr)[...D.walls].sort((x,y)=>(on('wall',y.id)-on('wall',x.id))||len(y)-len(x)).forEach(w=>{const L=len(w); if(L*V.s<30&&!on('wall',w.id))return; const M=span(w),lb=ft(L)+(w.c?' across':''),m=at(w,M/2),u=dir(w),n={x:-u.y,y:u.x},side=w.c?Math.sign(w.c):(m.x-mid.x)*n.x+(m.y-mid.y)*n.y<0?-1:1;
+  if(grp==='set'||pr||RO())[...D.walls].sort((x,y)=>(on('wall',y.id)-on('wall',x.id))||len(y)-len(x)).forEach(w=>{const L=len(w); if(L*V.s<30&&!on('wall',w.id))return; const M=span(w),lb=ft(L)+(w.c?' across':''),m=at(w,M/2),u=dir(w),n={x:-u.y,y:u.x},side=w.c?Math.sign(w.c):(m.x-mid.x)*n.x+(m.y-mid.y)*n.y<0?-1:1;
     for(const [k,f] of [[1,.5],[1,.3],[1,.7],[-1,.5],[-1,.3]]){g.font='600 14px "Chakra Petch",sans-serif'; const wd=g.measureText(lb).width, s=sx(at(w,M*f)),v=tan(w,M*f),O=t/2+(w.c?15+(wd/2+4)*Math.abs(v.y):Math.abs(v.y)>.5?24:15),x=s.x-v.y*side*k*O,y=s.y+v.x*side*k*O; if(tags.some(q=>Math.abs(q.x-x)<(q.w+wd)/2+8&&Math.abs(q.y-y)<22)||dots.some(q=>Math.abs(q.x-x)<wd/2+16&&Math.abs(q.y-y)<21))continue; text(lb,x,y,14,on('wall',w.id)?'#fff':'#d9d0ff',on('wall',w.id)?'#a3246a':'rgba(28,20,69,.92)'); tags.push({id:w.id,x,y,w:wd}); break}});
   const cur=get(sel); if(cur&&sel.t==='op'){const w=wall(cur.w),l=span(w); const o2=D.ops.filter(o=>o.w===cur.w&&o!==cur); [[Math.max(0,...o2.filter(o=>o.d<cur.d).map(o=>o.d+o.len/2)),cur.d-cur.len/2],[cur.d+cur.len/2,Math.min(l,...o2.filter(o=>o.d>cur.d).map(o=>o.d-o.len/2))]].forEach(([p,q])=>{if((q-p)*V.s<34)return; const u=dir(w),m=sx(at(w,(p+q)/2));text(ft(q-p),m.x,m.y,13,'#0a0720',C.sel)})}
   if(cur&&sel.t==='block'){const k=knob(cur),q=sx(cur),z=cur.h/2*V.s/(dist(q,k)||1),c={x:q.x+(k.x-q.x)*z,y:q.y+(k.y-q.y)*z};line(c,k,C.sel,1.5,[3,4]);g.beginPath();g.arc(k.x,k.y,13,0,7);g.fillStyle=C.sel;g.fill();g.beginPath();g.arc(k.x,k.y,5.5,.6,5.4);g.strokeStyle='#fff';g.lineWidth=2;g.stroke()}
@@ -12151,11 +12183,11 @@ const tagOf=q=>{const o=li(q);return D.gear.some(x=>x.g==='light'&&x.n!==q.n&&li
 const labelOf=q=>{ if(q.g==='rig')return [rigT(q),[q.ht,q.note]]; if(q.g==='frame')return [q.sz+' '+clothS(q.n),[q.tilt>0&&q.tilt<90?q.tilt+'°':'',q.ht,q.note]]; if(q.g!=='light')return [q.n,[q.ht,q.note]]; const A=(q.acc||[]).filter(a=>!RING.test(a)); return [tagOf(q),[isDn(q)?'down':'',A.length?accS(q,A[0])+(A.length>1?' +'+(A.length-1):''):'',q.gel,q.lvl,q.ht,q.note]] };
 const accS=(q,a)=>{const m=/\b([SX]?\d+[A-Z-]*|Vortex \d+|LiteMat \w+|Gemini \dx\d|Astra IP \w+|NOVA II \dx\d|Nova P\d+c)\b/i.exec(li(q).s); let t=a.replace(/ \([^)]*\)/g,'').replace(/^(Aputure|Kino Flo|SkyPanel|ARRI|Fiilex|Creamsource|Mole|Cineo|K5600|Dedo) /,''); const s=li(q).s.split(' ')[0]; if(m)t=t.replace(new RegExp('^'+m[1].replace(/-.*/,'').replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+' ','i'),''); return t||a};
 /* the name under each thing, moved around so they don't sit on each other */
-function names(){ if(grp==='set'&&!pr)return; const box=pr?[...tagB,...tags.map(q=>({x0:q.x-q.w/2-5,x1:q.x+q.w/2+5,y0:q.y-11,y1:q.y+11}))]:tagB.slice(),R=D.gear.map(q=>{const P=corners4(q),X=P.map(p=>p.x),Y=P.map(p=>p.y);return {q,x0:Math.min(...X),x1:Math.max(...X),y0:Math.min(...Y),y1:Math.max(...Y),c:sx(q)}}), hitB=(x,y,w,h,B)=>B.some(b=>x+w/2>b.x0&&x-w/2<b.x1&&y+h/2>b.y0&&y-h/2<b.y1); if(sel&&sel.t==='gear'&&get(sel)){const k=gknob(get(sel));box.push({x0:k.x-15,x1:k.x+15,y0:k.y-15,y1:k.y+15})}
+function names(){ if(grp==='set'&&!pr&&!RO())return; const box=pr?[...tagB,...tags.map(q=>({x0:q.x-q.w/2-5,x1:q.x+q.w/2+5,y0:q.y-11,y1:q.y+11}))]:tagB.slice(),R=D.gear.map(q=>{const P=corners4(q),X=P.map(p=>p.x),Y=P.map(p=>p.y);return {q,x0:Math.min(...X),x1:Math.max(...X),y0:Math.min(...Y),y1:Math.max(...Y),c:sx(q)}}), hitB=(x,y,w,h,B)=>B.some(b=>x+w/2>b.x0&&x-w/2<b.x1&&y+h/2>b.y0&&y-h/2<b.y1); if(sel&&sel.t==='gear'&&get(sel)){const k=gknob(get(sel));box.push({x0:k.x-15,x1:k.x+15,y0:k.y-15,y1:k.y+15})}
   const cur=r=>(sel&&sel.id===r.q.id?2:0)+(GR[r.q.g]===grp?1:0); /* the same light more than once on a flat frame: one name with how many, next to the frame */ const same=r=>{const o=r.q.g==='light'&&rigOf(r.q);return o&&o.g==='frame'?o.id+JSON.stringify(labelOf(r.q)):''}, N={}; R.forEach(r=>{const k=same(r);if(k)N[k]=(N[k]||0)+1});
   [...R].sort((a,b)=>cur(b)-cur(a)).forEach(r=>{ let [t,ex]=labelOf(r.q); {const k=same(r),n=N[k]; if(n===0)return; if(n>1){N[k]=0;t=n+' × '+t;const o=rigOf(r.q),f=R.find(x=>x.q===o);r={...f,q:r.q,many:1}}} const more=pr||V.s>7||cur(r)>=2?ex.filter(Boolean).slice(0,ex[0]==='down'?4:3).map(x=>x.length>26?x.slice(0,25)+'…':x).join(' · '):''; if(!pr&&V.s<4.2&&cur(r)<2)return; g.font='600 13px "Chakra Petch",sans-serif'; const w1=g.measureText(t).width; g.font='600 11.5px "Chakra Petch",sans-serif'; const w=Math.max(w1,more?g.measureText(more).width:0)+10,h=more?31:18, mine=R.filter(o=>o.q!==r.q&&!((o.q.g==='frame'||isDn(o.q))&&o.y1-o.y0>70&&o.x1-o.x0>70));
     const on=r.x1>0&&r.x0<W, kx=x=>on?clamp(x,w/2+4,Math.max(w/2+4,W-w/2-4)):x, cx=kx((r.x0+r.x1)/2), cy=(r.y0+r.y1)/2, big=!r.many&&(r.q.g==='frame'||isDn(r.q))&&r.y1-r.y0>h+16&&r.x1-r.x0>w+8, T=[...(big?[...(isDn(r.q)?[]:[[cx,cy]]),[cx,r.y0+h/2+6],[cx,r.y1-h/2-6]]:[]),[cx,r.y1+h/2+3],[cx,r.y0-h/2-3],...(r.x1+w+6<W?[[r.x1+w/2+4,cy]]:[]),...(r.x0-w-6>0?[[r.x0-w/2-4,cy]]:[]),[cx,r.y1+h*1.5+6],[cx,r.y0-h*1.5-6]]; const [x,y]=T.find(([x,y])=>!hitB(x,y,w,h,box)&&!hitB(x,y,w-6,h-4,mine))||T.find(([x,y])=>!hitB(x,y,w,h,box))||T[0]; box.push({x0:x-w/2,x1:x+w/2,y0:y-h/2,y1:y+h/2});
-    g.globalAlpha=pr||GR[r.q.g]===grp?1:.7; g.fillStyle='rgba(10,7,32,.78)';g.beginPath();g.roundRect(x-w/2,y-h/2,w,h,6);g.fill(); const c=sel&&sel.id===r.q.id?'#ffb3d6':{light:'#cdeeff',frame:'#ffe894'}[r.q.g]||mixC(colr(r.q),'#ffffff',.45); text(t,x,more?y-6:y,13,c); if(more)text(more,x,y+8,11.5,'#d9d0ff'); g.globalAlpha=1 }) }
+    g.globalAlpha=pr||RO()||GR[r.q.g]===grp?1:.7; g.fillStyle='rgba(10,7,32,.78)';g.beginPath();g.roundRect(x-w/2,y-h/2,w,h,6);g.fill(); const c=sel&&sel.id===r.q.id?'#ffb3d6':{light:'#cdeeff',frame:'#ffe894'}[r.q.g]||mixC(colr(r.q),'#ffffff',.45); text(t,x,more?y-6:y,13,c); if(more)text(more,x,y+8,11.5,'#d9d0ff'); g.globalAlpha=1 }) }
 
 /* ---- what's on it, as a gear list ---- */
 function gearList(){ const L=new Map(), add=(sec,n,k,cat,kids,raw=n)=>{const id=sec+n; let e=L.get(id); if(!e)L.set(id,e={sec,n,k:0,cat,kids:new Map(),raw:[]}); e.k+=k; if(!e.raw.includes(raw))e.raw.push(raw); (kids||[]).forEach(([a,c])=>{const x=e.kids.get(a)||{n:a,k:0,cat:c};x.k++;e.kids.set(a,x)})};
@@ -12206,13 +12238,13 @@ function overBody(){ const c=get(sel), m=over.m;
     const c1=LCAT.find(x=>x[0]===over.k), tile=(a,n,k,i)=>`<button ${a} style="--k:${SRC[i[0]]}">${i[1]?`<img src="${pic(i[1],i[0])}" alt="">`:''}<span>${esc(n)}</span><small>${k}</small></button>`;
     if(c1){ const M=makers(over.k), g=M&&M.find(x=>x.k===over.mk); return `<button class="b back" data-o="back">‹ ${g?c1[1]:'All categories'}</button><h2>${c1[1]}${g?' · '+esc(g.n):''}</h2>`+(M&&!g?`<div class="cats">${M.map(x=>tile(`data-mk="${esc(x.k)}"`,x.n,x.I.length,[over.k])).join('')}</div>`:(g?g.I:LT.filter(o=>o.src===over.k).sort(byName)).map(o=>rowL(o)).join('')) }
     const E=eqLights(), on=[...new Set(D.gear.filter(q=>q.g==='light'&&LB[q.n]).map(q=>q.n))].filter(n=>!E.some(x=>x.n===n)); return (E.length&&over.swap?`<h2>On your EQ list</h2>`+E.map(x=>x.o?rowL(x.o,x):rowO(x)).join(''):'')+(on.length?`<h2>On this plot</h2>`+on.map(n=>rowL(LB[n])).join(''):'')+`<h2>Categories</h2><div class="cats">${LCAT.map(([k,n,i])=>tile(`data-lc="${k}"`,n,LT.filter(o=>o.src===k).length,[k,i])).join('')}</div>` }
-  if(m==='plots'){ const A=APP.list(); return `<div class="row top2"><button class="b" data-o="list">Gear list</button>${D.walls.length||D.blocks.length||D.gear.length||D.img?'<button class="b go" data-o="pdf">Export PDF</button>':''}</div><h2>Plots on this job</h2>`+A.map(x=>`<button class="lr${x.on?' on':''}" data-pl="${esc(x.id)}"><i></i><span>${esc(x.name)}</span><small>${esc(x.what)}</small></button>`).join('')+`<div class="row pn"><button class="b" data-o="newp">+ New plot</button></div><h2>This plot</h2><form class="add" data-f="plot"><input id="ownT" maxlength="30" value="${esc(APP.name())}" aria-label="Name" autocomplete="off" autocapitalize="words" enterkeyhint="done"><button class="b fit">Rename</button></form><div class="row pn">${D.walls.length||D.blocks.length||D.gear.length||D.img?'<button class="b del" data-o="wipe">Clear drawing</button>':''}${A.length?`<button class="b del${over.del?' sure':''}" data-o="delp">${over.del?'Tap again to delete':'Delete plot'}</button>`:''}</div>` }
+  if(m==='plots'){ const A=APP.list(); return `<div class="row top2"><button class="b" data-o="list">Gear list</button>${D.walls.length||D.blocks.length||D.gear.length||D.img?'<button class="b go" data-o="pdf">Export PDF</button>':''}</div><h2>Plots on this job</h2>`+A.map(x=>`<button class="lr${x.on?' on':''}" data-pl="${esc(x.id)}"><i></i><span>${esc(x.name)}</span><small>${esc(x.what)}</small></button>`).join('')+(RO()?'':`<div class="row pn"><button class="b" data-o="newp">+ New plot</button></div><h2>This plot</h2><form class="add" data-f="plot"><input id="ownT" maxlength="30" value="${esc(APP.name())}" aria-label="Name" autocomplete="off" autocapitalize="words" enterkeyhint="done"><button class="b fit">Rename</button></form><div class="row pn">${D.walls.length||D.blocks.length||D.gear.length||D.img?'<button class="b del" data-o="wipe">Clear drawing</button>':''}${A.length?`<button class="b del${over.del?' sure':''}" data-o="delp">${over.del?'Tap again to delete':'Delete plot'}</button>`:''}</div>`) }
   if(m==='icon')return `<p class="nt">Which one looks most like it?</p>`+tiles('ic');
   if(m==='acc'){ const o=li(c), A=c.acc||[], E=APP?APP.on4(c.n).filter(a=>!RING.test(a)):[], own=A.filter(a=>!o.ac.includes(a)&&!E.includes(a)), row=a=>`<button class="lr ck${A.includes(a)?' on':''}" data-ac="${esc(a)}"><i></i><span>${esc(a)}</span></button>`; return `<form class="add" data-f="acc"><input id="ownT" maxlength="40" placeholder="Something else" aria-label="Something else" autocomplete="off"><button class="b fit">Add</button></form>`+own.map(row).join('')+(E.length?`<h2>On your EQ list</h2>`+E.map(row).join(''):'')+GROUPS.map((n,i)=>{const E=o.ac.filter(a=>accG(a)===i);return E.length?`<h2>${n}</h2>`+E.map(row).join(''):''}).join('')+(o.ac.some(a=>accG(a)===9)?`<h2>Speed rings</h2>`+o.ac.filter(a=>accG(a)===9).map(row).join(''):'') }
   if(m==='cloth'){ const G=[...CL].sort((a,b)=>b[1].includes(c.n)-a[1].includes(c.n)); return G.map(([n,L])=>`<h2>${n==='Flag'?'Flags':n==='Net'?'Nets':n}</h2><div class="chips">${L.map(x=>`<button class="b${x===c.n?' on':''}" data-cl="${esc(x)}">${esc(x)}</button>`).join('')}</div>`).join('')+`<h2>Something else</h2><form class="add" data-f="cloth"><input id="ownT" maxlength="40" value="${CL.some(x=>x[1].includes(c.n))?'':esc(c.n)}" aria-label="Something else" autocomplete="off"><button class="b fit">Use it</button></form>` }
   if(m==='size')return `<form class="add two" data-f="size"><label>Wide<input id="szW" inputmode="decimal" maxlength="8" placeholder="feet" autocomplete="off"></label><label>Tall<input id="szH" inputmode="decimal" maxlength="8" placeholder="feet" autocomplete="off"></label><button class="b go fit">Use it</button></form><p class="nt" id="szE">In feet. 2.5 or 2'6 both work.</p>`;
   if(m==='det'){ const F=[...(c.g==='cam'||c.g==='person'?[['n','Name','']]:[]),['ht',c.g==='person'?'Position':'Height',c.g==='person'?'sitting, on the couch':'8 ft'],...(c.g==='light'?[['gel','Gel or color','1/4 CTO, 4300K'],['lvl','Level','60%']]:[]),['note','Note','']]; return `<form class="det" data-f="det">${F.map(([k,n,p])=>`<label>${n}<input data-d="${k}" maxlength="${k==='note'?80:24}" value="${esc(c[k]||'')}" placeholder="${esc(p)}" autocomplete="off" enterkeyhint="done"></label>`).join('')}<button hidden></button></form><p class="nt">Only what you fill in shows on the drawing.</p>` }
-  if(m==='list'){ const L=gearList(); if(!L.length)return `<p class="nt">Nothing yet. Add lights and frames, and they're counted here.</p>`; const G=APP?gaps():null, S=G?[...G.values()].filter(e=>e.gap&&!e.no).reduce((n,e)=>n+e.gap,0):0; return (!APP?'':S?`<button class="b go eqb" data-o="eqall">Add ${S} missing to your EQ list</button>`:[...G.values()].some(e=>e.gap)?'':'<p class="nt">All of it is on your EQ list.</p>')+['Lights','Grip','Rigging'].map(s=>{const E=L.filter(e=>e.sec===s), tag=(x,up)=>{ if(!APP)return x.cat?'':'<em>not in the catalogs</em>'; let k=0,no=false; (up?[x.n]:x.raw).forEach(n=>{const e=G.get(kn(n)); if(e&&e.gap){k+=e.gap;no=no||e.no}}); return !k?'':no?`<button class="tg no" data-un="${esc(up?x.n:x.raw[0])}">left off EQ</button>`:`<em>${k} not on EQ</em>` }; return E.length?`<h2>${s}</h2>`+E.map(e=>`<div class="gl"><b>${e.k}</b><span>${esc(e.n)}${tag(e)}${e.kids.map(a=>`<small>${a.k} × ${esc(a.n)}${tag(a,true)}</small>`).join('')}</span></div>`).join(''):''}).join('')+`<p class="nt">This is what's drawn, plus the frame each big cloth goes on. Stands, cable and distro aren't drawn, so they aren't counted.</p>` }
+  if(m==='list'){ const L=gearList(); if(!L.length)return `<p class="nt">Nothing yet. Add lights and frames, and they're counted here.</p>`; const G=APP?gaps():null, S=G?[...G.values()].filter(e=>e.gap&&!e.no).reduce((n,e)=>n+e.gap,0):0; return (!APP||RO()?'':S?`<button class="b go eqb" data-o="eqall">Add ${S} missing to your EQ list</button>`:[...G.values()].some(e=>e.gap)?'':'<p class="nt">All of it is on your EQ list.</p>')+['Lights','Grip','Rigging'].map(s=>{const E=L.filter(e=>e.sec===s), tag=(x,up)=>{ if(!APP)return x.cat?'':'<em>not in the catalogs</em>'; let k=0,no=false; (up?[x.n]:x.raw).forEach(n=>{const e=G.get(kn(n)); if(e&&e.gap){k+=e.gap;no=no||e.no}}); return !k?'':no?`<button class="tg no" data-un="${esc(up?x.n:x.raw[0])}">left off EQ</button>`:`<em>${k} not on EQ</em>` }; return E.length?`<h2>${s}</h2>`+E.map(e=>`<div class="gl"><b>${e.k}</b><span>${esc(e.n)}${tag(e)}${e.kids.map(a=>`<small>${a.k} × ${esc(a.n)}${tag(a,true)}</small>`).join('')}</span></div>`).join(''):''}).join('')+`<p class="nt">This is what's drawn, plus the frame each big cloth goes on. Stands, cable and distro aren't drawn, so they aren't counted.</p>` }
   return '' }
 function overUI(){ const o=$('over'); if(!over){o.hidden=true;$('ob').innerHTML='';return} const c=get(sel); if(/acc|cloth|det/.test(over.m)&&!c){over=null;return overUI()} o.hidden=false; $('ot').textContent={light:over.swap?'Swap for':'Add a light',plots:'Plots',icon:over.t||'',acc:c?'On the '+tagOf(c):'',cloth:'What’s on it',size:'Custom size',det:c?labelOf(c)[0]:'',list:'Gear on this plot'}[over.m]; $('ox').textContent=/light|icon|size/.test(over.m)?'Cancel':'Done'; $('oc').hidden=over.m!=='list'||!D.gear.some(q=>/light|frame|rig/.test(q.g)); $('os').hidden=over.m!=='light'; $('ob').innerHTML=overBody() }
 function openOver(o){ over=o; overUI(); $('ob').scrollTop=0; if(o.m==='light')$('lq').value=o.t||'' }
@@ -12228,7 +12260,7 @@ function closeOver(){ if(over&&over.m==='det'){const c=get(sel); if(c)$('ob').qu
 $('over').addEventListener('input',e=>{ if(e.target.id==='lq'&&over){over.t=e.target.value;over.k=over.mk=null;$('ob').innerHTML=overBody();$('ob').scrollTop=0} });
 $('over').addEventListener('submit',e=>{ e.preventDefault(); if(!over)return; const f=e.target.dataset.f, c=get(sel), v=$('ownT')?$('ownT').value.trim():''; if(f==='det')closeOver(); else if(f==='acc'){if(v&&c){setAcc(c,v,true);done()}} else if(f==='plot'){if(v){APP.rename(v);over=null;title();ui()}} else if(f==='cloth'){if(v&&c){c.n=v;closeOver()}} else if(f==='size'){const w=feet($('szW').value),h=feet($('szH').value); if(!(w>=.5&&w<=60&&h>=.5&&h<=60)){$('szE').textContent='Type both sizes in feet, from 0.5 to 60.';return} sized(sizeN(w,h),w,h)} });
 $('over').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b||!over)return; const d=b.dataset,c=get(sel);
-  if(d.o==='close')closeOver(); else if(d.o==='back'){if(over.mk)over.mk=null;else over.k=null;overUI();$('ob').scrollTop=over.y||0;over.y=0} else if(d.o==='own')openOver({m:'icon',t:(over.t||'').trim(),swap:over.swap})
+  if(RO()&&(d.un||/^(eqall|newp|wipe|delp)$/.test(d.o)))return; if(d.o==='close')closeOver(); else if(d.o==='back'){if(over.mk)over.mk=null;else over.k=null;overUI();$('ob').scrollTop=over.y||0;over.y=0} else if(d.o==='own')openOver({m:'icon',t:(over.t||'').trim(),swap:over.swap})
   else if(d.o==='copy'){const t=listText(),ok=()=>{b.textContent='Copied';setTimeout(()=>{b.textContent='Copy'},1500)}, old=()=>{const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.append(a);a.select();let y=false;try{y=document.execCommand('copy')}catch(x){} a.remove(); if(y)ok(); else b.textContent='Can’t copy here'}; try{navigator.clipboard.writeText(t).then(ok,old)}catch(x){old()}}
   else if(d.o==='list')openOver({m:'list'}); else if(d.o==='pdf'){over=null;ui();APP.pdf(sheet)} else if(d.pl||d.o==='newp'){if(d.pl)APP.pick(d.pl);else APP.add();load(APP.data(),true)} else if(d.o==='wipe'){over=null;grp='set';menu='over';sel=null;tool='move';ui()} else if(d.o==='delp'){if(over.del){APP.del();load(APP.data(),true)}else{over.del=true;overUI()}}
   else if(d.o==='eqall'){const y=$('ob').scrollTop; APP.put([...gaps().values()].filter(e=>e.gap&&!e.no));overUI();$('ob').scrollTop=y} else if(d.un){D.skip=(D.skip||[]).filter(n=>kn(n)!==kn(d.un));const y=$('ob').scrollTop;done();$('ob').scrollTop=y}
@@ -12287,7 +12319,7 @@ function fields(){ const c=get(sel); if(menu==='room')return [['Across',()=>rm.w
 let rm={w:14,h:12};
 const openPad=(i=0)=>{pad={i,t:''}};
 const read=t=>{if(!t)return NaN;const [a,b]=t.split('′');return (+a||0)+(+b||0)/12};
-function ui(){ const c=get(sel), f=fields(), val=(x,i)=>`<button class="val${pad&&pad.i===i?' on':''}" data-v="${i}"><small>${x[0]}</small><span>${pad&&pad.i===i&&pad.t?esc(pad.t)+(pad.t.includes('′')&&!pad.t.endsWith('′')?'″':''):ft(x[1]())}</span></button>`;
+function ui(){ if(RO()){sel=pad=null;menu='';tool='move'} const c=get(sel), f=fields(), val=(x,i)=>`<button class="val${pad&&pad.i===i?' on':''}" data-v="${i}"><small>${x[0]}</small><span>${pad&&pad.i===i&&pad.t?esc(pad.t)+(pad.t.includes('′')&&!pad.t.endsWith('′')?'″':''):ft(x[1]())}</span></button>`;
   const keys=!pad?'':`<div class="pad">${['1','2','3','⌫','4','5','6','′','7','8','9','SET','.','0','½'].map(k=>k==='SET'?`<button class="go" data-k="SET">${menu==='room'?pad.i===0?'Next':'Add room':'Set'}</button>`:`<button data-k="${k}"${k==='′'?' class="sm" aria-label="feet"':k==='⌫'?' aria-label="Delete a digit"':''}>${k==='′'?'ft ′':k}</button>`).join('')}</div>`;
   let h=''; const bar=()=>`<div class="bar">${[['move','Move'],['draw','Walls'],['room','Room'],['door','Door'],['window','Window'],['block','Block']].map(([k,n])=>`<button data-tool="${k}"${tool===k||menu===k?' class="on"':''}><svg viewBox="0 0 24 24">${I[k]}</svg>${n}</button>`).join('')}</div>`;
   if(menu==='size'||menu==='resize')h=sizeMenu();
@@ -12301,7 +12333,8 @@ function ui(){ const c=get(sel), f=fields(), val=(x,i)=>`<button class="val${pad
   else if(c){ const nm=sel.t==='wall'?'Wall':sel.t==='op'?K[c.k]:c.name;
     h=`<div class="row">${sel.t==='op'?Object.keys(K).map(k=>`<button class="b${c.k===k?' on':''}" data-k2="${k}">${K[k]}</button>`).join(''):`<b class="nm">${esc(nm)}</b>`}${sel.t==='block'?'<button class="b fit" data-a="name">Name</button>':sel.t==='wall'&&linked(c)?'<button class="b fit" data-a="unlink">Disconnect</button>':''}<button class="b go fit" data-a="off">Done</button></div><div class="row">${f.map(val).join('')}</div>${keys||`<div class="row">${sel.t==='op'&&c.k==='door'?'<button class="b" data-a="flip">Flip</button>':''}${sel.t==='block'?'<button class="b" data-a="turn">Turn</button>':''}${sel.t!=='wall'?'<button class="b" data-a="copy">Copy</button>':`<button class="b" data-a="curve">${c.c?'Straighten':'Curve'}</button>`}<button class="b del" data-a="del">Delete</button></div>`}` }
   const empty=!D.walls.length&&!D.blocks.length&&!D.gear.length&&!D.img, start=empty&&tool==='move'&&!menu&&grp==='set'; if(!h)h=tabs()+(start?'':grp==='set'?bar():groupBar());
-  $('foot').innerHTML=h; $('start').hidden=!start; if(over)overUI(); else $('over').hidden=true; $('undo').disabled=!past.length; $('redo').disabled=!next.length; $('more').hidden=empty&&!APP; if(APP)$('redo').hidden=!next.length; hints(); draw() }
+  if(RO())h=`<p class="nt" style="margin:4px;text-align:center"><b>View only</b> · ${empty?'nothing drawn yet':'drag to move, pinch to zoom'}</p>`;
+  $('foot').innerHTML=h; $('start').hidden=!start||RO(); $('undo').hidden=RO(); if(over)overUI(); else $('over').hidden=true; $('undo').disabled=!past.length; $('redo').disabled=!next.length; $('more').hidden=empty&&!APP; if(APP)$('redo').hidden=!next.length||RO(); hints(); draw() }
 function key(k){ const f=fields()[pad.i]; if(k==='⌫')pad.t=pad.t.slice(0,-1); else if(k==='SET'){ let v=read(pad.t); if(menu==='photo'){pad=null; if(v>0){fields()[0][2](clamp(v,.5,2000));done();fit()} else ui(); return} if(!(v>0))v=f[1](); v=clamp(v,.5,400); f[2](v);
     if(menu==='room'){if(pad.i===0){openPad(1);return ui()} return addRoom()} if(fields()[pad.i+1])openPad(pad.i+1); else pad=null; done(); show(); return }
   else if(k==='½'){pad.t=pad.t.includes('′')||pad.t.includes('.')?pad.t:(pad.t||'0')+'′6'} else if(k==='.'){if(!/[.′]/.test(pad.t))pad.t=(pad.t||'0')+'.'} else if(k==='′'){if(pad.t&&!pad.t.includes('′'))pad.t=pad.t.replace(/\..*/,'')+'′'}
@@ -12335,7 +12368,7 @@ $('foot').addEventListener('keydown',e=>{if(e.target.id==='nameIn'&&e.key==='Ent
 $('undo').onclick=()=>step(past,next); $('redo').onclick=()=>step(next,past); $('fit').onclick=()=>fit(); $('more').onclick=()=>{if(APP){sel=null;pad=null;menu='';tool='move';openOver({m:'plots'});return} grp='set';back=false;menu='over';sel=null;pad=null;tool='move';ui()};
 $('lstB').onclick=()=>{sel=null;pad=null;menu='';openOver({m:'list'})};
 $('sDraw').onclick=()=>{grp='set';tool='draw';ui();fit()}; $('sPhoto').onclick=photoGo; $('sRoom').onclick=()=>{menu='room';openPad(0);ui()}; $('sEx').onclick=example;
-document.addEventListener('keydown',e=>{ if(APP&&!APP.on())return; const el=e.composedPath()[0]; if(over&&e.key==='Escape'){closeOver();return} if(el.matches&&el.matches('input')||over)return; if((e.metaKey||e.ctrlKey)&&e.key==='z'){e.preventDefault();e.shiftKey?step(next,past):step(past,next)} else if(pad&&/^[0-9.]$/.test(e.key))key(e.key); else if(pad&&e.key==='Backspace')key('⌫'); else if(pad&&e.key==="'")key('′'); else if(pad&&e.key==='Enter')key('SET'); else if(e.key==='Escape'){sel=null;pad=null;menu='';tool='move';ui()} });
+document.addEventListener('keydown',e=>{ if(APP&&!APP.on())return; const el=e.composedPath()[0]; if(over&&e.key==='Escape'){closeOver();return} if(RO())return; if(el.matches&&el.matches('input')||over)return; if((e.metaKey||e.ctrlKey)&&e.key==='z'){e.preventDefault();e.shiftKey?step(next,past):step(past,next)} else if(pad&&/^[0-9.]$/.test(e.key))key(e.key); else if(pad&&e.key==='Backspace')key('⌫'); else if(pad&&e.key==="'")key('′'); else if(pad&&e.key==='Enter')key('SET'); else if(e.key==='Escape'){sel=null;pad=null;menu='';tool='move';ui()} });
 const size=()=>{const r=cv.getBoundingClientRect(),d=Math.min(3,devicePixelRatio||1),first=!W;W=r.width;H=r.height;cv.width=W*d;cv.height=H*d; if(first)fit(); draw()}; const ro=new ResizeObserver(size); ro.observe(cv);
 /* another drawing in: whatever doesn't hold together (a wall with no end) is left out rather than breaking the page */
 function load(s,fresh2){ const old=photos(); loads++; if(IM.no)IM={}; F.clear(); act=pinch=stroke=ghost=null; unhold(); finger=null; guides=[]; D=Object.assign(fresh(),s||{}); D.walls=D.walls.filter(w=>w&&P(w.a)&&P(w.b)); D.blocks=D.blocks.filter(b=>b&&isFinite(b.x+b.y+b.w+b.h)); D.gear=(D.gear||[]).filter(q=>q&&GR[q.g]&&(q.g!=='rig'||RG[q.k])&&isFinite(q.x+q.y)); {const m=D.img; if(m&&!(m.id&&m.w>0&&m.k>0&&isFinite(m.x+m.y+m.r)&&m.o>0&&[m.a,m.b].every(p=>Array.isArray(p)&&isFinite(p[0]+p[1]))))delete D.img} settle(); hang(); snap=JSON.stringify(D); past=[]; next=[]; PH.gone(old); pad=null; menu=''; over=null; back=false; tool='move'; if(fresh2||sel&&!get(sel))sel=null; if(fresh2)grp='set'; title(); hud(''); ui(); if(fresh2)fit() }
@@ -15116,7 +15149,7 @@ const dayDone=d=>!!(d&&ymd(d.date)&&d.call&&d.wrap);
 function payDay(d,pid){
   if(d.date>dkey(new Date()))return {got:[],held:true};
   const a=payNow('time',{pid,item:d.date}), b=payNow('wrap',{pid,item:d.date}); return {got:[...a.got,...b.got],held:a.held}}
-function coinDay(d){ if(!dayDone(d))return; const pid=P().id, k=pid+'|'+d.date, r=payDay(d,pid), was=!!G.p[k];
+function coinDay(d){ if(!dayDone(d)||roNow())return; const pid=P().id, k=pid+'|'+d.date, r=payDay(d,pid), was=!!G.p[k];
   if(r.held)G.p[k]=1; else delete G.p[k];
   if(!payShow(r.got)&&was!==!!G.p[k])saveGame()}
 /* an invoice pays once when it's marked as sent and once when it's paid. Past today's limit it waits in G.p as 'project|iv:sent:id' */
@@ -15136,7 +15169,7 @@ function coinWaiting(){
   if(!payShow(more)&&ch)saveGame()}
 const eqLights=p=>(Array.isArray(p.lighting)?p.lighting:[]).reduce((t,e)=>t+(LIGHT_CATS.includes(info(e).cat)?+e.qty||0:0),0);
 /* lights show their +1 at once and without the coin sound: adding ten in a row shouldn't leave a queue of dings behind the add sounds */
-function coinLights(){const got=payNow('eq',{count:eqLights(P())}).got; if(!got.length)return;
+function coinLights(){if(roNow())return; const got=payNow('eq',{count:eqLights(P())}).got; if(!got.length)return;
   saveGame(); paintCoins(true); if(Date.now()>=payQ)coinFloat(got.reduce((t,g)=>t+g[0],0),'',true)}
 /* the first time these rules run: what's already in your projects counts as paid, so old jobs don't pay out all at once */
 if((+G.v||0)<2){G.v=2; projects.forEach(p=>{const id=p.id+'|', n=eqLights(p); if(n)G.m[id+'eq']=Math.max(+G.m[id+'eq']||0,Math.min(40,n));
