@@ -1466,11 +1466,17 @@ if(window.GT_V1)(function(){
     if(body)h['Content-Type']='application/json'; if(match===null)h['If-None-Match']='*'; else if(match!==undefined)h['If-Match']='"'+match+'"';
     try{ r=await fetch('/v1'+path,{method,headers:h,credentials:'same-origin',cache:'no-store',signal:c.signal,body:body?JSON.stringify(body):undefined});
       if(/json/i.test(r.headers.get('content-type')||''))j=await r.json() }catch(e){throw trouble('offline')}finally{clearTimeout(t)}
-    if(r.ok&&j)return j;
-    const e=j&&typeof j.error==='string'?j.error:'';
+    if(r.ok&&j)return j; return refuse(r,j,path) }
+  function refuse(r,j,path){ const e=j&&typeof j.error==='string'?j.error:'';
     if(!r.ok&&r.status<500&&e==='not_signed_in'){db.out=true; paint(); throw trouble('signed out')}
     if(!e||r.ok||r.status>=500||(e==='slow_down'&&!/^\/auth/.test(path)))throw trouble('server '+r.status);
     throw Object.assign(new Error(j.message||e),{code:e,body:j}) }
+  /* a photo: PUT and DELETE say only that it worked, GET gives the picture as the app keeps it (a data: address) */
+  async function photo(method,job,id,d){ const path='/jobs/'+job+'/photos/'+id, c=new AbortController(), t=setTimeout(()=>c.abort(),120000), m=d&&/^data:(image\/\w+);base64,(.*)$/s.exec(d); let r, j=null, b=null;
+    try{ r=await fetch('/v1'+path,{method,credentials:'same-origin',cache:'no-store',signal:c.signal,...(m?{headers:{'Content-Type':m[1]},body:Uint8Array.from(atob(m[2]),x=>x.charCodeAt(0))}:{})});
+      const k=r.headers.get('content-type')||''; if(/json/i.test(k))j=await r.json(); else if(r.ok&&method==='GET'&&/^image\/(jpeg|png|webp)$/i.test(k))b=await r.blob() }catch(e){throw trouble('offline')}finally{clearTimeout(t)}
+    if(b)return new Promise((ok,no)=>{const f=new FileReader(); f.onload=()=>ok(f.result); f.onerror=()=>no(trouble()); f.readAsDataURL(b)});
+    if(r.ok&&j&&method!=='GET')return true; return refuse(r,j,path) }
 
   /* a record's place in the app's own terms -> on the server. A job is saved flat: what's in it, plus when (mt) and by which device (dev) it was last changed */
   const at=path=>{const m=/^data\/users\/[^/]+\/(?:app\/(projects|invoices)\/(.+)|(\w+))$/.exec(path); return !m?null:m[1]==='projects'?{k:'job/'+m[2],u:'/jobs/'+m[2],id:m[2]}:m[1]?{k:'invoices/'+m[2],u:'/me/invoices/'+m[2]}:{k:m[3],u:'/me/'+m[3]}};
@@ -1480,7 +1486,7 @@ if(window.GT_V1)(function(){
     catch(e){ if(e.code==='not_found')x={}; else if(a.id&&(e.code==='deleted'||e.code==='no_access'))x={gone:e.code}; else throw e }
     held.set(a.k,x); if(x.v)seen.set(a.k,x.v); else seen.delete(a.k); return snap(x) }
   const ref=path=>({path,get:()=>load(at(path)),collection:n=>({doc:i=>ref(path+'/'+n+'/'+i)})});
-  const db={ out:false, doc:ref, at:k=>seen.get(k),
+  const db={ out:false, doc:ref, photo, at:k=>seen.get(k),
     /* read, compare, save in one step: the save names the version it started from, and the server refuses it if someone else got there first */
     async runTransaction(fn){ for(let i=0;i<3;i++){ let op=null; const o=await fn({get:async r=>{const a=at(r.path); return held.has(a.k)?snap(held.get(a.k)):load(a)},set:(r,v)=>{op=[at(r.path),v]},delete:r=>{op=[at(r.path),null]}});
         if(!op)return o; const [a,v]=op, x=held.get(a.k)||{};
@@ -1495,7 +1501,7 @@ if(window.GT_V1)(function(){
     /* the server says at once when something changed on another device. If the line drops, the browser calls back by itself; if it was refused, try again later */
     live(){ if(es&&es.readyState!==2||db.out||!window.EventSource)return; clearTimeout(esT); es=new EventSource('/v1/changes');
       es.onopen=()=>cloudSync();   /* catches up on anything missed while it was down */
-      es.onmessage=e=>{let n=null; try{n=JSON.parse(e.data)}catch(x){} if(n&&(!n.device||n.device!==SY.dev))cloudSync(true)};
+      es.onmessage=e=>{let n=null; try{n=JSON.parse(e.data)}catch(x){} if(n&&n.kind==='job'&&n.id)dispatchEvent(new CustomEvent('gtjob',{detail:n.id})); if(n&&(!n.device||n.device!==SY.dev))cloudSync(true)};
       es.onerror=()=>{if(es.readyState===2){clearTimeout(esT); esT=setTimeout(()=>{if(document.visibilityState==='visible')cloudSync(true)},60000)}} } };
 
   /* a phone that was put away may hold on to a line that's long dead: start a new one (the app's own catch-up, right after this, does it) */
@@ -1503,7 +1509,7 @@ if(window.GT_V1)(function(){
 
   /* ---- who is signed in. gt.me = {id, email}: the sign-in itself is a cookie the page can't read, so this is what's shown, also with no signal.
      gt.owner = whose jobs are on this device. Someone else signing in gets their own, and the first person's are put aside until they're back */
-  const MINE=['projects','current','invoices','rolodex','rolodexTs','catalogs','catalogsTs','myLights','myLightsTs','billing','billingTs','billingPay','game','gameTs','sync','jotPh','shared'].map(k=>'gt.'+k);
+  const MINE=['projects','current','invoices','rolodex','rolodexTs','catalogs','catalogsTs','myLights','myLightsTs','billing','billingTs','billingPay','game','gameTs','sync','jotPh','shared','role'].map(k=>'gt.'+k);
   const reload=()=>{window.GT_SWAP=true; location.reload()};
   async function adopt(m){ const id=m.personId, was=LS.getItem('gt.owner'), who=JSON.stringify({id,email:m.email||'',name:m.name||''});
     if(was&&was!==id){ window.GT_SWAP=true; const box={}; MINE.forEach(k=>{const v=LS.getItem(k); if(v!==null)box[k]=v}); let back={}; try{back=JSON.parse(LS.getItem('gt.aside.'+id)||'{}')}catch(e){}
@@ -1874,7 +1880,7 @@ if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('
       <!-- the new server: a code by email, no password (shim.js shows this one there and takes the other away) -->
       <div class="acol" id="vIn" hidden>
         <div class="acol" id="vMail">
-          <p>Sign in to back up your projects, invoices, rolodex and catalogs, and keep them the same on every phone and computer you sign in on. No password: we email you a code. Photos stay on this device for now.</p>
+          <p>Sign in to back up your projects, photos, invoices, rolodex and catalogs, and keep them the same on every phone and computer you sign in on. No password: we email you a code.</p>
           <input id="vEmail" type="email" placeholder="Email" autocomplete="email" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="email" enterkeyhint="send" aria-label="Email">
           <button type="button" class="abtn go" id="vSend">Email me a code</button>
         </div>
@@ -1897,7 +1903,7 @@ if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('
     </div>
     <div id="acctIn" hidden>
       <div class="acol">
-        <p>Backing up as <b id="aWho"></b>. Your projects, rolodex, catalogs<span class="fbT"> and photos</span><span class="vT" hidden> and invoices</span> save to your private cloud space as you work, and changes show up on your other devices.<span class="vT" hidden> Photos stay on this device for now.</span></p>
+        <p>Backing up as <b id="aWho"></b>. Your projects, rolodex, catalogs<span class="fbT"> and photos</span><span class="vT" hidden>, invoices and photos</span> save to your private cloud space as you work, and changes show up on your other devices.</p>
         <button type="button" class="abtn" id="aOut">Sign out</button>
         <p style="font-size:13px">Signing out keeps this phone's copy.</p>
       </div>
@@ -6384,7 +6390,10 @@ function closeSh(){ if(!shS)return; blurAll(); document.body.classList.remove('s
 async function shOpen(id){ const p=projects.find(p=>p.id===id); if(!p)return; if(shSign({m:'share'}))return; if(window.GT_ACCT&&!await shUp(p))return; shShow({m:'share',id:p.id}); shLoad() }
 function shJoin(code){ shShow({m:'join',code:shClean(code).slice(0,10)}) }
 /* sharing needs an account. Signed out: the sign-in sheet opens, and what you were doing goes on right after (gt.join: also when signing in reloads the page) */
-var shNext=null, shWant=null, shGoing=false;
+var shNext=null, shWant=null, shMeId='', shGoing=false;
+/* what each person does on this job: kept in the job itself (p.who = {person: role}), so everyone on it sees it. gt.role = the last one you picked, used when you join the next job */
+const shRole=id=>shTry()?(shP&&id==='me'&&shP.role)||(/^p\d/.test(id)?'BBE':''):((projects.find(p=>p.id===shS.id)||{}).who||{})[id]||'';
+function shSetRole(id,who,r){ if(shTry()){shP.role=r; return} const p=projects.find(p=>p.id===id); if(!p||!who||((p.who||{})[who]||'')===(r||''))return; p.who={...p.who}; if(r)p.who[who]=r; else delete p.who[who]; save() }
 function shSign(n){ const A=window.GT_ACCT; if(!A||A.on())return false; shNext=n; if(n.m==='join')store.set('gt.join',JSON.stringify({c:n.c,t:Date.now()}));
   closeSh(); A.open(n.m==='join'?'Sign in to join the job. New here? Just type your email.':'Sign in to share this job. New here? Just type your email.'); return true }
 function shBack(){ let n=shNext, j=null; shNext=null; try{j=JSON.parse(store.get('gt.join')||'null')}catch(e){} localStorage.removeItem('gt.join');
@@ -6398,14 +6407,15 @@ function shCount(){try{return JSON.parse(store.get('gt.shared')||'{}')||{}}catch
 function shMine(id){return !(SY&&SY.r&&SY.r[id]==='member')}   /* false = someone else's job you were invited to */
 function shAny(id){return !shMine(id)||+shCount()[id]>0}
 function shKeep(id,n){const m=shCount(); if(m[id]===n)return; m[id]=n; store.set('gt.shared',JSON.stringify(m)); render()}
-/* who's on the job can change while you're looking: check every few seconds while the screen is open, and now and then for the job you're on */
-setInterval(async()=>{ const s=shS; if(!window.GT_ACCT||!s||s.busy||!s.own||!/^(share|code)$/.test(s.m)||document.visibilityState!=='visible'||$('shB').querySelector('.armed'))return;
+/* who's on the job can change while you're looking: shLook while the screen is open, shPeek now and then for the job you're on */
+async function shLook(){ const s=shS; if(!window.GT_ACCT||!s||s.busy||!s.own||!/^(share|code)$/.test(s.m)||document.visibilityState!=='visible'||$('shB').querySelector('.armed'))return;
   try{const o={id:s.id}; await shGet(o); if(shS!==s||s.busy||$('shB').querySelector('.armed'))return; const nu=o.people.find(p=>!s.people.some(q=>q.personId===p.personId)), ch=cs([s.people,s.inv])!==cs([o.people,o.inv]);
-    s.people=o.people; s.inv=o.inv; if(nu){toast((nu.name||'Someone')+' joined'); if(s.m==='code'&&!o.inv.some(i=>i.inviteId===s.v.inviteId)){s.m='share'; s.v=null}} if(ch&&s.m==='share')shDraw() }catch(e){} },5000);
+    s.people=o.people; s.inv=o.inv; if(nu){toast((nu.name||'Someone')+' joined'); if(s.m==='code'&&!o.inv.some(i=>i.inviteId===s.v.inviteId)){s.m='share'; s.v=null}} if(ch&&s.m==='share')shDraw() }catch(e){} }
+setInterval(shLook,20000); addEventListener('gtjob',e=>{ if(shS)return shLook(); if(shPeek.t)delete shPeek.t[e.detail] });   /* the server says so when someone joins or leaves */
 async function shPeek(){ const id=P().id; if(!window.GT_ACCT||!GT_ACCT.on()||shS||!SY.p[id]||Date.now()-((shPeek.t||{})[id]||0)<60000)return; (shPeek.t=shPeek.t||{})[id]=Date.now();
   try{const L=(await shApi('GET','/jobs/'+encodeURIComponent(id)+'/people')).people; if(Array.isArray(L))shKeep(id,L.length-1)}catch(e){} }
 /* the job you just joined has arrived: open it. The empty starter project steps aside */
-function shArrived(){ const p=shWant&&projects.find(p=>p.id===shWant); if(!p)return false; shWant=null; const o=projects.find(x=>x!==p); if(projects.length===2&&shMine(o.id)&&syBlankP(o))projects=[p]; cur=p.id; toast('You’re on “'+p.name+'”',5000); return true }
+function shArrived(){ const p=shWant&&projects.find(p=>p.id===shWant); if(!p)return false; shWant=null; const r=store.get('gt.role')||''; if(shMeId&&r&&!(p.who||{})[shMeId]){p.who={...p.who,[shMeId]:r}; p.mt=Date.now(); cloudSoon()} const o=projects.find(x=>x!==p); if(projects.length===2&&shMine(o.id)&&syBlankP(o))projects=[p]; cur=p.id; toast('You’re on “'+p.name+'”',5000); return true }
 /* every request goes through here: one at a time, and an answer that comes back after the screen moved on is dropped */
 async function shDo(fn,own){ const s=shS; if(!s||s.busy)return; s.busy=true; s.err=''; shDraw(); try{await fn(s)}catch(e){ if(e&&e.error==='not_signed_in'&&window.GT_ACCT){s.busy=false; GT_ACCT.lost(); if(shS===s)shSign(s.m==='join'||s.next==='join'?{m:'join',c:shClean(s.code)}:{m:'share'}); return} s.err=shErr(e,own)} s.busy=false; if(shS===s)shDraw() }
 const shGet=async s=>{ const id='/jobs/'+encodeURIComponent(s.id); s.me=await shApi('GET','/me'); s.people=(await shApi('GET',id+'/people')).people||[]; s.own=(s.people.find(p=>p.personId===s.me.personId)||{}).role==='owner'; s.inv=s.own?(await shApi('GET',id+'/invites')).invites||[]:[];
@@ -6414,32 +6424,38 @@ const shLoad=()=>shDo(shGet,{not_found:'This job isn’t backed up yet. Try agai
 const shMake=()=>shDo(async s=>{ if(!s.me.name){s.m='name'; s.next='invite'; return} const v=await shApi('POST',shPath('/invites')); s.v={code:shClean(v.code),expires:v.expires,inviteId:v.inviteId}; s.m='code' });
 const shAccept=()=>shDo(async s=>{ const c=shClean(s.code); if(c.length!==10){s.err='A code has 10 letters and numbers.'; return} if([...c].some(x=>!SHAB.includes(x))){s.err='Codes never have 0, O, 1, I or L. Check it and try again.'; return}
   if(shSign({m:'join',c}))return; s.me=s.me||await shApi('GET','/me'); if(!s.me.name){s.m='name'; s.next='join'; return} const r=await shApi('POST','/invites/accept',{code:c}); s.m='in';
-  if(window.GT_ACCT){ shWant=r.jobId; closeSh(); go('home'); if(shArrived()){save(); render()} else{toast('You’re in. Getting the job…',5000); cloudSync(true)} } });
+  if(window.GT_ACCT){ shWant=r.jobId; shMeId=s.me.personId; closeSh(); go('home'); if(shArrived()){save(); render()} else{toast('You’re in. Getting the job…',5000); cloudSync(true)} } });
 const shLink=c=>(window.GT_WEB?location.origin:'https://gafferstoolkit.app')+'/#join='+c;
 const shText=()=>`Join my job ${shJob()} in Gaffer’s Toolkit:\n${shLink(shS.v.code)}\n\nOr open the app, tap Join at the top, and type ${shFmt(shS.v.code)}\n\nIt works once, until ${shWhen(shS.v.expires)}.`;
 async function shLeave(id){ const A=window.GT_ACCT; if(A&&!A.on())return toast('Sign in first, then leave the job',4000); try{await shApi('DELETE','/jobs/'+encodeURIComponent(id)+'/people/'+encodeURIComponent((await shApi('GET','/me')).personId))}
   catch(e){ if(!/^(no_access|not_found|deleted)$/.test(e&&e.error))return toast(e&&e.error==='offline'?'No connection. Leave the job when you have signal.':shErr(e),5000) } shGone(id); toast('You left the job') }
 /* a job you've left or been taken off goes from this device. Your own invoices for it stay, in All invoices */
-function shGone(id){ const i=projects.findIndex(p=>p.id===id), p=projects[i]; if(!p)return; ivFreeze(p); projects.splice(i,1); if(!projects.length)projects.push({id:syNewId(),name:'Untitled Shoot',date:'Today',cats:['gl']}); if(cur===id)cur=projects[0].id; ['p','r'].forEach(k=>{if(SY[k])delete SY[k][id]}); if(SY.v)delete SY.v['job/'+id]; save(); render(); go('home') }
+function shGone(id){ const i=projects.findIndex(p=>p.id===id), p=projects[i]; if(!p)return; ivFreeze(p); phGone(phIds(p)); projects.splice(i,1); if(!projects.length)projects.push({id:syNewId(),name:'Untitled Shoot',date:'Today',cats:['gl']}); if(cur===id)cur=projects[0].id; ['p','r'].forEach(k=>{if(SY[k])delete SY[k][id]}); if(SY.v)delete SY.v['job/'+id]; save(); render(); go('home') }
 function shDraw(){ const s=shS; if(!s)return; const dis=s.busy?' disabled style="opacity:.5"':'', err=s.err?`<p class="shp" id="shErr" role="alert">${esc(s.err)}</p>`:'', tag=shTry()?'<span class="ivsee">Preview: nothing is sent</span>':''; let h='', done='Done';
   if(s.m==='share'){ h=`<h2>Share</h2><p class="shp"><b>${esc(shJob())}</b><br>${s.people&&!s.own?'You can see and edit everything on this job. Your invoices, Rolodex and other jobs stay private to you.':'People you invite can see and edit all of it, pay rates and crew phone numbers included. Your invoices, Rolodex and other jobs stay private.'}</p>${err}`;
     if(!s.people)h+=s.busy?'<p class="shp">Loading…</p>':'<button type="button" class="big back2" data-sh="again">Try again</button>';
-    else{ if(s.own)h+=`<button type="button" class="big save" data-sh="invite"${dis}>Invite someone</button>`; h+='<h2>On this job</h2>'+s.people.map(p=>{const me=p.personId===s.me.personId; return `<div class="shr"><span><b>${esc(p.name||(me?'You':'No name yet'))}</b><small>${p.role==='owner'?'Owner':'Can edit'}${me&&p.name?' · you':''}</small></span>${s.own&&!me?`<button type="button" class="shx" data-shp="${esc(p.personId)}">Remove</button>`:''}</div>`}).join('');
+    else{ if(s.own)h+=`<button type="button" class="big save" data-sh="invite"${dis}>Invite someone</button>`; h+='<h2>On this job</h2>'+s.people.map(p=>{const me=p.personId===s.me.personId; return `<div class="shr"><span><b>${esc(p.name||(me?'You':'No name yet'))}</b><small>${shRole(p.personId)?esc(shRole(p.personId))+' · ':''}${p.role==='owner'?'Owner':'Can edit'}${me&&p.name?' · you':''}</small></span>${s.own&&!me?`<button type="button" class="shx" data-shp="${esc(p.personId)}">Remove</button>`:me&&!shTry()?'<button type="button" class="shx" data-sh="name">Change</button>':''}</div>`}).join('');
       if(s.own){ h+=(s.inv.length?'<h2>Invites not used yet</h2>':'')+s.inv.map(i=>`<div class="shr"><span><b>For one person</b><small>Until ${esc(shWhen(i.expires))}</small></span><button type="button" class="shx" data-shi="${esc(i.inviteId)}">Cancel</button></div>`).join('') }
       else h+=`<button type="button" class="big del" style="margin-top:8px" data-sh="leave"${dis}>Leave this job</button><p class="shp">The job goes from your app. Your own invoices for it stay.</p>`;
       if(shTry())h+=`<div class="ntags">${s.own&&s.inv.length?'<button type="button" class="tchip" data-sh="fake">Pretend someone joins</button>':''}<button type="button" class="tchip" data-sh="as">${s.own?'See what they see':'Back to the owner’s view'}</button></div>` } }
   if(s.m==='code'){ const share=window.GT_WEB&&navigator.share; h=`<h2>Invite</h2><p class="shp">Send this to one person. It works once, until ${esc(shWhen(s.v.expires))}. For someone else, make another.</p><div class="shcode">${esc(shFmt(s.v.code))}</div>${share?'<button type="button" class="big save" data-sh="send">Send invite</button>':''}<button type="button" class="big ${share?'back2':'save'}" data-sh="copy">Copy invite message</button><p class="shp">You won’t see this code again after you close it.</p>`; done='Back' }
-  if(s.m==='name'){ h='<h2>Your name</h2><p class="shp">So the people on a job know who’s who.</p>'+err+`<input class="svin" id="shNm" maxlength="60" autocomplete="name" autocapitalize="words" enterkeyhint="done" aria-label="Your name" value="${esc(s.nm===undefined?ivM().n||'':s.nm)}">`; done='Continue' }
-  if(s.m==='join'){ h='<h2>Join a job</h2><p class="shp">Type the code from your invite.</p>'+err+`<input class="svin" id="shIn" maxlength="16" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-label="Invite code" value="${esc(s.code.length>5?shFmt(s.code):s.code)}">`; done=s.busy?'Joining…':'Join' }
+  if(s.m==='name'){ h=`<h2>${s.next==='join'?'Last step: your name':'Your name'}</h2><p class="shp">${s.next==='join'?'You’re done with the code. ':''}This is the name the people on the job see.</p>`+err+`<input class="svin" id="shNm" maxlength="60" placeholder="First and last name" autocomplete="name" autocapitalize="words" enterkeyhint="done" aria-label="Your name" value="${esc(s.nm===undefined?ivM().n||'':s.nm)}">`; if(s.role===undefined){s.role=(s.next==='name'&&shRole(s.me.personId))||store.get('gt.role')||''} const all=s.roles||(s.role&&s.role!=='BBE');
+    h+=`<h2 style="margin-top:18px">Your role on this job</h2><div class="ntags">${(all?['BBE',...ROLES.map(r=>r[0]).filter(r=>r!=='BBE')]:['BBE']).map(r=>`<button type="button" class="tchip${s.role===r?' on':''}" data-shr="${esc(r)}" aria-pressed="${s.role===r}" style="--k:${(ROLES.find(x=>x[0]===r)||[])[1]}"><i></i>${esc(r)}</button>`).join('')}${all?'':'<button type="button" class="tchip" data-shr="*">Other</button>'}</div>`; done=s.next==='name'?'Save':'Continue' }
+  if(s.m==='join'){ h='<h2>Join a job</h2><p class="shp">Type the code from your invite. The space goes in by itself.</p>'+err+`<input class="svin" id="shIn" maxlength="600" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-label="Invite code" value="${esc(s.code.length>5?shFmt(s.code):s.code)}">`; done=s.busy?'Joining…':'Join' }
   if(s.m==='in')h=`<h2>You’re in</h2><p class="shp">${shTry()?'On the website, the job would now show up in your projects.':'The job is on its way. It shows up in your projects in a moment.'}</p>`;
   $('shB').innerHTML=tag+h; $('shDone').textContent=done; $('shDone').className='big '+(s.m==='share'||s.m==='code'?'back2':'save'); $('shDone').disabled=!!s.busy&&(s.m==='join'||s.m==='name') }
-$('shB').addEventListener('input',e=>{ if(!shS)return; if(e.target.id==='shIn')shS.code=shClean(e.target.value); if(e.target.id==='shNm')shS.nm=e.target.value });
+/* the code as it's typed: the space goes in by itself, and a pasted invite message gives just its code */
+function shType(i){ const v=i.value, m=/join=([\w%\- ]{10,16})/i.exec(v), c=shClean(m?m[1]:v).slice(0,10), end=i.selectionStart===v.length||!!m; shS.code=c; if(end||v.length>16){const t=c.length>5?shFmt(c):c; if(t!==v)i.value=t} }
+/* a code typed into the name box by mistake would show up as that person's name */
+const shIsCode=n=>{const c=shClean(n); return c.length===10&&[...c].every(x=>SHAB.includes(x))&&(/\d/.test(c)||c===shClean(shS&&shS.code))};
+$('shB').addEventListener('input',e=>{ if(!shS)return; if(e.target.id==='shIn')shType(e.target); if(e.target.id==='shNm')shS.nm=e.target.value });
 $('shB').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('input')){e.preventDefault(); $('shDone').click()}});
 $('shB').addEventListener('click',e=>{ const s=shS; let b; if(!s||s.busy)return;
+  if(b=e.target.closest('[data-shr]')){ const r=b.dataset.shr; if(r==='*')s.roles=true; else s.role=s.role===r?'':r; if($('shNm'))s.nm=$('shNm').value; s.err=''; return shDraw() }
   if(b=e.target.closest('[data-shp]')){const id=b.dataset.shp; return arm(b,'Remove',()=>shDo(async s=>{await shApi('DELETE',shPath('/people/'+encodeURIComponent(id))); await shGet(s); toast('Removed. The job goes from their app')}))}
   if(b=e.target.closest('[data-shi]')){const id=b.dataset.shi; return shDo(async s=>{await shApi('DELETE',shPath('/invites/'+encodeURIComponent(id))); await shGet(s); toast('Invite canceled')})}
   if(!(b=e.target.closest('[data-sh]')))return; const a=b.dataset.sh;
-  if(a==='again')shLoad(); if(a==='invite')shMake();
+  if(a==='again')shLoad(); if(a==='invite')shMake(); if(a==='name'){s.m='name'; s.next='name'; s.nm=s.me.name||''; s.err=''; shDraw()}
   if(a==='copy')copyOut(b,shText(),'Invite copied. Paste it into a text');
   if(a==='send')navigator.share({text:shText()}).catch(()=>{});
   if(a==='leave')arm(b,'Leave this job',()=>shDo(async s=>{ const id=s.id; await shApi('DELETE',shPath('/people/'+encodeURIComponent(s.me.personId))); if(shTry())return toast('Preview: your job is still here'); closeSh(); shGone(id); toast('You left the job') }));
@@ -6447,7 +6463,7 @@ $('shB').addEventListener('click',e=>{ const s=shS; let b; if(!s||s.busy)return;
   if(a==='as'&&shTry()){shP.as=shP.as==='owner'?'member':'owner'; shLoad()} });
 $('shDone').onclick=()=>{ const s=shS; if(!s)return; if(s.busy&&(s.m==='join'||s.m==='name'))return; blurAll();
   if(s.m==='join')return shAccept(); if(s.m==='code'){s.m='share'; s.v=null; shDraw(); return shLoad()}
-  if(s.m==='name'){ const n=(s.nm===undefined?$('shNm').value:s.nm).trim(); if(!n){s.err='Type your name first.'; return shDraw()} return shDo(async s=>{s.me=await shApi('PUT','/me',{name:n}); if(!s.me||!s.me.name)s.me={...(s.me||{}),name:n}; s.m=s.next==='join'?'join':'share'}).then(()=>{if(shS===s&&!s.err)s.next==='join'?shAccept():shMake()}) }
+  if(s.m==='name'){ const n=(s.nm===undefined?$('shNm').value:s.nm).trim(); if(!n){s.err='Type your name first.'; return shDraw()} if(s.role)store.set('gt.role',s.role); if(shIsCode(n)){s.nm=''; s.err='That’s the code, and it’s already in. Type your own name here.'; return shDraw()} return shDo(async s=>{s.me=await shApi('PUT','/me',{name:n}); if(!s.me||!s.me.name)s.me={...(s.me||{}),name:n}; if(s.next!=='join')shSetRole(s.id,s.me.personId,s.role); s.m=s.next==='join'?'join':'share'}).then(()=>{if(shS===s&&!s.err)s.next==='join'?shAccept():s.next==='name'?(toast('Saved'),shLoad()):shMake()}) }
   closeSh() };
 /* Share and Join sit at the top of the home screen, where Export and Import were; those two move into the project menu. While sharing is hidden (the website, for now) they stay put.
    Once people are on a job, Share says how many (not in the preview: no one really is) */
@@ -8546,7 +8562,7 @@ const syKinds=()=>[
   {k:'billing',f:'list',ts:IVTS,get:()=>ivMe,put:v=>{ivMe=v; ivPayFix(); store.set(IVKEY,JSON.stringify(v))}},
   {k:'game',f:'g',ts:GTS,get:()=>G,put:v=>{G=gameFix(v); store.set(GKEY,JSON.stringify(G)); paintCoins()}}];
 /* busy = you're typing, a sheet is open, something is being dragged or an Undo is showing: changes from another device wait until you're done */
-const syBusy=()=>{const a=document.activeElement, b=[...document.body.classList].filter(c=>c!=='acct');
+const syBusy=()=>{const a=document.activeElement, b=[...document.body.classList].filter(c=>c!=='acct'&&!(c==='shsh'&&window.GT_ACCT&&shS&&/^(share|code)$/.test(shS.m)));   /* nothing is being typed on the Share screen: it may change under your eyes */
   return !!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.type!=='file'&&!a.closest('#acctSheet'))||b.length>0||gUndo.classList.contains('on')||amUndo.classList.contains('on')||reord.on||!$('rip').hidden||!$('pView').hidden||jpBusy>0||plBusy()};
 const sySay=s=>{window.GT_SYNC=s; try{dispatchEvent(new Event('gtsync'))}catch(e){}};
 const syPath=()=>'data/users/'+UID;
@@ -8591,7 +8607,7 @@ async function syProj(id,s,cx){
   if(b&&'invs' in b){b={...b}; delete b.invs}
   /* the new server says plainly why a job is gone, and remembers it: a deleted job's id can't be used again */
   if(s.gone){ if(!L){delete SY.p[id]; return} if(syBusy()){cx.defer=true; return}
-    if(b&&(s.gone==='no_access'||(SY.r||{})[id]==='member'||syEq(syNorm(L),b))){ if(s.gone==='no_access'||(SY.r||{})[id]==='member'){ivFreeze(L); invKeep(); cx.out=L.name} projects=projects.filter(p=>p!==L); delete SY.p[id]; cx.changed=true; return}
+    if(b&&(s.gone==='no_access'||(SY.r||{})[id]==='member'||syEq(syNorm(L),b))){ if(s.gone==='no_access'||(SY.r||{})[id]==='member'){ivFreeze(L); invKeep(); phGone(phIds(L)); cx.out=L.name} projects=projects.filter(p=>p!==L); delete SY.p[id]; cx.changed=true; return}
     jobReId(L,L.id,syNewId(),true); saveGame(); delete SY.p[id]; cx.changed=cx.again=true; return }   /* changed here since, or back from a backup: it stays, as a new job */
   const r=d&&d.p?syNorm(d.p):null, l=L?syNorm(L):null;
   const take=n=>{ if(syBusy()){cx.defer=true; return false} const q=syOut(n,L); q.mt=+d.ts||0;
@@ -8615,6 +8631,7 @@ function syPersist(){store.set(SKEY,JSON.stringify(SY))}
 function syApplied(cx){ migElectric(); if(!projects.length)projects.push({id:syNewId(),name:'Untitled Shoot',date:'Today',cats:['gl']});
   if(!projects.some(p=>p.id===cur)){cur=projects[0].id; cx.cur=true} if(shArrived())cx.cur=false; if(cx.cur&&shAny(cur))cx.cur=false;   /* on a shared job changes come in all day: no message each time */ gearNeed();
   store.set(KEY,JSON.stringify(projects)); store.set(CUR,cur); render(); const v=Object.keys(VIEWS).find(k=>!VIEWS[k].hidden); if(v&&v!=='home'&&v!=='about')show(v);
+  if(shS&&shS.id&&window.GT_ACCT){ if(!projects.some(p=>p.id===shS.id))closeSh(); else if(shS.m==='share'&&shS.people&&!shS.busy&&!$('shB').querySelector('.armed'))shDraw() }
   if(cx.two)toast('Two versions found, both kept: look for “'+cx.two+'”',6000); else if(cx.out)toast('You’re no longer on “'+cx.out+'”',6000); else if(cx.cur&&!cx.first)toast('Updated from your other device') }
 function cloudSoon(){ if(!CLOUD)return; clearTimeout(cloudT); cloudT=setTimeout(()=>{cloudT=0; cloudSync()},2500) }
 async function cloudSync(full){
@@ -8662,8 +8679,17 @@ async function cloudSync(full){
    One cloud document per photo, data/users/<id>/app/photos/<photo id>. A photo never changes: a new picture gets a new id. They travel
    on their own, after everything else, so a slow upload never holds up a project. SY.ph = photos known to be in the cloud; SY.pg = when one
    stopped being used by any project: a week later it's deleted, so Undo and a device that was offline can still have it back. */
-var phOn=false, phMore=null, phLeft=0, phUp=false, phT=0, phFail=0; const phTried=new Map();
-const phCloud=()=>!!(window.GT_WEB&&!window.GT_V1&&CLOUD&&UID),   /* the new server takes photos later (its milestone 4) */ PH_KEEP=7*864e5;
+var phOn=false, phMore=null, phLeft=0, phUp=false, phT=0, phFail=0; const phTried=new Map(), phBad=new Set();
+const phCloud=()=>!!(window.GT_WEB&&CLOUD&&UID), PH_KEEP=7*864e5;
+/* on the new server a photo belongs to its job, and everyone on the job can load it: CLOUD.photo in web-src/shim.js. SY.ph and SY.pg go by "job/photo" there.
+   Its id there is worked out from the job and the photo, so every device gets the same one. A job can arrive before its photos do: missing ones are asked for again, less and less often */
+const phMiss=new Map(), phSrv=async(m,job,id,d)=>CLOUD.photo(m,job,isUU(id)?id:await jobUU('photo:'+id,job),d);
+const phSlots=()=>!CLOUD.photo?[...phUsed()].map(id=>[id,id]):projects.filter(p=>SY.p[p.id]).flatMap(p=>[...new Set(phIds(p))].map(id=>[p.id+'/'+id,id,p.id]));
+const phDue=k=>Date.now()-(phTried.get(k)||0)>=Math.min(600000,2500*Math.pow(2,phMiss.get(k)||0)), phFresh=()=>{phMiss.clear(); phTried.clear()};
+const phSize=d=>new Promise(r=>{const i=new Image(); i.onload=()=>r({d,w:i.naturalWidth,h:i.naturalHeight}); i.onerror=()=>r(null); i.src=d});
+async function phLoad(id,job){ if(!job){const s=await syGet(phRef(id)); return s.exists&&s.data()} try{return await phSize(await phSrv('GET',job,id))}catch(e){if(/^(not_found|no_access|deleted)$/.test(e&&e.code))return null; throw e} }
+async function phDrop(k){ const [job,id]=k.split('/'); if(!id)return CLOUD.runTransaction(async tx=>{tx.delete(phRef(k))});
+  if(projects.some(p=>p.id===job))try{await phSrv('DELETE',job,id)}catch(e){if(!/^(not_found|no_access|deleted)$/.test(e&&e.code))throw e} }
 const phRef=id=>CLOUD.doc(syPath()+'/app').collection('photos').doc(id);
 const phOk=v=>!!v&&typeof v.d==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(v.d)&&v.w>0&&v.h>0;
 const phUsed=()=>new Set([...projects.flatMap(phIds),...PLOT.photos()]);   /* PLOT's Undo can still bring one back */
@@ -8673,31 +8699,33 @@ async function phSync(full){
   let net=false, sent=false, got=false; const send=[], need=[];
   const isNet=e=>navigator.onLine===false||/unavailable|offline|deadline|revoked|exhausted/i.test((e&&e.code)+' '+(e&&e.message));
   try{
-    for(const id of phUsed()){ delete SY.pg[id];
-      if(await phHas(id)){if(!SY.ph[id])send.push(id)} else if(full||Date.now()-(phTried.get(id)||0)>600000)need.push(id) }
+    for(const [k,id,job] of phSlots()){ delete SY.pg[k];
+      if(await phHas(id)){if(!SY.ph[k]&&!phBad.has(k))send.push([k,id,job])} else if(job?phDue(k):full||Date.now()-(phTried.get(k)||0)>600000)need.push([k,id,job]) }
     phLeft=send.length; if(phLeft)sySay('wait');
-    for(const id of send){ const v=await phGet(id); if(!v||!phUsed().has(id)){phLeft--; continue}   /* removed while waiting */
-      try{ if(await syWrite(phRef(id),'',{d:v.d,w:v.w,h:v.h,ts:Date.now(),dev:SY.dev},{}))sent=true; SY.ph[id]=1; phLeft-- }
-      catch(e){ if(isNet(e)){net=true; break} if(!syTold.has(id)){syTold.add(id); console.error('photo',id,e); toast('Couldn’t back up a photo: use Export to keep a copy',6000)} } }
-    if(!net)for(const id of need){
-      try{ const s=await syGet(phRef(id)), d=s.exists&&s.data(); phTried.set(id,Date.now()); if(!phOk(d))continue;
-        await phPut(id,{d:d.d,w:d.w,h:d.h}); SY.ph[id]=1; got=true; if(ldCur&&ldCur.ph===id)ldPaint(); ntFill(id) }
+    for(const [k,id,job] of send){ const v=await phGet(id); if(!v||!phSlots().some(x=>x[0]===k)){phLeft--; continue}   /* removed while waiting */
+      try{ if(job)await phSrv('PUT',job,id,v.d); else if(await syWrite(phRef(id),'',{d:v.d,w:v.w,h:v.h,ts:Date.now(),dev:SY.dev},{}))sent=true; SY.ph[k]=1; phLeft-- }
+      catch(e){ if(isNet(e)||(job&&e.code==='not_found')){net=true; break} if(job){phLeft--; if(/^(no_access|deleted)$/.test(e.code))continue; phBad.add(k)}
+        if(!syTold.has(id)){syTold.add(id); console.error('photo',id,e); toast('Couldn’t back up a photo: use Export to keep a copy',6000)} } }
+    if(!net)for(const [k,id,job] of need){
+      try{ const d=await phLoad(id,job); phTried.set(k,Date.now()); if(!phOk(d)){if(job)phMiss.set(k,(phMiss.get(k)||0)+1); continue} phMiss.delete(k);
+        await phPut(id,{d:d.d,w:d.w,h:d.h}); SY.ph[k]=1; got=true; if(ldCur&&ldCur.ph===id)ldPaint(); ntFill(id) }
       catch(e){ if(isNet(e)){net=true; break} } }
-    if(!net&&!syWait){ const used=phUsed();
-      for(const id of Object.keys(SY.ph)){ if(used.has(id))continue; if(!SY.pg[id]){SY.pg[id]=Date.now(); continue}
-        if(Date.now()-SY.pg[id]<PH_KEEP)continue;
-        try{await CLOUD.runTransaction(async tx=>{tx.delete(phRef(id))}); await phDel(id); delete SY.ph[id]; delete SY.pg[id]}catch(e){break} } }
+    if(!net&&!syWait){ const ids=phUsed(), used=new Set(phSlots().map(x=>x[0])), undo=new Set(PLOT.photos());
+      for(const k of Object.keys(SY.ph)){ const id=k.split('/').pop(); if(used.has(k)||undo.has(id))continue; if(k!==id&&!projects.some(p=>k.startsWith(p.id+'/'))){delete SY.ph[k]; delete SY.pg[k]; continue}   /* that job is gone from here: its photos aren't this device's to delete */
+        if(!SY.pg[k]){SY.pg[k]=Date.now(); continue} if(Date.now()-SY.pg[k]<PH_KEEP)continue;
+        try{await phDrop(k); if(!ids.has(id))await phDel(id); delete SY.ph[k]; delete SY.pg[k]}catch(e){break} } }
   }catch(e){console.error('photos',e)}
   syPersist(); phOn=false;
   if(got&&!$('exp').hidden&&xMode==='ld'&&!$('xq').value.trim()&&!syBusy())renderLD();
   if(!syFails&&!syOn)sySay(phLeft?'wait':'ok');
   if(net){phFail++; phT=setTimeout(()=>phSync(true),Math.min(300000,6000*Math.pow(2,phFail-1)))} else phFail=0;
   if(sent){phUp=true; cloudSync()}   /* tells the other devices the photos are there now */
+  if(!net&&phMiss.size){ const w=phSlots().filter(x=>phMiss.has(x[0])).map(([k])=>phMiss.get(k)>9?1/0:(phTried.get(k)||0)+2500*Math.pow(2,phMiss.get(k))-Date.now()), m=Math.min(...w); if(m<1/0)phT=setTimeout(()=>phSync(true),Math.max(500,m+50)) }
   if(phMore){const m=phMore; phMore=null; if(!net)phSync(m.full)}
 }
 /* back on screen or back in signal: catch up; leaving the app: send what's waiting */
-document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible'){syFails=0; cloudSync()} else if(cloudT){clearTimeout(cloudT); cloudT=0; cloudSync()} });
-addEventListener('online',()=>{syFails=0; cloudSync()});
+document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible'){syFails=0; phFresh(); cloudSync()} else if(cloudT){clearTimeout(cloudT); cloudT=0; cloudSync()} });
+addEventListener('online',()=>{syFails=0; phFresh(); cloudSync()});
 (async()=>{
   try{
     if(!(window.claude&&claude.use))return;
