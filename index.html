@@ -1448,6 +1448,7 @@
   #acctSheet [hidden]{display:none!important} #vIn .amsg:empty{display:none} #vNum{text-align:center;font-size:24px!important;font-weight:700;letter-spacing:.22em} #vNum::placeholder{font-size:17px;font-weight:400;letter-spacing:0}
   #acctSheet .abtn{height:54px;border-radius:999px;font-size:16px;font-weight:700;background:var(--panel);border:1.5px solid var(--line)}
   #acctSheet .abtn.go{background:var(--grad);border:0;color:#fff}
+  #acctSheet .abtn.dl{background:rgba(255,77,77,.14);border-color:#ff4d4d;color:#ff8f8f} #acctSheet .abtn.dl.armed{background:#ff4d4d;color:#fff} #vDel h3{margin:0;font-size:20px;font-weight:700} #dWhat p{margin:0 0 10px} #dWhat .dw{color:#ff8f8f;font-weight:700} #dNum{text-align:center;font-size:24px!important;font-weight:700;letter-spacing:.22em} #dNum::placeholder{font-size:17px;font-weight:400;letter-spacing:0}
   #acctSheet .abtn:disabled{opacity:.55}
   #acctSheet .arow2{display:flex;gap:10px} #acctSheet .arow2 .abtn{flex:1}
   #acctSheet .alink{align-self:center;font-size:14px;color:var(--muted);text-decoration:underline;padding:6px}
@@ -1534,7 +1535,7 @@ if(window.GT_V1)(function(){
 
   /* ---- the sign-in sheet ---- */
   const say=(t,ok)=>{const m=$('aMsg'); if(m){m.textContent=t||''; m.classList.toggle('ok',!!ok)}}, step=n=>{$('vMail').hidden=n!==1; $('vCode').hidden=n!==2; where()};
-  const where=()=>{const m=$('aMsg'), a=$('acctOut').hidden?$('aDone'):$('vCode').hidden?$('vSend'):$('vGo'); if(m&&m.nextElementSibling!==a)a.before(m)};   /* the message sits right under the box it's about, above the keyboard */
+  const where=()=>{const m=$('aMsg'), a=!$('vDel').hidden?$('dGo'):$('acctOut').hidden?$('aDone'):$('vCode').hidden?$('vSend'):$('vGo'); if(m&&m.nextElementSibling!==a)a.before(m)};   /* the message sits right under the box it's about, above the keyboard */
   const ERR={bad_request:'That doesn’t look right. Check it and try again.',wrong_code:'That code is wrong or ran out. Check it, or send a new one.',slow_down:'Too many tries. Wait a few minutes and try again.',
     unavailable:'No connection. Try again when you have signal.',server:'The server is having trouble, not your signal. Try again later.',no_room:'This device is full, so the jobs already on it can’t be put aside safely. Use Export first, then try again.'};
   function paint(){ const b=$('acctBtn'), t=$('acctTxt'); if(!b)return; const on=!!me&&!db.out, s=window.GT_SYNC;
@@ -1551,11 +1552,30 @@ if(window.GT_V1)(function(){
     $('fbIn').remove(); $('vIn').hidden=false; document.querySelectorAll('.fbT').forEach(e=>e.remove()); document.querySelectorAll('.vT').forEach(e=>{e.hidden=false}); paint();
     const mail=()=>$('vEmail').value.trim(), send=()=>run(async()=>{ if(!/^\S+@\S+\.\S+$/.test(mail()))return say('Type your email first.'); await api('POST','/auth/email/start',{email:mail()}); $('vTo').textContent=mail(); $('vNum').value=''; step(2); say('Code sent. It works for 10 minutes.',true); $('vNum').focus() });
     const go=()=>run(async()=>{ const code=$('vNum').value.replace(/\D/g,''); if(code.length!==6)return say('The code is 6 digits.'); await api('POST','/auth/email/verify',{email:mail(),code}); await adopt(await api('GET','/me')); step(1); close(); if(window.GT_SWAP)return; if(typeof toast==='function')toast('Signed in'); dispatchEvent(new Event('gtin')) });
-    $('acctBtn').onclick=()=>{say(''); paint(); if(me&&!$('vEmail').value)$('vEmail').value=me.email||''; document.body.classList.add('acct')}; $('aDone').onclick=close; $('scrim').addEventListener('click',close);
+    $('acctBtn').onclick=()=>{say(''); delStep(0); paint(); if(me&&!$('vEmail').value)$('vEmail').value=me.email||''; document.body.classList.add('acct')}; $('aDone').onclick=close; $('scrim').addEventListener('click',close);
     if(typeof swipeClose==='function')swipeClose($('acctSheet'),'.sbody',close);
     $('vSend').onclick=send; $('vAgain').onclick=send; $('vGo').onclick=go; $('vBack').onclick=()=>{say(''); step(1)};
     $('vEmail').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault(); send()}}); $('vNum').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault(); go()}});
     $('vNum').addEventListener('input',()=>{if($('vNum').value.replace(/\D/g,'').length===6)go()});
+    /* deleting the account. What it takes with it is looked up first, so the warning names the jobs other people would lose. The server wants a sign-in from the
+       last 10 minutes: if it's older, a code goes to the same email. This device keeps a copy of your own jobs, like signing out does, and forgets whose they were,
+       so a new account can take them along. Jobs you were invited to go */
+    let dl=0, dT=0; const E=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]), few=L=>L.length>5?L.slice(0,4).join(', ')+' and '+(L.length-4)+' more':L.length>1?L.slice(0,-1).join(', ')+' and '+L[L.length-1]:L[0]||'';
+    const calm=()=>{clearTimeout(dT); $('dGo').classList.remove('armed'); $('dGo').textContent='Delete my account'};
+    function delStep(n){ dl=n; calm(); $('aOut').parentNode.hidden=n>0; $('vDel').hidden=!n; $('aDone').hidden=n>0; $('dGo').hidden=n===1; $('dNum').hidden=n!==3; $('dNum').value=''; where() }
+    async function delAsk(){ delStep(1); $('dWhat').innerHTML='<p>Checking your jobs…</p>'; const V=[...(await db.versions())].filter(([k])=>k.startsWith('job/')).map(([k,v])=>[k.slice(4),v.role]), nm=id=>'“'+E((projects.find(p=>p.id===id)||{}).name||'a job')+'”', own=V.filter(v=>v[1]==='owner'), sh=[], who=new Set();
+      for(let i=0;i<own.length;i+=4)await Promise.all(own.slice(i,i+4).map(async([id])=>{const P=(await api('GET','/jobs/'+id+'/people')).people.filter(p=>p.role!=='owner'); if(P.length){sh.push(nm(id)); P.forEach(p=>who.add(p.name||'someone'))}}));
+      const off=V.filter(v=>v[1]!=='owner').map(([id])=>nm(id)); if(dl!==1)return;
+      $('dWhat').innerHTML='<p>Everything you’ve backed up is deleted for good: '+(own.length?own.length+(own.length===1?' job':' jobs')+' with photos, ':'')+'your invoices, rolodex, catalogs and coins. No one can bring it back.</p>'
+        +(sh.length?'<p class="dw">'+few(sh)+(sh.length>1?' are':' is')+' shared. '+(sh.length>1?'They disappear':'It disappears')+' for '+few([...who].map(E))+' too.</p>':'')+(off.length?'<p>You’re also taken off '+few(off)+'.</p>':'')+'<p>Your own jobs, invoices and rolodex stay on this device, but they’re no longer backed up.</p>'; delStep(2) }
+    async function delNow(){ window.GT_SWAP=true;   /* nothing syncs from here on */
+      try{ await api('DELETE','/me') }catch(e){ window.GT_SWAP=false; if(e.code!=='fresh_sign_in_needed')throw e;
+        await api('POST','/auth/email/start',{email:me.email}); delStep(3); say('To make sure it’s you, type the code we sent to '+me.email+'.',true); $('dNum').focus(); return }
+      if(es)es.close(); try{await shOut()}catch(e){console.error(e)} ['gt.me','gt.owner','gt.sync','gt.shared','gt.role'].forEach(k=>LS.removeItem(k)); LS.setItem('gt.bye','1'); reload() }
+    const delGo=()=>run(async()=>{ if(dl===3){const code=$('dNum').value.replace(/\D/g,''); if(code.length!==6)return say('The code is 6 digits.'); await api('POST','/auth/email/verify',{email:me.email,code})} await delNow() });
+    $('aDel').onclick=()=>run(async()=>{try{await delAsk()}catch(e){delStep(0); throw e}}); $('dNo').onclick=()=>{say(''); delStep(0)};
+    $('dGo').onclick=()=>{ if(busy)return; if($('dGo').classList.contains('armed')){calm(); return delGo()} $('dGo').classList.add('armed'); $('dGo').textContent='Tap again: deletes it for good'; clearTimeout(dT); dT=setTimeout(calm,4000) };
+    if(LS.getItem('gt.bye')){LS.removeItem('gt.bye'); setTimeout(()=>{if(typeof toast==='function')toast('Your account is deleted. Your own jobs are still on this device',6000)},400)}
     $('aOut').onclick=()=>run(async()=>{ try{await api('POST','/auth/signout')}catch(e){if(!db.out)throw e} LS.removeItem('gt.me'); reload() });
   });
 })();
@@ -1917,6 +1937,15 @@ if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('
         <p>Backing up as <b id="aWho"></b>. Your projects, rolodex, catalogs<span class="fbT"> and photos</span><span class="vT" hidden>, invoices and photos</span> save to your private cloud space as you work, and changes show up on your other devices.</p>
         <button type="button" class="abtn" id="aOut">Sign out</button>
         <p style="font-size:13px">Signing out keeps this phone's copy.</p>
+        <button type="button" class="alink vT" id="aDel" hidden>Delete account</button>
+      </div>
+      <!-- deleting the account (the new server only: shim.js) -->
+      <div class="acol" id="vDel" hidden>
+        <h3>Delete your account?</h3>
+        <div id="dWhat"></div>
+        <input id="dNum" type="text" placeholder="6-digit code" autocomplete="one-time-code" inputmode="numeric" maxlength="7" enterkeyhint="go" aria-label="6-digit code" hidden>
+        <button type="button" class="abtn dl" id="dGo">Delete my account</button>
+        <button type="button" class="abtn" id="dNo">Keep my account</button>
       </div>
     </div>
     <div class="amsg" id="aMsg"></div>
@@ -6444,6 +6473,11 @@ document.addEventListener('touchstart',e=>{ const t=e.target; if(t.closest&&t.cl
 document.addEventListener('submit',e=>{ if(e.target.closest(RO_PG)&&roNow()){e.stopPropagation(); e.preventDefault()} },true);
 /* the job you just joined has arrived: open it. The empty starter project steps aside */
 function shArrived(){ const p=shWant&&projects.find(p=>p.id===shWant); if(!p)return false; shWant=null; const r=store.get('gt.role')||''; if(shMeId&&r&&!syView(p.id)&&!(p.who||{})[shMeId]){p.who={...p.who,[shMeId]:r}; p.mt=Date.now(); cloudSoon()} const o=projects.find(x=>x!==p); if(projects.length===2&&shMine(o.id)&&syBlankP(o))projects=[p]; cur=p.id; toast('You’re on “'+p.name+'”',5000); return true }
+/* your account is being deleted (web-src/shim.js): the jobs you were invited to go from this device, with their photos. Yours stay */
+async function shOut(){ const out=projects.filter(p=>!shMine(p.id)); if(!out.length)return; const sw=window.GT_SWAP; window.GT_SWAP=false;   /* store.set saves nothing during a swap; nothing here waits until it's back on, so no sync can start */
+  out.forEach(ivFreeze); invKeep(); const ids=new Set(out.flatMap(p=>[...phIds(p),...(JP[p.id]||[])]));
+  projects=projects.filter(p=>!out.includes(p)); if(!projects.length)projects.push({id:syNewId(),name:'Untitled Shoot',date:'Today',cats:['gl']}); if(!projects.some(p=>p.id===cur))cur=projects[0].id;
+  const u=phUsed(); store.set(KEY,JSON.stringify(projects)); store.set(CUR,cur); out.forEach(p=>jpSet(p.id,[])); window.GT_SWAP=sw; for(const id of ids)if(!u.has(id))await phDel(id) }
 /* every request goes through here: one at a time, and an answer that comes back after the screen moved on is dropped */
 async function shDo(fn,own){ const s=shS; if(!s||s.busy)return; s.busy=true; s.err=''; shDraw(); try{await fn(s)}catch(e){ if(e&&e.error==='not_signed_in'&&window.GT_ACCT){s.busy=false; GT_ACCT.lost(); if(shS===s)shSign(s.m==='join'||s.next==='join'?{m:'join',c:shClean(s.code)}:{m:'share'}); return} s.err=shErr(e,own)} s.busy=false; if(shS===s)shDraw() }
 const shGet=async s=>{ const id='/jobs/'+encodeURIComponent(s.id); s.me=await shApi('GET','/me'); s.people=(await shApi('GET',id+'/people')).people||[]; s.mine=(s.people.find(p=>p.personId===s.me.personId)||{}).role; s.own=s.mine==='owner'; s.inv=s.own?(await shApi('GET',id+'/invites')).invites||[]:[];
