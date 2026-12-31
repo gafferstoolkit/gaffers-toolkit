@@ -13338,7 +13338,9 @@ function td(){const p=P(); if(!p.time||!Array.isArray(p.time.days))p.time={days:
 const TNEW={d6:'1.5',d7:'2'};
 const hm=s=>{const m=/^(\d{1,2}):(\d{2})/.exec(s||'');return m?(+m[1])*60+(+m[2]):null};
 function fmtT(s){const v=hm(s); if(v==null)return ''; let h=Math.floor(v/60); const m=v%60, ap=h<12?'AM':'PM'; h=h%12||12; return h+':'+String(m).padStart(2,'0')+' '+ap}
-const h1=m=>(Math.round(m/6)/10).toFixed(1);   /* minutes -> hours in tenths, like a timecard */
+const h1=m=>m%15===0&&m%6?(m/60).toFixed(2):(Math.round(m/6)/10).toFixed(1);   /* minutes -> hours in tenths, like a timecard. Quarter hours stay 16.25 */
+/* a day's hours round UP (user, Dec 31, 2026): 10 hours and 1 minute is 10.1, on screen and in the pay. A job that rounds to the quarter hour goes up to the next quarter */
+const hUnit=R=>String(R.rnd)==='15'?15:6, hUp=(m,R)=>Math.ceil(m/hUnit(R))*hUnit(R), hDown=m=>h1(m%15?Math.floor(m/6)*6:m);   /* hDown: turnaround, so 9 hours 58 never reads as 10 */
 const nowHM=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
 const tLab=k=>(TF.find(x=>x[0]===k)||['',''])[1];
 /* the day's times as minutes that only go forward (past midnight = over 1440) */
@@ -13351,7 +13353,7 @@ function calcDay(d,R,x){
   const meals=[[abs.m1o,abs.m1i],[abs.m2o,abs.m2i]].filter(x=>x[0]!=null&&x[1]!=null);
   const mealMin=meals.reduce((s,x)=>s+x[1]-x[0],0);
   if(abs.wrap==null)return {state:'open',abs,mealMin};
-  const worked=Math.max(0,abs.wrap-abs.call-mealMin);
+  const worked=hUp(Math.max(0,abs.wrap-abs.call-mealMin),R);
   const {st,ot,dt}=tSplit(worked,R,x);
   /* meal penalties, two ways (R.mpMode):
      union     — each started half hour worked past the limit without a meal (not in the pay estimate)
@@ -13565,9 +13567,9 @@ function stampState(){
   if(d&&d.call){ if(d.wrap)next=null; else if(!d.m1o)next='m1o'; else if(!d.m1i)next='m1i'; else if(d.m2o&&!d.m2i)next='m2i'; else next='wrap' }
   return {d,next};
 }
-/* rules.rnd: stamped times go to the nearest tenth (6 minutes) or quarter hour. Only the Stamp button: typed times are never touched */
+/* rules.rnd: stamped times go to the nearest tenth (6 minutes) or quarter hour, and a wrap goes up to the next one. Only the Stamp button: typed times are never touched */
 const rndOf=R=>({6:6,15:15})[R.rnd]||0;
-function stampHM(d,k){ const now=hm(nowHM()), r=rndOf(td().rules); let v=r?Math.round(now/r)*r:now;
+function stampHM(d,k){ const now=hm(nowHM()), r=rndOf(td().rules); let v=r?Math[k==='wrap'?'ceil':'round'](now/r)*r:now;
   if(k==='call'&&v>=1440)v-=r;   /* a call just before midnight stays on its own day */
   /* never before the stamp it follows (rounding switched off halfway through a day): that would read as past midnight */
   const last=TF.slice(0,TF.findIndex(x=>x[0]===k)).map(x=>hm(d[x[0]])).filter(x=>x!=null).pop(), back=last==null?0:(last-v+1440)%1440; if(back>0&&back<=15)v=last;
@@ -13590,7 +13592,7 @@ function dayCard(r){
   const span=d.call?fmtT(d.call)+' → '+(d.wrap?fmtT(d.wrap):'…'):'No call time yet';
   const fl=[];
   tCheck(d,c).forEach(w=>fl.push(['see',w[0]])); if(dupDay(d))fl.push(['see','Same date twice']); if(outsideJob(d.date))fl.push(['see','Outside job dates']);
-  if(c.state==='done'&&c.mp)fl.push(['bad','Meal penalty ×'+c.mp]); if(r.short)fl.push(['bad','Short turnaround '+h1(r.turn)+' hrs']);
+  if(c.state==='done'&&c.mp)fl.push(['bad','Meal penalty ×'+c.mp]); if(r.short)fl.push(['bad','Short turnaround '+hDown(r.turn)+' hrs']);
   if(c.x)fl.push([c.x==='7b'?'dt':'ot',xTxt(c.x)]);
   {const o=ownOn(d); if(o.length)fl.push(['ot','Own hours: '+crewLine(o,3)])}
   if(c.state==='done'){ if(c.ot)fl.push(['ot',h1(c.ot)+' at 1.5x']); if(c.dt)fl.push(['dt',h1(c.dt)+' at 2x']) }
@@ -13776,7 +13778,7 @@ function paintWho(){
   if(c.state==='done'){h=calcTxt(c); if(c.mp)h+=`<br><span class="warn">Meal penalties: ${c.mp} · ${isUnionMP(R)?'union':'non-union'}</span>`; if(day)h+=`<br>Pay $${money(payAt(c,R,day,g))} at ${terms(day,g)}`}
   else h=c.state==='open'?'On the clock since '+fmtT(o.call):'Set a call time';
   tCheck(o,c).forEach(t=>{h+=`<br><span class="warn see">${esc(t[1])}</span>`});
-  if(r&&r.short)h+=`<br><span class="warn">Short turnaround: ${h1(r.turn)} hrs</span>`;
+  if(r&&r.short)h+=`<br><span class="warn">Short turnaround: ${hDown(r.turn)} hrs</span>`;
   $('wsCalc').innerHTML=h; $('wsReset').hidden=!ownOf(d,whoId);
 }
 function setWho(k,v){ const d=dayFind(); if(!d||!whoId)return; if(!d.who||typeof d.who!=='object')d.who={}; const w=d.who[whoId]||(d.who[whoId]={}), m=k.slice(0,2), pair=/^m/.test(k)?[m+'o',m+'i']:[k];
@@ -13801,7 +13803,7 @@ function renderCalc(){
   tCheck(d,c).forEach(w=>{h+=(h?'<br>':'')+`<span class="warn see">${esc(w[1])}</span>`});
   if(dupDay(d))h+=(h?'<br>':'')+'<span class="warn see">Another card has this date too, so both count in the hours and pay</span>';
   if(outsideJob(d.date))h+=(h?'<br>':'')+'<span class="warn see">Outside the job dates: crew on for the whole job are paid for it, crew with their own days aren’t</span>';
-  if(row&&row.turn!=null)h+=(h?'<br>':'')+(row.short?`<span class="warn">Short turnaround: ${h1(row.turn)} hrs</span>`:`Turnaround ${h1(row.turn)} hrs`);
+  if(row&&row.turn!=null)h+=(h?'<br>':'')+(row.short?`<span class="warn">Short turnaround: ${hDown(row.turn)} hrs</span>`:`Turnaround ${hDown(row.turn)} hrs`);
   $('tdCalc').innerHTML=h;
 }
 function paintTime(k){
@@ -13850,7 +13852,7 @@ function paintXday(){ const R=td().rules, dt=tNum(R.dt);
   Object.keys(X_DAY).forEach(id=>$(id).querySelectorAll('button').forEach(b=>{const on=String(R[X_DAY[id]]||'')===b.dataset.x; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on)}));
   $('ruD6S').textContent=R.d6?'1.5x from the first hour'+(dt?', 2x after '+dt:''):'Pays like any other day';
   $('ruD7S').textContent=!R.d7?'Pays like any other day':String(R.d7)==='2'?'2x all day':'1.5x for the first 8 hours, 2x after';
-  $('ruRndS').textContent=rndOf(R)?`To the nearest ${rndOf(R)} minutes. Times you type stay as typed`:'The Stamp button saves the exact minute';
+  $('ruRndS').textContent=(rndOf(R)?`To the nearest ${rndOf(R)} minutes, and wrap goes up. Times you type stay as typed`:'The Stamp button saves the exact minute')+`. A day’s hours always round up to the next ${hUnit(R)===15?'quarter':'tenth'}`;
   $('ruMealS').textContent=isUnionMP(R)?'hours, each late half hour is a penalty':'hours, 1 penalty a day if one is late or missed' }
 Object.keys(X_DAY).forEach(id=>{$(id).onclick=e=>{const b=e.target.closest('[data-x]'); if(!b)return; td().rules[X_DAY[id]]=b.dataset.x; save(); paintXday()}});
 const paintRate=()=>{const R=td().rules; paintXday(); $('ruHourly').innerHTML=rateNote(R); gSeg($('ruG'),projG(R)); paintRoles()};
@@ -13892,7 +13894,7 @@ function timeText(){
     let line=(dt?dt.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'}):'No date')+': '+(parts.join(' · ')||'no times');
     if(c.state==='done'){line+=` = ${h1(c.worked)} hrs`; const x=[]; if(c.x)x.push(xTxt(c.x).replace(' · ',' at '));
       if(c.ot)x.push(h1(c.ot)+' at 1.5x'); if(c.dt)x.push(h1(c.dt)+' at 2x'); if(c.mp)x.push('meal penalty ×'+c.mp); if(x.length)line+=' ('+x.join(', ')+')'}
-    if(r.short)line+=` · short turnaround ${h1(r.turn)} hrs`;
+    if(r.short)line+=` · short turnaround ${hDown(r.turn)} hrs`;
     out.push(line); if(d.note)out.push('    Note: '+d.note);
     const cw=crewOnDate(d.date); if(cw.length)out.push('    Crew: '+cw.map(a=>person(a).name).join(', ')); ownOn(d).forEach(a=>out.push('    '+ownTxt(d,a)))});
   const done=rows.filter(r=>r.c.state==='done'), s=k=>done.reduce((a,r)=>a+r.c[k],0);
@@ -13921,7 +13923,7 @@ function timePDF(){
   wrapTxt(sub,9.5,TW,false).forEach(l=>{doc.txt(M,y,l,9.5,false,GREY);y-=12});
   y+=2; doc.box(M,y,TW,1.5,DARK); y-=4; head();
   rows.forEach((r,ri)=>{const d=r.d, c=r.c, ex=[]; if(c.x)ex.push(xTxt(c.x).replace(' · ',' at '));
-    if(r.short)ex.push(`Short turnaround: ${h1(r.turn)} hrs`); if(d.note)ex.push('Note: '+d.note);
+    if(r.short)ex.push(`Short turnaround: ${hDown(r.turn)} hrs`); if(d.note)ex.push('Note: '+d.note);
     {const cw=crewOnDate(d.date); if(cw.length)ex.push('Crew: '+cw.map(a=>person(a).name).join(', ')); ownOn(d).forEach(a=>ex.push(ownTxt(d,a)))}
     const exL=ex.length?wrapTxt(ex.join('   ·   '),8.5,TW-12,false):[];
     if(y-(22+exL.length*11)<BOT){np();head()}
