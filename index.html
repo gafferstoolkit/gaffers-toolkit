@@ -779,6 +779,11 @@
   .rimp button{flex:1 1 0;min-width:0;height:48px;border-radius:999px;background:var(--tint);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;gap:8px;
     font-size:14.5px;font-weight:700;color:var(--lbl-hi);text-shadow:var(--lbl-glow);white-space:nowrap}
   .rimp button:active{background:var(--card)}
+  .irow{display:flex;align-items:center;gap:8px;width:100%;background:var(--card);border-radius:18px;border:1.5px solid transparent;margin-top:8px;padding-right:10px;min-height:62px} .irow.on{border-color:var(--c-patch);background:color-mix(in srgb,var(--c-patch) 10%,var(--card))} .irow.on .chk{background:var(--grad);border-color:transparent}
+  .irow>button{flex:1 1 0;min-width:0;display:flex;align-items:center;gap:12px;text-align:left;padding:9px 0 9px 14px;min-height:60px;color:var(--text)} .irow>button>span:last-child{min-width:0} .irow b{display:block;font-size:17px;font-weight:600;overflow-wrap:anywhere} .irow small{display:block;color:var(--muted);font-size:14px;overflow-wrap:anywhere} .irow small i{font-style:normal;white-space:nowrap}
+  .irow select{--k:var(--muted);appearance:none;-webkit-appearance:none;flex:none;width:106px;height:44px;border-radius:999px;padding:0 8px;font:inherit;font-size:16px;font-weight:700;text-align:center;text-align-last:center;color:var(--k);background:color-mix(in srgb,var(--k) 15%,var(--bg));border:1.5px solid color-mix(in srgb,var(--k) 70%,transparent)} .irow select option{color:#fff;background:#1a1330}
+  .ihd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:4px} .ihd h2{margin:0} .ihd .rsort{margin:0;height:44px} #imT{display:block;width:100%;height:min(300px,34vh);border-radius:18px;border:1.5px solid var(--line);background:var(--card);color:var(--text);font:inherit;font-size:16px;line-height:1.4;padding:14px 16px;outline:none;resize:none;touch-action:pan-y} #imT:focus{border-color:var(--c-crew)} .kbtop #imT{height:max(110px,calc(var(--kbtopH,52vh) - 270px))}
+  .ist{display:flex;gap:14px;align-items:flex-start;margin:0 4px 14px;font-size:16.5px;line-height:1.4} .ist i{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:700;color:#fff;background:var(--grad)} .ist span{padding-top:3px} #cwFoot .big+.big{margin-top:8px}
   .rimp svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
   .rlist{overflow-y:auto;display:flex;flex-direction:column;gap:8px;min-height:0;margin-top:10px;max-height:calc(var(--appH,100vh)*.86 - 410px);-webkit-overflow-scrolling:touch;touch-action:none;overscroll-behavior-y:contain}
   /* typing a search (keyboard up): the buttons below step aside so the results get the room */
@@ -1867,13 +1872,13 @@ if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('
     <button class="rcopyall" id="rCopyAll"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg><span>Copy Current Crew List</span></button>
     <div class="rnew2"><button class="new" id="rNew">+ New crew member</button><button class="new" id="rFrom" data-cwfrom="1" aria-label="Add crew from another job">+ From another job</button></div>
     <div class="rimp">
-      <button type="button" id="rPick" hidden><svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c.8-3.4 3.6-5.5 7-5.5s6.2 2.1 7 5.5"/></svg>Pick contacts</button>
-      <button type="button" id="rVcf"><svg viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5"/><path d="M5 19h14"/></svg><span id="rVcfL">Import contact cards</span></button>
+      <button type="button" id="rVcf"><svg viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5"/><path d="M5 19h14"/></svg><span id="rVcfL">Import contacts</span></button>
     </div>
     <input type="file" id="rVcfIn" accept=".vcf,.vcard,text/vcard,text/x-vcard,text/directory" multiple hidden>
   </div>
   <form class="rform" id="rdxEdit" autocomplete="off">
     <h2 id="rEditTitle">New crew member</h2>
+    <div class="tnote" id="rAfh" hidden>Above the keyboard, tap AutoFill Contact, then Other Contact.<br>Not there? In Settings, open Apps, Safari, AutoFill and turn on Use Contact Info.</div>
     <input id="rName" placeholder="Name" maxlength="60" autocapitalize="words">
     <button type="button" class="rbig" id="rRole"><b></b><small>tap to change role</small></button>
     <input id="rPhone" type="tel" placeholder="Phone" maxlength="30" inputmode="tel">
@@ -8221,7 +8226,7 @@ const cwNew=()=>{const on=new Set(cwPeople(P()).map(x=>x.k)); return cwPeople(CW
 function cwOpen(o){ CW=o; cwDraw(); $('cwBody').scrollTop=0; document.body.classList.add('cwsh'); setTimeout(fitH,60) }
 function closeCw(){ if(!CW)return; blurAll(); document.body.classList.remove('cwsh'); CW=null }
 const cwRow=(at,on,b,s,dis)=>`<button type="button" class="trow${on?' on':''}" ${at}${on==null?'':` aria-pressed="${!!on}"`}${dis?' disabled':''}>${on==null?'':`<span class="chk">${on?CHECK:''}</span>`}<span><b>${esc(b)}</b><small>${esc(s)}</small></span></button>`;
-function cwDraw(){ if(!CW)return; if(CW.m==='msg')return msgDraw(); const foot=$('cwFoot');
+function cwDraw(){ if(!CW)return; if(CW.m==='msg')return msgDraw(); if(CW.m==='imp')return imDraw(); const foot=$('cwFoot');
   if(!CW.src){ foot.hidden=true; $('cwBody').innerHTML='<h2>Crew from another job</h2>'+cwJobs().map(p=>{const n=cwPeople(p).length; return cwRow(`data-cwjob="${esc(String(p.id))}"`,null,p.name,n+(n===1?' person':' people')+(p.start?' · '+fmtRange(p.start,p.end):''))}).join(''); return }
   const L=cwNew(), had=cwPeople(CW.src).length-L.length, n=L.filter(x=>!CW.off.has(x.k)).length, ru=cwRulesOK(CW.src);
   $('cwBody').innerHTML=`<h2>${esc(CW.src.name)}</h2>`+(L.length?`<div class="tnote">Everyone starts on the whole job. Change their days on the calendar after.</div>`:'<div class="tnote">Everyone from this job is already on.</div>')
@@ -8294,7 +8299,7 @@ function msgPaint(){ const N=[...new Set(msgTo().map(x=>x.n))], m=msgText(), foo
     +`<div class="cwtwo"${ph?'':' style="margin-top:0"'}><button type="button" class="big ${ph?'back2':'save'}" data-msc="m"${m?'':no}>Copy message</button><button type="button" class="big back2" data-msc="n"${dis}>Copy ${N.length||''} ${N.length===1?'number':'numbers'}</button></div>`
     +`<div class="bcap" style="margin:8px 0 0">${ph?'Opens Messages filled in. Nothing goes out until you send it':'Paste both into a text message'}</div>` }
 $('crewMsg').onclick=()=>msgOpen('call');
-$('cwBody').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b||!CW)return; const D=b.dataset, st=$('cwBody').scrollTop, flip=(s,k)=>{s.has(k)?s.delete(k):s.add(k)};
+$('cwBody').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b||!CW)return; if(CW.m==='imp')return imTap(b); const D=b.dataset, st=$('cwBody').scrollTop, flip=(s,k)=>{s.has(k)?s.delete(k):s.add(k)};
   if(D.cwjob){ CW.src=projects.find(p=>String(p.id)===D.cwjob)||null; cwDraw(); $('cwBody').scrollTop=0; return }
   if(D.cwp)flip(CW.off,D.cwp); else if(D.cwru)CW.rules=!CW.rules; else if(D.msp)flip(CW.off,D.msp); else if(D.msd)flip(CW.days,D.msd); else if(D.msk){if(D.msk===CW.k)return; blurAll(); CW.k=D.msk; cwDraw(); $('cwBody').scrollTop=0; return} else if(D.msl){const t=locLine(msgLocs()[+D.msl]||{}); CW.M.loc=CW.M.loc===t?'':t} else return;
   cwDraw(); $('cwBody').scrollTop=st });
@@ -8302,7 +8307,7 @@ $('cwBody').addEventListener('input',e=>{ if(!CW||CW.m!=='msg')return; const t=e
   if(t.id==='msLoc'){CW.M.loc=t.value; $('cwBody').querySelectorAll('[data-msl]').forEach(b=>b.classList.toggle('on',locLine(msgLocs()[+b.dataset.msl]||{})===t.value))} else if(t.id==='msNote')CW.M.note[CW.k]=t.value; else if(t.id==='msCall'){CW.M.call[CW.day]=t.value; const s=$('msCallT'); s.textContent=t.value?fmtT(t.value):'Set time'; s.classList.toggle('none',!t.value)} else return; msgPaint() });
 $('cwBody').addEventListener('change',e=>{ if(!CW||e.target.id!=='msDay')return; const v=e.target.value, K=msgDays(); if(!K.includes(v)){ if(v){toast('That day is off, or outside the job'); e.target.value=CW.day} return } CW.day=v; const st=$('cwBody').scrollTop; cwDraw(); $('cwBody').scrollTop=st });
 $('cwBody').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='msLoc'){e.preventDefault();e.target.blur()}});
-$('cwFoot').addEventListener('click',async e=>{ if(!CW)return; if(e.target.closest('#cwAdd'))return cwAdd(); const b=e.target.closest('[data-msc]'); if(!b)return;
+$('cwFoot').addEventListener('click',async e=>{ if(!CW)return; if(CW.m==='imp'){const b=e.target.closest('button'); if(b)imTap(b); return} if(e.target.closest('#cwAdd'))return cwAdd(); const b=e.target.closest('[data-msc]'); if(!b)return;
   const N=[...new Set(msgTo().map(x=>x.n))], n=b.dataset.msc==='n', t=n?N.join(', '):msgText(), done=()=>toast(n?`Copied ${N.length} ${N.length===1?'number':'numbers'}`:'Copied the message');
   if(copySync(t))return done(); try{await navigator.clipboard.writeText(t);return done()}catch(x){} toast('Couldn’t copy here') });
 $('rdxBtn').onclick=openRdx;
@@ -8411,7 +8416,7 @@ function editPerson(id){
   const isNew=id==='new';
   $('rEditTitle').textContent=isNew?'New crew member':'Edit crew member';
   $('rSaveAdd').textContent=isNew?'Save & add to schedule':'Save';
-  $('rSaveOnly').hidden=!isNew; $('rDelBtn').hidden=isNew;
+  $('rSaveOnly').hidden=!isNew; $('rDelBtn').hidden=isNew; {const af=isNew&&imAF(), at=(i,v)=>$(i).setAttribute('autocomplete',af?v:'off'); $('rAfh').hidden=!af; at('rdxEdit','on'); at('rName','name'); at('rPhone','tel'); at('rEmail','email')}
   const d=$('rDelBtn'); d.classList.remove('armed'); d.textContent='Delete from rolodex';
   document.body.classList.add('rdxedit');
 }
@@ -8423,17 +8428,20 @@ function fmtPhone(v){
 }
 /* for numbers already saved: only tidy complete 10-digit ones, leave anything else alone */
 const tidyPhone=v=>{const d=String(v||'').replace(/\D/g,'');return !/^\s*\+/.test(v||'')&&(d.length===10||(d.length===11&&d[0]==='1'))?fmtPhone(v):(v||'')};
-$('rPhone').addEventListener('input',()=>{const el=$('rPhone'),f=fmtPhone(el.value);if(f!==el.value)el.value=f});
-/* ---------- bring people in from the phone's contacts ----------
-   1. contact cards (.vcf) shared or exported from the Contacts app: works everywhere
-   2. the browser's contact picker, where the phone offers it (Android Chrome; Safari only with its feature flag on)
-   New people start as Electric, unless their name or job title says a role ("Mike Gaffer", "Key Grip"). Anyone already
-   in the Rolodex (same name, or same phone number) is skipped. Undo takes the whole batch back out. */
-const RIMP_ROLES=[['Key Grip',/\bkey ?grip\b/i],['Dolly Grip',/\bdolly ?grip\b/i],['ACLT',/\baclt\b/i],['CLT',/\bclt\b/i],['SLT',/\bslt\b/i],['LCP',/\blcp\b/i],
-  ['Gaffer',/\bgaffer\b/i],['BBE',/\bbbe\b/i],['BBG',/\bbbg\b/i],['Grip',/\bgrip\b/i],['Electric',/\belectric(ian)?\b/i],['Swing',/\bswing\b/i]];
+$('rPhone').addEventListener('input',()=>{const el=$('rPhone'),f=/^\s*\+1(\D*\d){10}\s*$/.test(el.value)?rimpPhone(el.value):fmtPhone(el.value);if(f!==el.value)el.value=f});
+/* ---------- bring people in from the phone's contacts, or from an old crew list ----------
+   One button in the Rolodex, "Import contacts", opens the ways in (a tester, Dec 31, 2026: on an iPhone the old button opened Files, where contacts never are):
+   1. the phone's own contact picker, where the browser has one (Android Chrome; Safari only with a hidden setting on)
+   2. on an iPhone, one person at a time: Safari's AutoFill Contact fills the New crew member form (the name, tel and email boxes are marked for it)
+   3. paste a list: names, roles, numbers and emails out of a crew list, a call sheet, a text or an email (rimpRead)
+   4. a file of contact cards (.vcf); on an iPhone the steps to make one come first
+   Then everybody is shown with a tick and a role before anything is saved. New people start as Electric, unless their line, name or job title says a role.
+   Undo takes the whole batch back out. */
+const RIMP_ROLES=[['Key Grip',/\bkey ?grip\b/i],['Dolly Grip',/\bdolly ?grip\b/i],['ACLT',/\baclt\b|\bassistant chief lighting tech(nician)?\b/i],['CLT',/\bclt\b|\bchief lighting tech(nician)?\b/i],['SLT',/\bslt\b|\bset lighting tech(nician)?s?\b|\blamp ?op(erator)?\b/i],['LCP',/\blcp\b|\blighting (console )?programmer\b|\b(dimmer )?board op(erator)?\b/i],
+  ['Gaffer',/\bgaffer\b/i],['BBG',/\bbbg\b|\b(best ?boy|bb) ?grip\b/i],['BBE',/\bbbe\b|\bbest ?boy( ?(electric(ian)?|lighting))?\b|\bbb ?electric\b/i],['Grip',/\bgrips?\b/i],['Electric',/\belectric(ian|ian?s|s)?\b|\bjuicers?\b|\b(genny|generator) ?op(erator)?\b/i],['Swing',/\bswing\b/i]];
 /* imported numbers always come in as xxx-xxx-xxxx: +1, spaces, dots and brackets are dropped. Numbers that aren't 10 digits (overseas) stay as they were. */
 const rimpPhone=v=>{let d=String(v||'').replace(/\D/g,''); if(d.length===11&&d[0]==='1')d=d.slice(1); return d.length===10?d.slice(0,3)+'-'+d.slice(3,6)+'-'+d.slice(6):String(v||'').trim()};
-const rimpRole=s=>{const m=RIMP_ROLES.find(x=>x[1].test(s||'')); return m?m[0]:'Electric'};
+
 function vcfParse(text){
   const lines=String(text).replace(/\r\n?/g,'\n').replace(/=\n/g,'=\uE000').replace(/\n[ \t]/g,'').replace(/=\uE000/g,'=\n').split('\n');
   const out=[]; let c=null;
@@ -8452,30 +8460,119 @@ function vcfParse(text){
     else if(key==='TEL'){const ph=unq(v,p).replace(/^tel:/i,''); if(ph)c.tel[/CELL|MOBILE|IPHONE|PREF/i.test(p)?'unshift':'push'](ph)}
     else if(key==='EMAIL'){const em=unq(v,p).replace(/^mailto:/i,''); if(em)c.email[/PREF/i.test(p)?'unshift':'push'](em)}
   });
-  return out.map(c=>({name:(c.fn||c.n||c.org||'').replace(/\s+/g,' ').trim(),phone:c.tel[0]||'',email:c.email[0]||'',hint:[c.fn,c.n,c.title,c.org].join(' ')})).filter(x=>x.name);
+  return out.map(c=>({name:(c.fn||c.n||c.org||'').replace(/\s+/g,' ').trim(),phone:c.tel[0]||'',email:c.email[0]||'',hint:[c.fn,c.n,c.title,(m=>m&&m[0]===c.org.trim()?c.org:'')(rimpHit(c.org))].join(' ')})).filter(x=>x.name);   /* the company only counts when it's nothing but a role: "Best Boy", not "Harbor Electric" */
 }
-function rimpAdd(people,how){
-  const digits=s=>String(s||'').replace(/\D/g,'').slice(-10), added=[]; let skip=0;
-  people.forEach(x=>{const nm=x.name.toLowerCase(), d=digits(x.phone);
-    if(rolodex.some(r=>r.name.toLowerCase()===nm||(d.length>=7&&digits(r.phone)===d))){skip++;return}
-    const r={id:'r'+Date.now().toString(36)+Math.floor(Math.random()*46656).toString(36),name:x.name.slice(0,60),role:rimpRole(x.hint||x.name),phone:rimpPhone(x.phone),email:x.email};
-    rolodex.push(r); added.push(r.id)});
-  if(!added.length){toast(people.length?(skip===1?'Already in your Rolodex':'All '+skip+' are already in your Rolodex'):'No contacts found in '+how);return}
-  saveRolodex(); renderRdx();
-  gUndoShow('Added '+added.length+' to the Rolodex'+(skip?' · '+skip+' already there':''),()=>{const g=new Set(added); rolodex=rolodex.filter(r=>!g.has(r.id)); saveRolodex(); renderRdx(); if(!crewEl.hidden)renderCrew()});
-}
-$('rVcf').onclick=()=>{$('rVcfIn').value=''; $('rVcfIn').click()};
-$('rVcfIn').onchange=async()=>{const fs=[...$('rVcfIn').files]; if(!fs.length)return;
-  let all=[]; for(const f of fs){try{all=all.concat(vcfParse(await f.text()))}catch(e){}}
-  if(!all.length){toast('That file has no contact cards in it');return}
-  rimpAdd(all,'that file')};
-/* the phone's own contact picker, only shown where it exists */
-const canPick=!!(navigator.contacts&&navigator.contacts.select);
-$('rPick').hidden=!canPick; if(canPick)$('rVcfL').textContent='Contact cards';
-$('rPick').onclick=async()=>{
-  try{const sel=await navigator.contacts.select(['name','tel','email'],{multiple:true}); if(!sel||!sel.length)return;
-    rimpAdd(sel.map(c=>{const name=((c.name||[])[0]||'').trim(); return {name,phone:(c.tel||[])[0]||'',email:(c.email||[])[0]||'',hint:name}}).filter(x=>x.name),'your selection')}
-  catch(e){toast('Couldn’t open your contacts')}};
+/* the role a line or a card gives away, if any */
+const rimpFind=s=>{const m=RIMP_ROLES.find(x=>x[1].test(s||'')); return m?m[0]:null}, rimpHit=s=>{const m=s&&RIMP_ROLES.find(x=>x[1].test(s)); return m?m[1].exec(s):null};
+/* the reader: people out of pasted text. Works on lines with everything in them, on blocks (name, role, number under each other), on headings (ELECTRIC, then the names) and on two people side by side.
+   Nothing is made up: somebody needs a name with a number, an email or a role next to it (a list of only names works too). What's left over is named under the list */
+const IM_OTHER='director of photography|d\\.?o\\.?p\\.?|d\\.?p\\.?|director|(?:executive |exec |line |field |co-?|assoc(?:iate)? )?producer|u\\.?p\\.?m\\.?|production (?:manager|coordinator|supervisor|designer|assistant|secretary)|(?:key |1st |2nd |3rd |first |second )?(?:a\\.?d\\.?|a\\.?c\\.?|assistant director|assistant camera|camera assistant)|d\\.?i\\.?t\\.?|loader|digital utility|(?:[ab] )?cam(?:era)?(?: op(?:erator)?)?|steadicam(?: op(?:erator)?)?|drone (?:op(?:erator)?|pilot)|(?:sound|audio)(?: mixer| op(?:erator)?)?|mixer|boom(?: op(?:erator)?)?|script(?: supervisor)?|art (?:director|dept|department|pa)|art|set (?:decorator|dresser|dec|pa|designer)|props?(?: master)?|leadman|carpenter|hair(?: ?(?:&|and|\\+) ?makeup)?|make-?up(?: artist)?|h\\.?m\\.?u\\.?|wardrobe(?: stylist)?|(?:food |prop )?stylist|costume(?: designer|r|s)?|medic|locations?(?: manager| scout)?|craft(?:y| services?)?|catering|caterer|teamsters?|driver|transpo(?:rtation)?(?: captain)?|v\\.?t\\.?r\\.?|video(?: playback| village)?|playback|editor|client|agency|talent|(?:key |office |truck |camera )?p\\.?a\\.?|photographer|stunts?(?: coordinator)?|vfx(?: supervisor)?|sfx|intern';
+const IM_OX=new RegExp('^(?:'+IM_OTHER+')$','i'), IM_O1=new RegExp('^('+IM_OTHER+')\\s+(?=\\S+\\s+\\S)','i');
+const IM_STOP=new Set('call sheet crew list lists day days date name names position title role phone number numbers email cell contact contacts department dept location locations address parking hospital nearest weather sunrise sunset lunch breakfast dinner wrap time times notes note set basecamp base camp office production project job shoot page total unit company truck trailer equipment package rental rentals house cart street avenue road schedule the and for with from this please thanks of monday tuesday wednesday thursday friday saturday sunday january february march april may june july august september october november december'.split(' '));
+const IM_PLACE=/\b(hospital|urgent care|parking|base ?camp|location|address|invoices?|weather|rentals?|company)\b/i, imWide=r=>r==='Electric'||r==='Grip';
+const IM_LAB=/^(cell|phone|tel|telephone|mobile|e-?mail|ph|name|position|title|role|dept|department|contact|number|or|and|tbd|tba|n\/a|am|pm|in|out|call|pickup|via|text|\W*|.)$/i, IM_ONE=new Set(['CLT','ACLT','Gaffer','BBE','Key Grip','BBG','LCP']);
+const imTrim=t=>t.replace(/^[\s\-–—*•▪◦·.,;|#>]+|[\s\-–—*•▪◦·,;|#<]+$/g,'').trim();
+function imName(t){ t=imTrim(t.replace(/[“”"]/g,'').replace(/\s+(cell|phone|tel|mobile|ph|Cell|Phone|Tel|Mobile|Ph|[cmpt])\.?$/,'')); if(IM_LAB.test(t))return [];
+  let w=t.split(/\s+/).filter(x=>!/\d/.test(x)); if(!w.length||w.length>5||w.some(x=>!/^\p{L}[\p{L}.'’\-]*$/u.test(x)))return [];
+  let v=w.join(' '); if((v===v.toUpperCase()&&v.length>3)||v===v.toLowerCase())v=v.toLowerCase().replace(/(^|[\s'’\-.])\p{L}/gu,x=>x.toUpperCase()).replace(/\bMc\p{Ll}/gu,x=>'Mc'+x[2].toUpperCase());
+  return [{k:'n',v,w:w.length,stop:w.some(x=>IM_STOP.has(x.toLowerCase().replace(/\W/g,'')))}] }
+function imSeg(t){ t=imTrim(imTrim(t).replace(/^\d{1,3}[.)]\s+/,'').replace(/\$\s?[\d.,]+(\s?\/\s?\w+)?/g,' ')); if(IM_LAB.test(t))return [];
+  const z=t.replace(/^(rigging|rig|pre-?rig|add['’]?l|additional|1st|2nd|3rd|second|day ?player|company|hammer|on-?set)\s+(?=\S)/i,'').replace(/\s+(dept\.?|department|crew|team)$/i,'').trim();
+  if(IM_OX.test(t)||IM_OX.test(z))return [{k:'o',v:t}]; if(/^(set )?lighting$/i.test(z))return [{k:'r',v:'Electric'}];
+  for(const [n,x] of RIMP_ROLES){ const m=x.exec(z); if(!m)continue; const a=z.slice(0,m.index), b=z.slice(m.index+m[0].length); return [...imName(a),{k:'r',v:n},...imName(b)] }
+  const o=IM_O1.exec(t); if(o)return [{k:'o',v:o[1]},...imName(t.slice(o[0].length))];
+  return imName(t) }
+function rimpRead(text){
+  text=String(text); if(/BEGIN:VCARD/i.test(text))return {list:vcfParse(text).map(x=>({...x,role:rimpFind(x.hint)})),left:[]};
+  const out=[], left=[]; let cur=null, pend=null, head=null, used=false, flip=false;
+  const push=()=>{ if(cur){ if(cur.name)out.push(cur); else [cur.phone,cur.email].forEach(x=>x&&left.push(x)) } cur=null };
+  /* each line in pieces: n a name, r a role we have, o somebody else's job, p a number, e an email. null = an empty line */
+  const lines=text.normalize('NFC').replace(/\r\n?/g,'\n').replace(/[\u00a0\u2007\u202f]/g,' ').split('\n').map(l=>{
+    if(!l.trim())return null;
+    if(/\blast\b.*\bfirst\b/i.test(l)&&!/\d{4}/.test(l)){flip=true;return []}
+    const H=[], hold=(k,v)=>{H.push({k,v}); return '\uE001'+(H.length-1)+'\uE002'};
+    const s=l.replace(/(?:mailto:)?([^\s<>()[\],;:"|]+@[\w-]+(?:\.[\w-]+)+)/g,(m,e)=>hold('e',e)).replace(/https?:\S+/g,'\t')
+      .replace(/\+(?!1[\s.(\-\d])\d[\d\s().\-]{6,16}\d/g,m=>hold('p',m)).replace(/(^|[^\d\uE001])((?:\+?1[\s.\-]*)?\(?\d{3}\)?[\s.\/\-–]*\d{3}[\s.\-–]*\d{4})(?!\d)(\s*(?:x|ext\.?)\s*\d{1,5})?/gi,(m,a,p)=>a+hold('p',p))
+      .replace(/\b\d{1,2}:\d{2}\s*([ap]\.?m?\.?(?![a-z]))?/gi,'\t').replace(/\b\d{1,2}\s?[ap]\.?m?\b\.?/gi,'\t');
+    let T=[]; s.split(/(\uE001\d+\uE002)/).forEach(x=>{ const m=/^\uE001(\d+)\uE002$/.exec(x); if(m){T.push(H[+m[1]]);return}
+      x.split(/\t|\s{2,}|\s[-–—]+\s|[|•·;:\/()[\]<>]/).forEach(g=>{ g=imTrim(g); const c=/^([\p{L}.'’\-]+),\s*([\p{L}.'’\-]+(?: [\p{L}.'’\-]+)?)$/u.exec(g);
+        if(c&&!imSeg(c[1]).concat(imSeg(c[2])).some(q=>q.k!=='n'))T.push(...imName(c[2]+' '+c[1])); else g.split(',').forEach(q=>T.push(...imSeg(q))) }) });
+    /* first and last name in two boxes of a table */
+    for(let i=0;i+1<T.length;i++)if(T[i].k==='n'&&T[i+1].k==='n'&&T[i].w===1&&T[i+1].w===1)T.splice(i,2,{...T[i],v:flip?T[i+1].v+' '+T[i].v:T[i].v+' '+T[i+1].v,w:2,stop:T[i].stop||T[i+1].stop});
+    if(IM_PLACE.test(l)&&!T.some(t=>t.k==='r'||t.k==='o'))T=T.map(t=>({...t,place:true}));
+    return T });
+  /* copied a column at a time (some PDFs): all the names, then all the numbers. As many of each: they belong together in order. Not as many: no telling whose is whose, so nobody gets one */
+  {const run=[]; lines.forEach((T,i)=>{ if(!T||!T.length)return; const k=T.length===1&&!T[0].place?(T[0].k==='o'?'r':T[0].k):'', q=run[run.length-1]; if(q&&k&&q.k===k)q.at.push(i); else run.push({k,at:[i]}) });
+    run.forEach((q,i)=>{ if(q.k!=='n'||q.at.length<3)return; for(const d of [1,-1])for(let j=i+d;run[j]&&'rpe'.includes(run[j].k)&&run[j].k&&run[j].at.length>2&&!run[j].done;j+=d){ const c=run[j]; c.done=true;
+      c.at.forEach((a,x)=>{ const t=lines[a][0]; lines[a]=[]; if(c.at.length===q.at.length)lines[q.at[x]].push(t); else if(t.k==='p'||t.k==='e')left.push(t.v) }) } })}
+  lines.forEach((T,ln)=>{ if(!T){push(); pend=null; if(used){head=null;used=false} return}
+    if(!T.length)return; const named=T.some(t=>t.k==='n'), jobs=T.filter(t=>t.k==='r'||t.k==='o'), only=!named&&jobs.length===T.length; let took=-1;
+    T.forEach((t,i)=>{
+      if(t.k==='n'){ if(cur&&cur.name)push(); cur={...(cur||{}),name:t.v,stop:t.stop,place:t.place,w:t.w,ln}; const h=pend||head; if(h){ if(h.k==='r')cur.role=h.v; else cur.other=h.v; took=i; if(!pend){used=true; if(h.k==='r'&&IM_ONE.has(h.v))head=null} } pend=null }
+      else if(t.k==='r'||t.k==='o'){ const free=cur&&cur.name&&!cur.role&&!cur.other;
+        if(free&&(cur.ln===ln||(!named&&!(cur.phone||cur.email)))){ cur[t.k==='r'?'role':'other']=t.v; took=i }
+        else if(only){ if(new Set(jobs.map(j=>j.v)).size===1){ push(); head=t; used=false } }
+        else if(named&&!T.slice(i+1).some(x=>x.k==='n')){ if(t.k==='r'&&cur&&imWide(cur.role)&&!imWide(t.v))cur.role=t.v }   /* a department column, then the job itself */
+        else if(named&&!(pend&&pend.k==='r'&&!imWide(pend.v)&&imWide(t.v)))pend=t }
+      else { const f=t.k==='p'?'phone':'email'; if(!cur)cur={ln}; if(!cur[f])cur[f]=t.v } });
+  }); push();
+  const has=p=>!p.place&&(p.phone||p.email||(p.role&&!p.stop)), some=out.some(has), seen=new Set(), list=[];
+  out.forEach(p=>{ if(some?!has(p):p.stop||p.place){ if(!p.stop&&p.w>1)left.push(p.name); return } const k=p.name.toLowerCase()+'|'+rimpPhone(p.phone); if(seen.has(k))return; seen.add(k); list.push(p) });
+  return {list,left:[...new Set(left)]} }
+/* the pop-up (shares the sheet with "crew from another job"): the ways in, the iPhone's steps, the paste box, then who to add */
+const imPicker=()=>!!(navigator.contacts&&navigator.contacts.select), imAF=()=>!!window.GT_WEB&&ivIOS()&&!imPicker();
+const imDigits=s=>String(s||'').replace(/\D/g,'').slice(-10);
+function imShow(R,src){ const byRole=src!=='paste', by=new Map(), one=[];
+  /* the same person twice (two accounts on one phone): one line, with whatever either of them had */
+  R.list.forEach(x=>{ if(!x.name)return; const k=x.name.toLowerCase(), was=(by.get(k)||[]).find(y=>!x.phone||!y.phone||imDigits(x.phone)===imDigits(y.phone)); if(was){ ['phone','email','role','other'].forEach(f=>{was[f]=was[f]||x[f]}); return } const y={...x}; one.push(y); by.set(k,[...(by.get(k)||[]),y]) });
+  const big=one.length>25, L=one.map(x=>{ const d=imDigits(x.phone), nm=x.name.toLowerCase(), r=rolodex.find(r=>r.name.toLowerCase()===nm||(d.length>=7&&imDigits(r.phone)===d)), role=x.role||null;
+    return {name:x.name.slice(0,60),phone:rimpPhone(x.phone),email:x.email||'',found:!!role,role:r?r.role:role||'Electric',other:x.other||'',r,on:byRole&&big?!!role:!x.other&&!x.stop} });
+  if(!L.length)return toast(src==='file'?'That file has no contact cards in it':src==='paste'?'Couldn’t find any names with a number, email or role':'Nobody picked');
+  if(byRole)L.sort((a,b)=>(big?b.found-a.found:0)||a.name.localeCompare(b.name)); L.forEach((x,i)=>{x.i=i});
+  CW={m:'imp',step:'pick',src,L,q:'',left:R.left||[],txt:CW&&CW.txt||''}; blurAll(); imDraw(); $('cwBody').scrollTop=0; document.body.classList.add('cwsh'); setTimeout(fitH,60) }
+const imHits=()=>{const q=CW.q.trim().toLowerCase(); return CW.L.filter(x=>!q||[x.name,x.role,x.phone,x.email,x.other].join(' ').toLowerCase().includes(q))};
+const imFoot=(...b)=>{const f=$('cwFoot'); f.hidden=!b.length; f.innerHTML=b.map(([k,t,c,no])=>`<button type="button" class="big ${c}" data-im="${k}"${no?' disabled style="opacity:.45"':''}>${t}</button>`).join('')};
+function imDraw(){ const b=$('cwBody'), row=(k,t,s)=>cwRow(`data-im="${k}"`,null,t,s), ios=ivIOS();
+  if(CW.step==='ways'){ b.innerHTML='<h2>Import contacts</h2>'+(imPicker()?row('phone','Pick from your contacts','Tick everybody you work with'):'')+(imAF()?row('one','One person','AutoFill them from your contacts'):'')
+    +row('paste','Paste a list','Got an old crew list or call sheet lying around?')+(ios?row('steps','Everyone at once','Export your contacts, then tick who’s crew'):row('file','A contacts file','A .vcf file from your contacts app')); imFoot() }
+  else if(CW.step==='steps'){ b.innerHTML='<h2>Everyone at once</h2>'+['Open the Contacts app and tap <b>Lists</b>.','Press and hold a list, then tap <b>Export</b>.','Keep names, phones and emails. Tap <b>Done</b>, then <b>Save to Files</b>.','Come back here and choose that file.'].map((t,i)=>`<div class="ist"><i>${i+1}</i><span>${t}</span></div>`).join('')+'<div class="tnote">Then you tick who’s crew. Nobody else is saved.</div>'; imFoot(['file','Choose the file','save'],['ways','Back','back2']) }
+  else if(CW.step==='paste'){ b.innerHTML='<h2>Paste a list</h2><div class="tnote">Got an old crew list or call sheet lying around? Copy it and paste it here. In a photo or a PDF, press and hold the words to copy them.</div><textarea id="imT" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" aria-label="The list to read" placeholder="Sam Lee, Gaffer, 555-010-1234"></textarea>'; $('imT').value=CW.txt||''; imFoot(['read','Find the crew','save'],['ways','Back','back2']) }
+  else { const n=CW.L.length; b.innerHTML=`<div class="ihd"><h2>${n===1?'Found 1 person':'Found '+n+' people'}</h2>${n>3?'<button type="button" class="rsort" data-im="all"></button>':''}</div>`+(n>12?`<input class="rsearch" id="imQ" type="search" placeholder="Search name, role or number" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="Search the people found" value="${esc(CW.q)}">`:'')+'<div id="imL"></div>'; imList() }
+  fitH() }
+function imList(){ const L=imHits(), M=L.slice(0,200), al=$('cwBody').querySelector('[data-im=all]'), lf=CW.left;
+  $('imL').innerHTML=M.map(x=>`<div class="irow${x.on?' on':''}"><button type="button" data-imp="${x.i}" aria-pressed="${x.on}"><span class="chk">${x.on?CHECK:''}</span><span><b>${esc(x.name)}</b><small>${[x.r?'In your Rolodex':esc(x.other),x.phone&&`<i>${esc(x.phone)}</i>`,esc(x.email)].filter(Boolean).join(' · ')||'No number'}</small></span></button>`
+    +`<select data-imr="${x.i}" style="--k:${roleC(x.role)}" aria-label="Role for ${esc(x.name)}"${x.r?' disabled':''}>${ROLES.map(r=>`<option${r[0]===x.role?' selected':''}>${esc(r[0])}</option>`).join('')}</select></div>`).join('')
+    +(L.length>M.length?`<div class="tnote" style="margin-top:12px">Showing ${M.length} of ${L.length}. Search for the rest.</div>`:L.length?'':'<div class="tnote" style="margin-top:12px">No one matches.</div>')
+    +(lf.length&&!CW.q?`<div class="tnote" style="margin-top:12px">Left out: ${esc(lf.slice(0,8).join(', '))}${lf.length>8?' and '+(lf.length-8)+' more':''}</div>`:'');
+  if(al)al.textContent=L.length&&L.every(x=>x.on)?'Untick all':'Tick all'; imCount() }
+function imCount(){ const on=CW.L.filter(x=>x.on), nw=on.filter(x=>!x.r).length, k=cwOnJob(), go=on.filter(x=>!(x.r&&k.has(x.r.id))).length, F=[];
+  if(!on.length)F.push(['no','Tick who to add','save',1]); else { if(nw)F.push(['save',`Add ${nw} to the Rolodex`,'save']); if(go)F.push(['job',nw?'Add to the schedule too':`Add ${go} to the schedule`,nw?'back2':'save']); if(!F.length)F.push(['no','Already on this job','save',1]) } F.push(['back','Back','back2']); imFoot(...F) }
+const cwOnJob=()=>new Set(crewOf().map(a=>a.pid));
+function imSave(job){ const on=CW.L.filter(x=>x.on), p=P(), snap=new Set(crewOf().map(a=>a.id)), added=[], put=[]; if(!on.length)return;
+  const ids=on.map((x,i)=>{ if(x.r)return x.r; const r={id:'r'+Date.now().toString(36)+i.toString(36)+Math.floor(Math.random()*46656).toString(36),name:x.name,role:x.role,phone:x.phone,email:x.email}; rolodex.push(r); added.push(r.id); return r});
+  if(job){ const k=cwOnJob(); ids.forEach((r,i)=>{ if(k.has(r.id))return; k.add(r.id); const b={id:uid('a')+i,pid:r.id,nm:r.name,ph:r.phone||'',em:r.email||'',role:r.role,rig:false,s:null,e:null}; if(EITHER_ROLES.includes(b.role)&&isSplit())b.dept=curDept(); crewOf().push(b); put.push(b.id) }) }
+  if(added.length)saveRolodex(); if(put.length)save(); closeCw(); renderRdx(); if(put.length){closeRdx(); pay('crew')} if(!crewEl.hidden)renderCrew();
+  const pl=n=>n+(n===1?' person':' people');
+  gUndoShow(put.length?`Added ${pl(put.length)} to the schedule`:`Added ${pl(added.length)} to the Rolodex`,()=>{ const g=new Set(added), j=new Set(put); if(put.length){ if(P()!==p)return toast('Switched projects, can’t undo'); p.crew=crewOf().filter(a=>!j.has(a.id)) }
+    rolodex=rolodex.filter(r=>!g.has(r.id)); if(added.length)saveRolodex(); if(put.length)save(); renderRdx(); if(!crewEl.hidden)renderCrew() }) }
+async function imTap(b){ const D=b.dataset, k=D.im, to=s=>{blurAll(); CW.step=s; imDraw(); $('cwBody').scrollTop=0};
+  if(D.imp){ const x=CW.L[+D.imp]; x.on=!x.on; const w=b.parentNode; w.classList.toggle('on',x.on); b.setAttribute('aria-pressed',x.on); b.querySelector('.chk').innerHTML=x.on?CHECK:''; const al=$('cwBody').querySelector('[data-im=all]'), L=imHits(); if(al)al.textContent=L.every(x=>x.on)?'Untick all':'Tick all'; return imCount() }
+  if(k==='steps'||k==='paste'||k==='ways')return to(k); if(k==='back')return to(CW.src==='paste'?'paste':'ways');
+  if(k==='one'){ closeCw(); editPerson('new'); $('rName').focus(); return }
+  if(k==='file'){ $('rVcfIn').value=''; $('rVcfIn').click(); return }
+  if(k==='read'){ const t=$('imT').value; if(!t.trim())return toast('Paste the list first'); CW.txt=t; return imShow(rimpRead(t.slice(0,200000)),'paste') }
+  if(k==='all'){ const L=imHits(), v=!L.every(x=>x.on); L.forEach(x=>{x.on=v}); return imList() }
+  if(k==='save'||k==='job')return imSave(k==='job');
+  if(k==='phone'){ try{ const sel=await navigator.contacts.select(['name','tel','email'],{multiple:true}); if(!sel||!sel.length)return;
+      imShow({list:sel.map(c=>{const name=((c.name||[])[0]||'').trim(); return {name,phone:(c.tel||[])[0]||'',email:(c.email||[])[0]||'',role:rimpFind(name)}})},'phone') }catch(e){toast('Couldn’t open your contacts')} } }
+$('cwBody').addEventListener('input',e=>{ if(!CW||CW.m!=='imp')return; if(e.target.id==='imQ'){CW.q=e.target.value; imList()} else if(e.target.id==='imT')CW.txt=e.target.value });
+$('cwBody').addEventListener('change',e=>{ if(!CW||CW.m!=='imp'||!e.target.dataset.imr)return; const x=CW.L[+e.target.dataset.imr]; x.role=e.target.value; e.target.style.setProperty('--k',roleC(x.role)); if(!x.on)imTap(e.target.parentNode.querySelector('[data-imp]')) });
+$('cwBody').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='imQ'){e.preventDefault();e.target.blur()}});
+const imFiles=async fs=>{ let all=[]; for(const f of fs){try{all=all.concat(vcfParse(await f.text()))}catch(e){}} imShow({list:all.map(x=>({...x,role:rimpFind(x.hint)}))},'file') };
+/* contact cards copied in the Contacts app and pasted into the box */
+$('cwBody').addEventListener('paste',e=>{ if(e.target.id!=='imT')return; const f=[...(e.clipboardData&&e.clipboardData.files||[])].filter(f=>/vcard|\.vcf$/i.test(f.type+' '+f.name)); if(f.length){e.preventDefault(); imFiles(f)} });
+$('rVcf').onclick=()=>cwOpen({m:'imp',step:'ways',txt:''});
+$('rVcfIn').onchange=()=>{const fs=[...$('rVcfIn').files]; if(fs.length)imFiles(fs)};
 /* email: tap an ending to finish the address */
 const MAILS=['gmail.com','icloud.com','outlook.com','yahoo.com','hotmail.com'];
 function mailSug(){
