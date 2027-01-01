@@ -101,11 +101,11 @@ try{if(localStorage.getItem('gt.look')==='low'){document.documentElement.dataset
   /* Low key: the same pages in greys and Poppins. Colour stays where it means something: a page's name and its icon while you're on it, gear categories, roles, topics, legs, overtime, warnings */
   :root[data-look=low]{--scrim:rgba(0,0,0,.66);--scrim2:rgba(0,0,0,.82);
     --bg:#121214; --panel:#1b1b1f; --card:#242429; --card-hi:#323239; --line:#35353c; --text:#f4f4f5; --muted:#a6a6af; --blue:#5c5c66;
-    --btn:#3a3a41; --bte:#5c5c66; --seg:#2c2c32; --page:none; --bar:#17171a; --float:rgba(36,36,41,.98);
+    --ac:#f6cd4c; --btn:#333338; --bte:#f6cd4c; --seg:#2a2a2f; --page:none; --bar:#17171a; --float:rgba(36,36,41,.98);
     --lbl:#c3c3cb; --lbl-hi:#ececef; --tint:rgba(255,255,255,.05); --name-tint:0%;
     --font:Poppins,-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;
     --c-lighting:#b9b9c2; --c-patch:#b9b9c2; --c-crew:#b9b9c2; --c-time:#b9b9c2; --c-exp:#b9b9c2; --c-metrics:#b9b9c2; --c-plot:#b9b9c2; --c-notes:#4cc77c;
-    --p-lighting:#66cef7; --p-crew:#b99af5; --p-time:#f2a676; --p-notes:#f27fb6; --p-load:#ecd070; --p-plot:#72e0ae; --p-metrics:#98a9f6; --p-exp:#c8e57a;
+    --p-lighting:#66cef7; --p-crew:#b99af5; --p-time:#f2a676; --p-notes:#f27fb6; --p-load:#f6cd4c; --p-plot:#72e0ae; --p-metrics:#98a9f6; --p-exp:#c8e57a;
   }
   *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
   /* it's an app, not a page: quick taps must never select text, zoom, or flash a focus ring */
@@ -195,7 +195,7 @@ try{if(localStorage.getItem('gt.look')==='low'){document.documentElement.dataset
   .hcard{border:1px solid var(--line);border-radius:22px;background:var(--panel);padding:14px 18px 5px;margin-top:14px}
   .hcard .ht{display:flex;justify-content:space-between;gap:12px;font-size:15px;font-weight:500;color:var(--muted)} .hcard .hb{font-size:27px;font-weight:700;line-height:1.2;margin:4px 0 11px}
   .hrow{display:flex;align-items:center;gap:13px;width:100%;min-height:52px;padding:0;text-align:left;border-top:1px solid var(--line);font-size:16.5px;font-weight:600} .hcard .ht+.hrow{border-top:0} .hcard.one{padding:1px 18px} .hcard.one .hrow{border-top:0} .hrow:active{opacity:.6}
-  a.hrow{color:inherit;text-decoration:none} .hadd{display:block;width:100%;min-height:50px;margin:5px 0 12px;border-radius:999px;background:var(--btn);box-shadow:var(--edge);font-size:16.5px;font-weight:600} .hadd:active{opacity:.7} .hrow+.hadd{margin-top:8px} body.cqdrop #hBox .hcard:first-child{outline:2px dashed var(--lbl);outline-offset:-2px} .cqp{min-height:120px;border:1px dashed var(--lbl);border-radius:18px;background:var(--panel);margin-bottom:14px;padding:16px;outline:0;display:flex;align-items:center;justify-content:center;text-align:center;color:transparent;caret-color:var(--lbl-hi);-webkit-user-select:text;user-select:text} .cqp::before{content:attr(data-ph);color:var(--muted);font-size:15.5px;line-height:1.35;pointer-events:none} .cqp:focus{border-style:solid}
+  a.hrow{color:inherit;text-decoration:none} .hadd{display:block;width:100%;min-height:50px;margin:5px 0 12px;border-radius:999px;background:var(--btn);box-shadow:var(--edge);font-size:16.5px;font-weight:600} .hadd:active{opacity:.7} .hrow+.hadd{margin-top:8px} body.cqdrop #hBox .hcard:first-child{outline:2px dashed var(--lbl);outline-offset:-2px}
   .hrow.wx>span{flex:1;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:1px 12px;white-space:normal;line-height:1.3;padding:6px 0} .hrow.wx b{font-weight:inherit} .hrow.wx small{font-size:15px;font-weight:400;color:var(--muted)} .hrow.wx em{margin-left:0}
   .wxs{display:flex;border:1px solid var(--line);border-radius:18px;background:var(--panel);margin-bottom:12px} .wxs span{flex:1;padding:11px 18px;font-size:14.5px;color:var(--muted)} .wxs span+span{border-left:1px solid var(--line)} .wxs b{display:block;margin-top:1px;font-size:17.5px;font-weight:600;color:var(--text);font-variant-numeric:tabular-nums}
   .wxt{width:100%;border:1px solid var(--line);border-radius:18px;background:var(--panel);border-spacing:0;padding:6px 18px 8px;margin-bottom:12px;font-variant-numeric:tabular-nums} .wxt td,.wxt th{padding:8px 0;text-align:right;font-size:16px;color:var(--lbl-hi)} .wxt td+td,.wxt th+th{padding-left:6px} .wxt th{font-size:14px;font-weight:500;color:var(--muted);padding-bottom:3px} .wxt td:first-child{text-align:left;color:var(--muted);white-space:nowrap} .wxt td b{font-size:17.5px;font-weight:600;color:var(--text)} .wxt tr+tr td{border-top:1px solid var(--line)} .wxt .hi{color:var(--text);font-weight:700} .cqf:disabled{opacity:1}
@@ -206,7 +206,7 @@ try{if(localStorage.getItem('gt.look')==='low'){document.documentElement.dataset
   .cqb{border:1px solid var(--line);border-radius:18px;background:var(--panel);padding:0 18px} .cqb label{display:block;position:relative;padding:12px 0 11px} .cqb label+label,.cqn+label,.cqm+label{border-top:1px solid var(--line)} .cqb label>span{display:block;font-size:14.5px;font-weight:500;color:var(--muted);margin-bottom:2px} .cqb strong,.cqb textarea,.cqb input:not([type=date]){display:block;width:100%;padding:0;border:0;outline:0;background:none;color:var(--text);font:inherit;font-size:17.5px;font-weight:600;line-height:1.35;resize:none;overflow:hidden;border-radius:0} .cqb strong.none,.cqb ::placeholder{color:var(--muted);font-weight:500;opacity:1} .cqb input[type=date]{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;cursor:pointer;-webkit-appearance:none;appearance:none}
   .cqn{margin:-4px 0 12px;font-size:14.5px;line-height:1.4;color:var(--muted)} .cqm{padding:0 0 13px} .cqm p{margin:0 0 8px;font-size:14.5px;color:var(--muted)} #cwBody .cqm .tchip{--k:var(--line);width:100%;height:auto;min-height:42px;margin-top:7px;padding:9px 15px;border-radius:18px;white-space:normal;text-align:left;line-height:1.3} #cwFoot .big.cqx{color:#ff6b6b}
   .cqg{display:flex;align-items:center;gap:14px;width:100%;min-height:62px;margin-top:14px;padding:10px 16px;border:1px solid var(--line);border-radius:18px;background:var(--panel);text-align:left} .cqg>span{flex:1;min-width:0} .cqg b{display:block;font-size:16.5px;font-weight:600} .cqg small{display:block;font-size:14.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .hrow .k{width:23px;height:23px;flex:none;fill:none;stroke:var(--tc,var(--lbl));stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round} :root[data-look=low] .hrow .k{stroke:#c9c9d0}
+  .hrow .k{width:23px;height:23px;flex:none;fill:none;stroke:var(--tc,var(--lbl));stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round} :root[data-look=low] .hrow .k{stroke:var(--ac)}
   .hrow>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .hrow>i{flex:none;font-style:normal;margin-left:-8px}
   .hrow em{margin-left:auto;flex:none;display:flex;align-items:center;gap:7px;font-style:normal;font-size:15px;font-weight:500;color:var(--muted);white-space:nowrap} .hrow em svg{width:15px;height:15px;opacity:.8;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 
@@ -359,7 +359,7 @@ try{if(localStorage.getItem('gt.look')==='low'){document.documentElement.dataset
   .prow{display:flex;align-items:center;gap:10px;flex:none;margin:14px 0 0} .prow .sp{margin-left:auto}
   .fpill{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:0;max-width:100%;height:46px;padding:0 16px;border:1px solid var(--line);border-radius:999px;background:var(--panel);font-size:16px;font-weight:600;white-space:nowrap} .fpill>span{min-width:0;overflow:hidden;text-overflow:ellipsis} .fpill:active{background:var(--card)}
   .cv{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s} [aria-expanded=true]>.cv{transform:rotate(180deg)}
-  .fpill.on{border-color:var(--pc,var(--bte))} :root[data-look=low] .fpill.on{border-color:#8a8a93}
+  .fpill.on{border-color:var(--pc,var(--bte))} :root[data-look=low] .fpill.on{border-color:var(--ac)}
   #time{--pc:var(--c-time)} #lighting{--pc:var(--c-lighting)} #crew{--pc:var(--c-crew)} #notes{--pc:var(--c-patch)} #exp{--pc:var(--c-exp)} #metrics{--pc:var(--c-metrics)}
   /* a box that folds: its name, what's in it, and lines under it */
   .fbox{border:1px solid var(--line);border-radius:18px;background:var(--panel);margin-top:12px;padding:0 18px} .fhd{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:9px 0;text-align:left} .fhd>span{flex:1;min-width:0} .fhd b{display:block;font-size:17px;font-weight:600} .fhd small{display:block;margin-top:1px;font-size:14.5px;line-height:1.4;font-weight:500;color:var(--muted)} .fhd em{flex:none;font-style:normal;font-size:17px;font-weight:700;font-variant-numeric:tabular-nums} .fhd em.q{font-size:15px;font-weight:500;color:var(--muted)} .fhd>svg:not(.cv){width:16px;height:16px;flex:none;fill:none;stroke:var(--muted);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round} .fhd:active{opacity:.65}
@@ -731,7 +731,7 @@ try{if(localStorage.getItem('gt.look')==='low'){document.documentElement.dataset
   .cpbody.tight .cpwk{min-height:52px;padding-bottom:3px}
   .cpcap{flex:none;text-align:center;font-size:13px;color:var(--lbl);margin-top:8px}
   .bcap{flex:none;text-align:center;font-size:13.5px;letter-spacing:.03em;color:var(--lbl);margin-top:8px} .bcap b.see{color:#ffd84d}
-  .bhint{position:absolute;left:24px;right:24px;top:30px;text-align:center;color:var(--muted);font-size:16px;line-height:1.5;pointer-events:none} .bhint .cpfrom{pointer-events:auto}
+  .bhint{position:sticky;left:0;width:var(--bw,100%);box-sizing:border-box;padding:30px 24px 0;text-align:center;color:var(--muted);font-size:16px;line-height:1.5;pointer-events:none} .bhint .cpfrom{pointer-events:auto}
   .bhint b{color:var(--text)}
   /* a plain bar: the role's own color is on its edge and on the role */
   .bar{--bf:color-mix(in srgb,#fff 8.5%,var(--panel));position:absolute;height:44px;border-radius:12px;z-index:2;display:flex;align-items:center;overflow:hidden;background:var(--bf);
@@ -751,7 +751,7 @@ try{if(localStorage.getItem('gt.look')==='low'){document.documentElement.dataset
   .bt{flex:1;min-width:0;padding:0 10px 0 16px;display:flex;align-items:baseline;gap:9px;pointer-events:none}
   .bt b{font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.15}
   .bt small{font-size:14.5px;font-weight:500;color:var(--k);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  @supports(overflow:clip){.bar{overflow:clip} .bt{flex:0 1 auto;max-width:100%;position:sticky;left:0}}   /* the name stays in view while a long bar scrolls by */
+  @supports(overflow:clip){.bar{overflow:clip} .bt{flex:0 1 auto;max-width:100%;position:sticky;left:var(--offl,0px)}} /* --offl: past the days off the screen starts with, whose shade went over half the name (layRows) */   /* the name stays in view while a long bar scrolls by */
   /* a bar too short for its name: the name sits beside it, on the empty part of the row (over days off, under the date header) */
   .blbl{position:absolute;z-index:4;height:44px;display:flex;align-items:center;gap:8px;transition:opacity .18s;white-space:nowrap;padding:0 4px;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
   .blbl.l{flex-direction:row-reverse}
@@ -841,7 +841,7 @@ try{if(localStorage.getItem('gt.look')==='low'){document.documentElement.dataset
   #csSheet .drow{margin-top:0}
 
   /* ---------- PLOT: the drawing fills the page; the rest of its look is inside it ---------- */
-  #plot{position:relative;padding:env(safe-area-inset-top) 0 0;background:var(--bg)} #plotHost{position:relative;flex:1;min-height:0} :root[data-look=low] #plotHost{--cy:#c3c3cb;--gl:#66cef7;--gg:#ecd070;--gr:#f0b88c;--gc:#72e0ae}
+  #plot{position:relative;padding:env(safe-area-inset-top) 0 0;background:var(--bg)} #plotHost{position:relative;flex:1;min-height:0} :root[data-look=low] #plotHost{--pc:var(--ac);--cy:#c3c3cb;--gl:#66cef7;--gg:#ecd070;--gr:#f0b88c;--gc:#72e0ae}
   /* ---------- AMPS: the same, the power tree fills the page (isolation: its layers stay under the app's own pop-ups) ---------- */
   #amps{position:relative;padding:0;background:var(--bg)} #ampsHost{position:relative;flex:1;min-height:0;isolation:isolate}
 
@@ -873,7 +873,7 @@ try{if(localStorage.getItem('gt.look')==='low'){document.documentElement.dataset
   .tagbar{display:flex;gap:7px;overflow-x:auto;flex:none;margin:10px -18px 0;padding:0 18px 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
   .tchip{--k:var(--muted);flex:none;height:42px;padding:0 15px;border-radius:999px;font-size:15px;font-weight:600;white-space:nowrap;display:flex;align-items:center;gap:8px;color:var(--text);border:1.5px solid var(--line);background:none}
   .tchip i{width:8px;height:8px;border-radius:50%;background:var(--k);flex:none}
-  .tchip.on{background:var(--seg);border-color:var(--k)} :root[data-look=low] .tchip:not(:has(i)).on{border-color:#8a8a93}
+  .tchip.on{background:var(--seg);border-color:var(--k)} :root[data-look=low] .tchip:not(:has(i)).on{border-color:var(--ac)}
   .ntags{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:20px}
   .ntags .tchip{height:42px;font-size:15px}
   /* while a note is being written: where it will go, and a tap to change it. Otherwise: what nobody has looked at yet */
@@ -1203,14 +1203,14 @@ try{if(localStorage.getItem('gt.look')==='low'){document.documentElement.dataset
   #metrics.two{display:grid;grid-template-columns:minmax(0,1fr) var(--eqp);grid-template-rows:auto auto auto minmax(0,1fr);column-gap:26px;padding-left:18px;padding-right:18px}
   #metrics.two .ltop{grid-column:1/-1} #metrics.two :is(#mxTabs,#mxForm,#mxList){grid-column:1} #metrics.two #mxBody{grid-column:2;grid-row:2/5;margin-top:0} #metrics.two #mxTabs{grid-row:2} #metrics.two #mxForm{grid-row:3} #metrics.two #mxList{grid-row:4} #metrics.two .dkn{display:block;margin-top:30vh}
   /* Low key: the chosen side of a switch has a plain grey edge */
-  :root[data-look=low] :is(.seg3,.svspec .seg) button.on{box-shadow:inset 0 0 0 1.5px #8a8a93;border-color:#8a8a93}
+  :root[data-look=low] :is(.seg3,.svspec .seg) button.on{box-shadow:inset 0 0 0 1.5px var(--ac);border-color:var(--ac);color:var(--ac)}
   :root[data-look=low] #coinBtn{display:none}
   /* "Pick your look", once, for somebody new */
   .cback{text-align:center} .cback .coin{width:74px;height:74px;font-size:34px;margin:8px auto 16px;animation:cspin .8s ease} .cback h2{font-size:23px;line-height:1.3;margin:0 0 20px} .cback #cbN{display:inline-block;min-width:1.2em;color:var(--gold);font-variant-numeric:tabular-nums}
   .gpop .lk2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0 20px} .lk2 button{border:1px solid var(--line);border-radius:22px;padding:9px 9px 13px;background:var(--card);font-size:18px;font-weight:600} .lk2 button.on{border-color:transparent;box-shadow:inset 0 0 0 2px var(--bte)}
   .lkp{display:block;border-radius:15px;margin-bottom:11px;padding:12px 9px 24px;text-align:left;overflow:hidden;font:600 9px/1.3 var(--lf);color:#fff;background:var(--lb)} .lkp *{pointer-events:none}
   .lkp i{display:block;font-style:normal;border:1px solid var(--ll);border-radius:9px;background:var(--lc);padding:6px 8px;margin-bottom:6px} .lkp i b{display:block;font-size:12px;line-height:1.3} .lkp i.r{display:flex;align-items:center;gap:5px} .lkp i.r::before{content:'';width:8px;height:8px;border-radius:3px;border:1.5px solid var(--q)}
-  .lkp.n{--lf:"Chakra Petch",system-ui,sans-serif;--lb:radial-gradient(120% 60% at 100% 0,#1c1240,#0a0620 60%);--ll:#3a2f66;--lc:#140c32} .lkp.l{--lf:Poppins,system-ui,sans-serif;--lb:#121214;--ll:#35353c;--lc:#1b1b1f}
+  .lkp.n{--lf:"Chakra Petch",system-ui,sans-serif;--lb:radial-gradient(120% 60% at 100% 0,#1c1240,#0a0620 60%);--ll:#3a2f66;--lc:#140c32} .lkp.l{--lf:Poppins,system-ui,sans-serif;--lb:#121214;--ll:#35353c;--lc:#1b1b1f} .lkp.l i:not(:first-child){border-width:0 0 1px;border-radius:0;background:none;padding:6px 2px} .lkp.l i:last-child{border:0}
   #locSheet .svin:focus{border-color:var(--c-notes)}
   .nowb{flex:none;width:74px;border-radius:18px;background:var(--tint);border:1px solid var(--line);color:var(--lbl-hi);font-weight:700;font-size:15px}
   .nowb:active{background:var(--card)}
@@ -1290,6 +1290,24 @@ try{if(localStorage.getItem('gt.look')==='low'){document.documentElement.dataset
   .tcn{flex:1;min-width:0} .tcn b{display:block;font-size:16.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .tcn small{display:block;font-size:14.5px;color:var(--muted);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .tcp{flex:none;text-align:right} .tcp b{display:block;font-size:17px;font-weight:700} .tcp small{font-size:14px;color:var(--muted);font-weight:500}
+  /* Low key, the user's second pass (Jan 1, 2027): one clear yellow for what's picked, the main button and Home's icons, never a fill;
+     and a box only where it does something. A box that only held a list is its lines now. Neon keeps its boxes */
+  :root[data-look=low] .bi[data-go=home].on{color:var(--ac)}
+  :root[data-look=low] :is(.lchip,.rsort,.aagrp button,.gbchips button).on{border-color:var(--ac);background:var(--seg);color:var(--ac)}
+  :root[data-look=low] .bbeta{border-color:transparent;padding:2px 0;color:var(--ac)}
+  :root[data-look=low] :is(.hcard,.mbox,.gbx,.ntb,.fbox,.mxs3){border-color:transparent;background:none;border-radius:0;--panel:#121214}
+  :root[data-look=low] .sheet :is(.mbox,.gbx,.fbox){--panel:#1b1b1f}
+  :root[data-look=low] .hcard{padding:10px 4px 5px} :root[data-look=low] .mbox{padding:13px 4px 15px} :root[data-look=low] .mlist{padding:2px 4px}
+  :root[data-look=low] .fbox{margin-top:0;padding:0 4px;border:0;border-top:1px solid var(--line)} :root[data-look=low] .mxs3{padding:0 4px} :root[data-look=low] :not(.fbox)+.fbox{margin-top:12px}
+  :root[data-look=low] .gbx :is(.cthd,.res,.item,.rrow){padding-left:4px;padding-right:4px}
+  :root[data-look=low] .res:not(.custom,.here,.gbx .res){margin-bottom:0;padding-left:4px;padding-right:4px;border-width:1px 0 0;border-radius:0;background:none} :root[data-look=low] .cat+.res:not(.custom,.here){border-top-color:transparent}
+  :root[data-look=low] .ntb{margin-top:0;border:0;border-top:1px solid var(--line);padding-bottom:4px} :root[data-look=low] :not(.ntb)+.ntb{margin-top:14px}
+  :root[data-look=low] .ntb h3{padding-left:4px} :root[data-look=low] .ntb .nrow{padding-left:4px;padding-right:4px} :root[data-look=low] .ntb .sw+.sw .nrow::before{left:4px;right:4px;border-top-style:dotted}
+  /* what only says something is words in its color; "check this" stays solid */
+  :root[data-look=low] .tflags{gap:4px 14px} :root[data-look=low] .tflags i:not(.see){border-color:transparent;background:none;padding:1px 0}
+  /* a row held to move it is a box while it moves */
+  :root[data-look=low] .gbx:has(.lift){overflow:visible}
+  :root[data-look=low] .gbx .sw.lift{border-radius:14px;scale:.975;background:#242429;box-shadow:0 12px 30px rgba(0,0,0,.55),inset 0 0 0 1.5px var(--k)} :root[data-look=low] .gbx .sw.lift>:not(.del){background:none;position:relative;left:6px}
 </style>
 <!-- web version (GitHub Pages): installable, works offline, backs up to Firebase -->
 <!-- Firebase, for the old address only: on gafferstoolkit.app the page asks nobody but its own server for anything -->
@@ -1331,6 +1349,7 @@ window.GT_WEB=true;
    through /v1 on the same address, following server/server-handoff.md. It answers the app's own sync the way Firestore does (doc, get, runTransaction),
    with three extras: versions() lists every record's version, at() is the version last seen, live() listens for changes. */
 window.GT_V1=/(^|\.)gafferstoolkit\.app$/i.test(location.hostname); if(window.GT_V1)window.GT_SHARE=true;   /* sharing a job needs the new server */
+if(/^test\.gafferstoolkit\.app$/i.test(location.hostname))window.GT_SETTINGS=true;   /* the look goes along to your other devices. Only the test server takes it so far: on the live address too once the server side says it's installed there */
 if(window.GT_V1)(function(){
   const $=id=>document.getElementById(id), LS=localStorage, trouble=m=>Object.assign(new Error(m||'unavailable'),{code:'unavailable'});
   const seen=new Map(), held=new Map(); let me=null, signedIn=null, es=null, esT=0; const userP=new Promise(r=>{signedIn=r});
@@ -1786,7 +1805,7 @@ if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('
     <p>Everything you enter stays on your device. It isn't sent to our server.</p>
     <h3>With an account</h3>
     <p>We store these on our server, so they're backed up and the same on all your devices:</p>
-    <ul><li>Your email address and the name you choose</li><li>Your jobs: gear, crew names, phone numbers, emails and pay rates, hours, notes, power plans, drawings, photos and call sheets</li><li>Your invoices, rolodex, gear lists, billing name and address, and coins</li></ul>
+    <ul><li>Your email address and the name you choose</li><li>Your jobs: gear, crew names, phone numbers, emails and pay rates, hours, notes, power plans, drawings, photos and call sheets</li><li>Your invoices, rolodex, gear lists, billing name and address, coins, and the look you picked</li></ul>
     <p><b>Payment details for your invoices stay on your device.</b> They're never sent to our server. They do print on the invoices you make.</p>
     <h3>Who sees a job</h3>
     <p>Other users can't see your jobs unless you share one. Everyone you share a job with sees all of it, including crew phone numbers, pay rates and call sheets. They never see your invoices, or your full rolodex.</p>
@@ -6809,7 +6828,7 @@ function shHash(){ const m=/^#join=([\w%\- ]{1,40})/i.exec(location.hash); if(!m
 $('expBtn').onclick=async()=>{
   const photos={};   /* photos (loss & damage, notes) live on this phone, so the backup carries them */
   for(const p of projects)for(const id of phIds(p))if(!photos[id]){const v=await phGet(id); if(v)photos[id]={d:v.d,w:v.w,h:v.h}}
-  const data=JSON.stringify({app:'gaffers-toolkit',version:3,current:cur,projects:projects.map(p=>ivOf(p.id).length?{...p,invs:ivOf(p.id)}:p),oldInvoices:Object.fromEntries(Object.keys(INV).filter(id=>ivOf(id).length&&!projects.some(p=>String(p.id)===id)).map(id=>[id,ivOf(id)])),rolodex,catalogs,photos,game:G,myLights,billing:ivMe},null,2);
+  const data=JSON.stringify({app:'gaffers-toolkit',version:3,current:cur,projects:projects.map(p=>ivOf(p.id).length?{...p,invs:ivOf(p.id)}:p),oldInvoices:Object.fromEntries(Object.keys(INV).filter(id=>ivOf(id).length&&!projects.some(p=>String(p.id)===id)).map(id=>[id,ivOf(id)])),rolodex,catalogs,photos,game:G,myLights,billing:ivMe,settings:{look:lowKey()?'low':'neon'}},null,2);
   const name='gaffers-toolkit-backup-'+dkey(new Date())+'.json';
   const file=new File([data],name,{type:'application/json'});
   try{
@@ -6857,6 +6876,7 @@ $('file').onchange=async e=>{
       if(gm){saveGame();paintCoins()}}
     if(d.photos&&typeof d.photos==='object')for(const [id,v] of Object.entries(d.photos)){   /* photos: loss & damage, notes */
       if(phOk(v)&&!(await phHas(id)))try{await phPut(id,{d:v.d,w:+v.w,h:+v.h})}catch(e){}}
+    if(!store.get('gt.look')&&d.settings&&d.settings.look){lkNew=false; if(pCur==='look')popClose(); setLook(d.settings.look)}   /* the look: only where nobody has picked one yet */
     save();render();
     toast(added||people||cats||gm||oi?`Imported ${added} project${added===1?'':'s'}${oi?` + ${oi} invoice${oi===1?'':'s'}`:''}${people?` + ${people} crew`:''}${cats?' + catalogs':''}${gm&&!lowKey()?' + cards':''}${kept?` · kept your version of ${kept}`:''}`:kept?`Already here: kept your version of ${kept} project${kept===1?'':'s'}`:'Nothing new to import',kept?4000:0);
   }catch(err){toast('Not a valid backup file')}
@@ -6942,6 +6962,7 @@ const smClose=id=>{$(id).hidden=true; const b=document.querySelector(`[data-smn=
    Only what the user picked (Dec 31, 2026): the day and who's on, people double booked, days with no wrap. Every line opens its page; nothing is worked on here */
 const hIc=k=>$('bar').querySelector(`[data-go="${k}"] svg`).innerHTML, hTc=k=>({lighting:'var(--c-lighting)',crew:'var(--c-crew)',time:'var(--c-time)',notes:'var(--c-patch)',amps:'var(--c-load)',plot:'var(--c-plot)',metrics:'var(--c-metrics)',exp:'var(--c-exp)'})[k];
 const hDay=k=>ymd(k).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
+const hDayY=k=>hDay(k)+(ymd(k).getFullYear()!==new Date().getFullYear()?', '+k.slice(0,4):'');
 const hRow=(k,t,n,o)=>`<button type="button" class="hrow" data-h="${o||k}"${hTc(k)?` style="--tc:${hTc(k)}"`:''}><svg class="k" viewBox="0 0 24 24">${k==='cloud'?'<path d="M7 18h10a4 4 0 0 0 .6-7.950A5.500 5.500 0 0 0 7 9.500 4.250 4.250 0 0 0 7 18z"/>':hIc(k)}</svg><span>${t}</span><em>${n||''}<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></em></button>`;
 const hList=(p,k)=>p[k]&&Array.isArray(p[k].locs)?p[k].locs:[];
 /* what this job has so far. Only looks: an empty shelf made by looking would count as a change */
@@ -6958,17 +6979,19 @@ function renderHome(){ const p=P(), box=$('hBox'); if(!box||!window.hGo)return; 
   const people=k=>{const S=new Set(); return crewOf().filter(a=>{const w=whoKey(a); if(S.has(w)||(k&&!onDays(a)(k)))return false; S.add(w); return true})}, tot=n+(n===1?' shoot day':' shoot days');
   if(days.length){ const end=p.end||p.start; let sm='', rt='', big='', rows='';
     if(today<p.start){ const g=Math.round((ymd(p.start)-ymd(today))/864e5), c=people().length; sm='Starts '+hDay(p.start); rt=tot; big=g+(g===1?' day':' days')+' to go'; const s=n?sheet(work[0]):null; rows=cqTop(s)+(s&&g<7?wxRow(p,work[0]):'')+(c?hRow('crew',c+' crew'):'')+cqLow(s)+(s||!n?'':cqBtn(work[0])) }
-    else if(today>end){ const c=people().length; sm='Ended '+hDay(end); rt=tot; big='Wrapped'; if(c)rows=hRow('crew',c+' crew') }
+    else if(today>end){ const c=people().length; sm='Ended '+hDay(end); rt=tot; big='Wrapped'; if(c)rows=hRow('crew',c+' crew'); rows+='<!--cq-->' }
     else if(off.has(today)){ const i=work.findIndex(k=>k>today); sm=hDay(today); big='Day off'; if(i>=0)rt='Day '+(i+1)+' is '+hDay(work[i]); const s=sheet(today); rows=cqTop(s)+(s?wxRow(p,today):'')+cqLow(s) }
     else { const L=people(today), i=work.indexOf(today); sm=hDay(today); big=n===1?'Shoot day':'Day '+(i+1)+' of '+n; const s=sheet(today); if(crewOf().length)rows=L.length?hRow('crew',esc(L.slice(0,3).map(firstN).join(', '))+(L.length>3?'</span><i>+'+(L.length-3)+'</i><span>':'')):hRow('crew','No one on today'); rows=cqTop(s)+wxRow(p,today,true)+rows+cqLow(s)+(s||wrapd||late&&nx?'':cqBtn(today)) }
     h+=`<div class="hcard"><div class="ht"><span>${sm}</span><span>${rt}</span></div><div class="hb">${big}</div>${rows}</div>` }
   /* the next day: once its call sheet is in, or once today is wrapped (or it's evening) so it can be added */
-  const card=(k,rt,rows)=>`<div class="hcard"><div class="ht"><span>${hDay(k)}</span><span>${rt}</span></div><div class="hb">${gap(k)===0?'Today':gap(k)===1?'Tomorrow':ymd(k).toLocaleDateString('en-US',{weekday:'long'})}</div>${rows}</div>`;
+  const card=(k,rt,rows)=>`<div class="hcard"><div class="ht"><span>${hDayY(k)}</span><span>${rt}</span></div><div class="hb">${gap(k)===0?'Today':gap(k)===1?'Tomorrow':gap(k)===-1?'Yesterday':ymd(k).toLocaleDateString('en-US',{weekday:'long'})}</div>${rows}</div>`;
   if(days.length&&today>=p.start&&nx&&(cqOn(p,nx)||(late||off.has(today))&&roll)){ const s=sheet(nx); h+=card(nx,'Day '+(work.indexOf(nx)+1)+' of '+n,(s?cqTop(s):'')+(gap(nx)<7?wxRow(p,nx):'')+(s?cqLow(s):cqBtn(nx))) }
-  /* a call sheet with no day of the job to sit on: a job with no dates yet, or a day added after the end */
-  {const x=S.find(s=>s.d>=today&&!shown.has(s.d)&&(!days.length||today>(p.end||p.start)||s.d===today)); if(x)h+=card(x.d,gap(x.d)>1?gap(x.d)+' days to go':'',cqTop(cqOn(p,x.d))+(gap(x.d)<7?wxRow(p,x.d):'')+cqLow(cqOn(p,x.d)))}
+  /* a call sheet with no day of the job to sit on: a job with no dates yet (the next one, else the latest), or a day added after the end */
+  {const x=S.find(s=>s.d>=today&&!shown.has(s.d)&&(!days.length||today>(p.end||p.start)||s.d===today))||!days.length&&S[S.length-1]; if(x){ const g=gap(x.d); shown.add(x.d); h+=card(x.d,g>1?g+' days to go':g<-1?-g+' days ago':'',cqTop(cqOn(p,x.d))+(g>=0&&g<7?wxRow(p,x.d):'')+cqLow(cqOn(p,x.d))) }}
+  /* the others: from a day that isn't one of this job's, and all of them once it's wrapped. Without this line a sheet from another day looked like it never came in (the user, Jan 1, 2027) */
+  {const gone=days.length&&today>(p.end||p.start), L=S.filter(s=>!shown.has(s.d)&&(gone||!K.includes(s.d))), r=L.length===1?hIt('doc','Call sheet',`data-h="cqpg" data-q="${esc(L[0].id)}"`,'',hDayY(L[0].d)):L.length?hIt('doc',gone?'Call sheets':'Other call sheets','data-h="cqls"','',L.length):''; if(gone)h=h.replace('<!--cq-->',r+(roll?hIt('doc',S.length?'Add another call sheet':'Add a call sheet','data-h="cqadd"'):'')); else if(r)h+=`<div class="hcard one">${r}</div>`}
   const B=hBegun(p), any=Object.keys(B).some(k=>k!=='metrics'&&B[k]);
-  if(!roNow()&&(!p.start||!any)){ const L=[['crew','Add your crew'],['lighting','Start your equipment list'],['notes','Jot a scout note'],['amps','Plan your power'],['plot','Sketch the set'],['metrics','Look up a light']].filter(([k])=>!B[k]).map(([k,t])=>hRow(k,t)); if(!days.length&&!S.length)L.unshift(hIt('doc','Add a call sheet','data-h="cqadd"'));
+  if(!roNow()&&(!p.start||!any)){ const L=[['crew','Add your crew'],['lighting','Start your equipment list'],['notes','Jot a scout note'],['amps','Plan your power'],['plot','Sketch the set'],['metrics','Look up a light']].filter(([k])=>!B[k]).map(([k,t])=>hRow(k,t)); if(!days.length)L.unshift(hIt('doc',S.length?'Add another call sheet':'Add a call sheet','data-h="cqadd"'));
     if(L.length)h+=`<div class="hcard"><div class="ht"><span>Start anywhere</span></div>${L.join('')}</div>` }
   {const f=hPin(p); if(f)h+=`<button type="button" class="hcard hpin" data-h="pin"><svg viewBox="0 0 24 24">${CQ_IC.pin}</svg><span>${esc(f.n.t)||'A photo from '+esc(f.l.name)}</span></button>`}
   const O=[], db=hDouble(today), nw=hNoWrap(p,today); if(db)O.push(hRow('crew',db+' double booked')); if(nw.length)O.push(hRow('time','No wrap time',nw.length===1?hDay(nw[0].date):nw.length+' days','wrap'));
@@ -6977,7 +7000,7 @@ function renderHome(){ const p=P(), box=$('hBox'); if(!box||!window.hGo)return; 
   if(window.GT_ACCT){ const on=GT_ACCT.on(); if(!on||window.GT_SYNC==='wait')h+=`<div class="hcard one">${hRow('cloud','Not backed up yet',on?'Trying again':'Sign in','acct')}</div>` }
   if(box._h!==h)box.innerHTML=box._h=h }
 window.hGo=1;
-$('hBox').onclick=e=>{ const b=e.target.closest('[data-h]'); if(!b)return; const k=b.dataset.h, q=b.dataset.q; if(k==='cqadd')return cqAdd(q||''); if(k==='cqpg')return pvSheet(q); if(k==='cqed')return cqEdit(q); if(k==='wx')return cwOpen({m:'wx',step:'day',d:q}); if(k==='wxset')return wxAsk(q);
+$('hBox').onclick=e=>{ const b=e.target.closest('[data-h]'); if(!b)return; const k=b.dataset.h, q=b.dataset.q; if(k==='cqadd')return cqAdd(q||''); if(k==='cqls')return cwOpen({m:'cq',step:'list'}); if(k==='cqpg')return pvSheet(q); if(k==='cqed')return cqEdit(q); if(k==='wx')return cwOpen({m:'wx',step:'day',d:q}); if(k==='wxset')return wxAsk(q);
   if(k==='pin'){ const f=hPin(P()); if(!f)return; nd().sel=f.l.id; go('notes'); return openNote(f.n.id) } if(k==='acct')return $('acctBtn').click(); if(k==='gcal')return gcUpdate(P());
   if(k==='wrap'){const d=hNoWrap(P(),dkey(new Date()))[0], T=d&&td(); if(T){if(isSplit()&&dayDept(d)!==curDept())P().dept=dayDept(d); T.wk=wkOf(d.date)} timeTab='h'; return go('time')} go(k) };
 addEventListener('gtsync',()=>{if(!homeEl.hidden)renderHome()}); addEventListener('gtin',()=>renderHome());
@@ -8010,6 +8033,7 @@ function renderCrew(){
     `<div class="brows" style="min-height:${h}px;background-size:${cw}px 100%">${wk}${bars}`+
     (crew.length?'':isSplit()?`<div class="bhint"><b>No ${curDept()} crew yet.</b><br>Open the Rolodex and tap + to add people. ${curDept()==='grip'?'Key Grip, BBG, Grip and Dolly Grip':'Gaffer, BBE, electrics and the rest of the lighting crew'} land here. A Swing or Specialty can switch departments from their menu.</div>`:`<div class="bhint"><b>No crew yet.</b><br>Open the Rolodex and tap + to add people — they start on every day of the job.${crewOf().length||!cwJobs().length?'':'<button type="button" class="cpfrom" data-cwfrom="1">Add crew from another job</button>'}</div>`)+
     `</div></div>`;
+  bd.style.setProperty('--bw',bw+'px'); /* the no crew yet message stays in view on a job of several weeks */
   bd.classList.toggle('wks',B.wks.length>1);
   /* opens on this week (week 1 when today isn't in the job), then stays where you left it */
   const fresh=B.at!==p.id, ti=dkeys(days).indexOf(todayK); if(bd.clientWidth)B.at=p.id;
@@ -8020,6 +8044,7 @@ function renderCrew(){
 /* only the people with a day on screen have a row. The rest are counted on a line at the bottom that goes to their week */
 function layRows(now){
   const n=B.n, sl=bd.scrollLeft, lo=Math.max(0,Math.floor(sl/B.cw+.04)), hi=Math.min(n-1,Math.ceil((sl+(bd.clientWidth||350))/B.cw-.04)-1), k=lo+'-'+hi; if(!n||!B.all||(k===B.lay&&!now))return; B.lay=k;
+  {const O=offSet(), K=dkeys(B.days); let m=0; while(lo+m<=hi&&O.has(K[lo+m]))m++; bd.style.setProperty('--offl',(lo+m>hi?0:m*B.cw)+'px')}
   const sp=new Map(B.all.map(r=>[r,r.map(a=>span(a,B.days))])), here=r=>B.wks.length<2||sp.get(r).some(([s,e])=>s<=hi&&e>=lo); B.rows=B.all.filter(here);
   const put=(id,i)=>[bd.querySelector(`.bar[data-id="${CSS.escape(id)}"]`),lblOf(id)].forEach(e=>{if(!e)return; e.classList.toggle('gone',i<0); if(i>=0)e.style.top=(TOPPAD+i*STEP)+'px'});
   B.all.forEach(r=>{const i=B.rows.indexOf(r); r.forEach(a=>put(a.id,i))});
@@ -8811,7 +8836,7 @@ const cqAll=p=>Array.isArray(p.sheets)?p.sheets.filter(s=>s&&s.id&&s.d):[];
 const cqOn=(p,k)=>cqAll(p).filter(s=>s.d===k).sort((a,b)=>(b.ts||0)-(a.ts||0))[0]||null;
 const cqBy=id=>cqAll(P()).find(s=>s.id===id)||null, cqPlace=l=>String(l||'').split(',')[0].trim();
 const CQ_IC={loc:'<path d="M12 21s-6.5-5.6-6.5-11a6.500 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.400"/>',sc:'<path d="M4 9h16v10H4zM4 9l-.6-3 15.7-2.8.6 3M8 5.2l2 2.7M12.5 4.4l2 2.7"/>',doc:'<path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/>',pin:'<path d="M9 3h6M10 3v6l-3 4h10l-3-4V3M12 13v8"/>'};
-const hTail='<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>', hIt=(ic,t,at,tag)=>`<${tag||'button type="button"'} class="hrow" ${at}><svg class="k" viewBox="0 0 24 24">${CQ_IC[ic]}</svg><span>${esc(t)}</span><em>${hTail}</em></${(tag||'button').split(' ')[0]}>`;
+const hTail='<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>', hIt=(ic,t,at,tag,n)=>`<${tag||'button type="button"'} class="hrow" ${at}><svg class="k" viewBox="0 0 24 24">${CQ_IC[ic]}</svg><span>${esc(t)}</span><em>${n||''}${hTail}</em></${(tag||'button').split(' ')[0]}>`;
 /* a day's call sheet on Home: where (opens the map), the scenes, and the sheet itself */
 const cqTop=s=>s?(s.loc?hIt('loc',cqPlace(s.loc),`href="https://maps.apple.com/?q=${encodeURIComponent(s.loc)}" target="_blank" rel="noopener"`,'a'):'')+(s.sc?hIt('sc',(/[,&–-]/.test(s.sc)?'Scenes ':'Scene ')+s.sc,`data-h="cqed" data-q="${esc(s.id)}"`):''):'';
 const cqLow=s=>s?hIt('doc','Call sheet',`data-h="cqpg" data-q="${esc(s.id)}"`):'', cqBtn=k=>roNow()?'':`<button type="button" class="hadd" data-h="cqadd" data-q="${k||''}">+ Add call sheet</button>`;
@@ -8841,23 +8866,23 @@ async function cqTake(F,o){ const keep=o.keep, pid=P().id;
     W.pics.catch(()=>{}); if(back){ W.loc=W.loc||back.loc||''; W.sc=W.sc||back.sc||'' }
     if(CW!==W)return; W.step='check'; cwDraw(); W.pics.catch(()=>{if(CW===W){closeCw(); toast('Could not read that file',3500)}}) }
   catch(e){ if(CW===W)closeCw(); console.error('call sheet',e); toast(e&&e.name==='PasswordException'?'That PDF has a password on it':e&&e.old?'This device can’t open PDFs in the app. A screenshot of it works.':'Could not read that file',4500) } }
-/* pasted (Ctrl or Cmd V on Home, or held and pasted in the box) or dropped on Home. With a mouse the button goes straight to the files; a phone gets the sheet with both */
-const cqAdd=d=>roNow()?0:navigator.maxTouchPoints>0?cwOpen({m:'cq',step:'paste',d}):cqPick({m:'home',d});
-$('cwBody').addEventListener('beforeinput',e=>{if(e.target.id==='cqP')e.preventDefault()});
-const cqHere=()=>!roNow()&&!homeEl.hidden&&(!CW||CW.m==='cq'&&/^(list|paste)$/.test(CW.step))&&$('pView').hidden, cqDay=()=>CW&&CW.d||($('hBox').querySelector('[data-h=cqadd][data-q]')||{dataset:{}}).dataset.q||'', cqFiles=d=>{ const L=[...(d&&d.files||[])]; return L.length?L:[...(d&&d.items||[])].filter(i=>i.kind==='file').map(i=>i.getAsFile()).filter(Boolean) };
-document.addEventListener('paste',e=>{ const own=e.target&&e.target.closest&&e.target.closest('#cqP'); if(!cqHere()||!own&&/^(INPUT|TEXTAREA)$/.test((e.target||{}).tagName||''))return; const F=cqFiles(e.clipboardData); if(own||F.length)e.preventDefault(); if(F.length)return cqTake(F,{m:'home',d:cqDay()}); if(own)toast('That’s words, not the file. Copy the PDF itself, or choose it above.',4000) });
+/* pasted (Ctrl or Cmd V on Home) or dropped on Home. The button goes straight to the files: there was a box to hold and paste in too, but the user's own device gave it only words for a copied PDF (Jan 1, 2027) */
+const cqAdd=d=>{if(!roNow())cqPick({m:'home',d})};
+const cqHere=()=>!roNow()&&!homeEl.hidden&&(!CW||CW.m==='cq'&&CW.step==='list')&&$('pView').hidden, cqDay=()=>CW&&CW.d||($('hBox').querySelector('[data-h=cqadd][data-q]')||{dataset:{}}).dataset.q||'', cqFiles=d=>{ const L=[...(d&&d.files||[])]; return L.length?L:[...(d&&d.items||[])].filter(i=>i.kind==='file').map(i=>i.getAsFile()).filter(Boolean) };
+document.addEventListener('paste',e=>{ if(!cqHere()||/^(INPUT|TEXTAREA)$/.test((e.target||{}).tagName||''))return; const F=cqFiles(e.clipboardData); if(F.length){e.preventDefault(); return cqTake(F,{m:'home',d:cqDay()})} if(((e.clipboardData||{}).types||[]).length)toast('That came in as words, not a file. Tap the call sheet button and choose the PDF.',4500) });
 { let out=0; const has=e=>e.dataTransfer&&[...(e.dataTransfer.types||[])].includes('Files'), lit=y=>document.body.classList.toggle('cqdrop',y);
   document.addEventListener('dragover',e=>{ if(!has(e))return; e.preventDefault(); const y=cqHere(); e.dataTransfer.dropEffect=y?'copy':'none'; lit(y); clearTimeout(out); out=setTimeout(()=>lit(false),400) });
   document.addEventListener('drop',e=>{ if(!has(e))return; e.preventDefault(); lit(false); if(!cqHere())return; const F=cqFiles(e.dataTransfer); if(F.length)cqTake(F,{m:'home',d:cqDay()}) }) }
 
 /* what it found, to check: the day, the location, the scenes */
 const cqDays=()=>dkeys(jobDays()).filter(k=>!offSet().has(k));
+/* from a past day, or a day that isn't this job's: it may only be here for the people on it */
+const cqOld=()=>{const W=CW, K=cqDays(); return !W.id&&!!(W.crew&&W.crew.length)&&!!W.d&&(W.d<dkey(new Date())||K.length>0&&!K.includes(W.d)&&W.d!==dkey(new Date()))};
 function cqNote(){ const W=CW, d=W.d, o=d&&cqOn(P(),d), K=cqDays(), today=dkey(new Date()); if(!d)return W.nod&&!W.id?'There’s no date on it.':''; if(o&&o.id!==W.id)return 'This replaces the one you have for that day.';
-  if(K.length&&!K.includes(d)&&d!==today)return 'That’s not one of this job’s days, so it won’t come up on Home. It’s under ••• there.'; if(W.nod&&!W.id)return 'There’s no date on it. Check the day.'; return '' }
+  if(K.length&&!K.includes(d)&&d!==today)return 'That’s not one of this job’s days. It gets a line of its own on Home.'; if(W.nod&&!W.id)return 'There’s no date on it. Check the day.'; return '' }
 function cqDraw(){ const W=CW, b=$('cwBody'), hd=t=>`<div class="shhd one"><div><h2>${t}</h2></div><button type="button" class="back" data-cq="x" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`, foot=(...L)=>{const f=$('cwFoot'); f.hidden=!L.length; f.innerHTML=L.map(([k,t,c])=>`<button type="button" class="big ${c}" data-cq="${k}">${t}</button>`).join('')};
   const file=(t,s,r,at)=>`<button type="button" class="cqf" ${at}><svg viewBox="0 0 24 24">${CQ_IC.doc}</svg><span><b>${esc(t)}</b><small>${s}</small></span><em>${r}</em></button>`;
   if(W.step==='read'){ b.innerHTML=hd('Call sheet')+file(W.n,'Reading it…','','disabled'); foot(); return fitH() }
-  if(W.step==='paste'){ b.innerHTML=hd('Add a call sheet')+`<button type="button" class="cqf" data-cq="pick"><svg viewBox="0 0 24 24">${CQ_IC.doc}</svg><span><b>Choose the file</b><small>A PDF or a photo</small></span><em>${hTail}</em></button><div class="cqp" id="cqP" contenteditable="true" data-ph="Copied it? Hold here and tap Paste" role="textbox" aria-label="Paste the call sheet here" autocapitalize="off" spellcheck="false" inputmode="none"></div>`; foot(); return fitH() }
   if(W.step==='list'){ const L=cqAll(P()).sort((a,b)=>a.d<b.d?1:-1); b.innerHTML=hd('Call sheets')+(L.length?`<div class="cql">${L.map(s=>file(hDay(s.d)+(ymd(s.d).getFullYear()!==new Date().getFullYear()?', '+s.d.slice(0,4):''),esc(cqPlace(s.loc))||(s.pg||[]).length+((s.pg||[]).length===1?' page':' pages'),hTail,`data-cq="open" data-q="${esc(s.id)}"`)).join('')}</div>`:'<div class="tnote">None on this job yet.</div>'); roNow()?foot():foot(['add','+ Add call sheet','save']); return fitH() }
   const pg=W.pn+(W.pn===1?' page':' pages'), wl=W.d?hDay(W.d)+(ymd(W.d).getFullYear()!==new Date().getFullYear()?', '+W.d.slice(0,4):''):'Pick the day', nt=cqNote();
   b.innerHTML=hd('Call sheet')+file(W.n||'Call sheet',W.all>W.pn?`The first ${W.pn} of ${W.all} pages`:pg,'Change','data-cq="file"')
@@ -8865,14 +8890,15 @@ function cqDraw(){ const W=CW, b=$('cwBody'), hd=t=>`<div class="shhd one"><div>
     +`<div class="cqb"><label><span>Day</span><strong${W.d?'':' class="none"'}>${wl}</strong><input type="date" id="cqD" value="${esc(W.d||'')}" aria-label="The day this call sheet is for"></label>${nt?`<p class="cqn">${nt}</p>`:''}
     <label><span>Location</span><textarea id="cqL" rows="1" maxlength="200" placeholder="Name and address" autocapitalize="words" autocomplete="off" aria-label="Location">${esc(W.loc||'')}</textarea></label>${!W.loc&&W.maybe&&W.maybe.length?`<div class="cqm"><p>Is it one of these?</p>${W.maybe.map((a,i)=>`<button type="button" class="tchip" data-cq="may" data-q="${i}">${esc([a.nm,a.addr].filter(Boolean).join(', '))}</button>`).join('')}</div>`:''}
     <label><span>Scenes</span><input id="cqS" maxlength="160" placeholder="If there are any" autocomplete="off" autocapitalize="characters" enterkeyhint="done" aria-label="Scenes" value="${esc(W.sc||'')}"></label></div>`;
-  foot(...(W.step==='edit'?[['save','Save','save'],['del','Remove call sheet','back2 cqx']]:[['save','Add to Home','save']])); cqFit(); fitH() }
+  foot(...(W.step==='edit'?[['save','Save','save'],['del','Remove call sheet','back2 cqx']]:[['save','Add to Home','save'],...(cqOld()?[['who','Just add the crew','back2']]:[])])); cqFit(); fitH() }
 const cqFit=()=>{const t=$('cqL'); if(t){t.style.height='auto'; t.style.height=t.scrollHeight+'px'}};
 $('cwBody').addEventListener('input',e=>{ if(!CW||CW.m!=='cq')return; if(e.target.id==='cqL'){ CW.loc=e.target.value.replace(/\s*\n\s*/g,', '); const m=$('cwBody').querySelector('.cqm'); if(m)m.hidden=!!CW.loc.trim(); cqFit() } else if(e.target.id==='cqS')CW.sc=e.target.value });
 $('cwBody').addEventListener('change',e=>{ if(CW&&CW.m==='cq'&&e.target.id==='cqD'){ CW.d=ymd(e.target.value)?e.target.value:''; const st=$('cwBody').scrollTop; cqDraw(); $('cwBody').scrollTop=st } });
 $('cwBody').addEventListener('keydown',e=>{ if(e.key==='Enter'&&/^cq[LS]$/.test(e.target.id)){e.preventDefault(); e.target.blur()} });
-async function cqTap(b){ const k=b.dataset.cq, W=CW; if(!k||!W)return; if(k==='x')return closeCw(); if(k==='add')return cqAdd(''); if(k==='pick')return cqPick({m:'home',d:W.d}); if(k==='file')return cqPick({m:'home',d:W.d,keep:W.id});
+async function cqTap(b){ const k=b.dataset.cq, W=CW; if(!k||!W)return; if(k==='x')return closeCw(); if(k==='add')return cqAdd(''); if(k==='file')return cqPick({m:'home',d:W.d,keep:W.id});
   if(k==='open'){ closeCw(); return pvSheet(b.dataset.q) }
   if(k==='may'){ const a=W.maybe[+b.dataset.q]; W.loc=[a.nm,a.addr].filter(Boolean).join(', '); return cqDraw() }
+  if(k==='who')return cqWho(W.crew,'home');
   if(k==='del')return arm(b,'Remove call sheet',()=>cqDrop(W.id));
   if(k==='save'){ if(!W.d){ toast('Pick the day it’s for'); return } if(W.busy)return; W.busy=true; blurAll(); const p=P(); let ids=null;
     if(W.pics){ b.textContent='Saving…'; try{ const L=await W.pics; ids=[]; for(const v of L){ const id='ph'+Date.now().toString(36)+Math.floor(Math.random()*46656).toString(36)+ids.length; await phPut(id,{d:v.d,w:v.w,h:v.h}); ids.push(id) } }catch(e){ W.busy=false; phGone(ids); if(CW===W){cqDraw(); toast('No room left on this phone for the pages',3500)} return } }
@@ -9218,8 +9244,9 @@ function drawCPrev(){
     const inWk=bars.filter(b=>b.s<=we&&b.e>=wd[0]);
     const lanes=[...new Set(inWk.map(b=>b.lane))].sort((x,y)=>x-y);
     const bh=inWk.map(b=>{const c0=b.s<wd[0]?0:b.s.getDay(), c1=b.e>we?6:b.e.getDay(), L=lanes.indexOf(b.lane), nm=person(b.a).name.trim(), first=nm.split(/\s+/)[0];
-      const span1=c1-c0+1, label=cpLabel(b.a,nm,first,span1*colW-4-8);
-      return `<div class="cpbar${b.a.rig?' rig':''}${b.s<wd[0]?' cl':''}${b.e>we?' cr':''}" style="--k:${roleC(b.a.role)};left:calc(${c0}/7*100% + 2px);width:calc(${span1}/7*100% - 4px);top:${L*LH}px" title="${esc(nm+' · '+b.a.role)}">${label}</div>`}).join('');
+      let o=0; while(c0+o<c1&&cls(wd[c0+o])==='off')o++; /* the name starts after the days off, not under their shade */
+      const span1=c1-c0+1, label=cpLabel(b.a,nm,first,(span1-o)*colW-4-8);
+      return `<div class="cpbar${b.a.rig?' rig':''}${b.s<wd[0]?' cl':''}${b.e>we?' cr':''}" style="--k:${roleC(b.a.role)};left:calc(${c0}/7*100% + 2px);width:calc(${span1}/7*100% - 4px);top:${L*LH}px${o?`;padding-left:calc(${o}/7*100% + 3px)`:''}" title="${esc(nm+' · '+b.a.role)}">${label}</div>`}).join('');
     h+=`<div class="cpwk"><div class="cpcols">${cols}</div><div class="cpnums">${nums}</div><div class="cpbars" style="height:${lanes.length*LH}px">${bh}</div>${offc.includes("off")?`<div class="cpcols cpoff">${offc}</div>`:""}</div>`;
   }
   $('cpBody').innerHTML=h; $('cpBody').scrollTop=0;
@@ -9368,7 +9395,7 @@ const syKinds=()=>[
   {k:'lights',f:'list',ts:MLTS,get:()=>myLights,put:v=>{myLights=v; store.set(MLKEY,JSON.stringify(v))}},
   {k:'billing',f:'list',ts:IVTS,get:()=>ivMe,put:v=>{ivMe=v; ivPayFix(); store.set(IVKEY,JSON.stringify(v))}},
   {k:'game',f:'g',ts:GTS,get:()=>G,put:v=>{G=gameFix(v); store.set(GKEY,JSON.stringify(G)); paintCoins()}},
-  /* the look you picked. The website's server takes the five above and nothing else for now: there it stays on the device until it does (GT_SETTINGS) */
+  /* the look you picked. The test site's server takes it since Jan 1, 2027; the live one once it's installed there (GT_SETTINGS in web-src/shim.js). Elsewhere it stays on the device */
   ...(!window.GT_WEB||window.GT_SETTINGS?[{k:'settings',f:'v',ts:'gt.lookTs',get:()=>({look:store.get('gt.look')==='low'?'low':'neon'}),put:v=>{const k=v&&v.look==='low'?'low':'neon'; store.set('gt.look',k); lkNew=false; if(pCur==='look')popClose(); lookPaint(k)}}]:[])];
 /* busy = you're typing, a sheet is open, something is being dragged or an Undo is showing: changes from another device wait until you're done */
 const syBusy=()=>{const a=document.activeElement, b=[...document.body.classList].filter(c=>c!=='acct'&&!(c==='shsh'&&window.GT_ACCT&&shS&&/^(share|code)$/.test(shS.m)));   /* nothing is being typed on the Share screen: it may change under your eyes */
@@ -10491,8 +10518,8 @@ em{font-style:normal;font-weight:700;font-size:17px;white-space:nowrap;text-alig
 .mw i{flex:none;position:relative;width:50px;height:30px;border-radius:15px;background:rgba(255,255,255,.14)}.mw i:after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#cfc6f5;transition:transform .2s}.mw.on i{background:var(--btn);box-shadow:inset 0 0 0 1.5px var(--bte)}.mw.on i:after{transform:translateX(20px);background:#fff}
 .ro .ops:not(.lk),.ro .zas,.ro .zp,.ro .sadd,.ro .dgo,.ro .op1,.ro #pw,.ro #un,.ro .stp button,.ro .sb .row .pill:not([data-a=close]),.ro .lr.add,#vo{display:none}.ro .in{pointer-events:none}.ro #vo{display:block;color:var(--ac);font-size:14.5px}
 @media(max-width:350px){.stp.r.ftr .stp{width:196px;gap:6px}.stp.r.ftr .stp button{width:44px}.stp.r.ftr .fi .in{padding:0 26px 0 6px}}
-/* Low key: the same page with the color turned down. The legs and the 220V outline keep a little of theirs */
-.low{--v2:#a9ad62;--mc:#5c5c66;--ml:#8a8a93;--ac:#b9b9c2}.low .gtw:before,.low .gt button:before,.low .gt button:after{background:#8a8a93}.low .num{background:#c3c3cb;color:#121214}.low #tabs .on{box-shadow:inset 0 0 0 1.5px #8a8a93}.low #locs{border-color:#8a8a93}.low .gt .on{border-color:#c3c3cb}.low .eb{background:#1b1b1f}.low .zl.R{background:#2a1a1e;border-color:#6d3640}.low .zl.B{background:#191f2c;border-color:#3b5073}.low .zl.K{background:#0c0c0d;border-color:#55555e}.low .lt.W{background:#cdd07a}.low .lg{border-color:#8a8a93}.low .lt.K{box-shadow:0 0 0 1.5px #8a8a93}
+/* Low key: the same page with the color turned down, and one clear yellow for what is picked and for the split. The legs and the 220V outline keep a little of theirs */
+.low{--v2:#a9ad62;--mc:#f6cd4c;--ml:#8a8a93;--ac:#f6cd4c}.low .gtw:before,.low .gt button:before,.low .gt button:after{background:var(--ac)}.low .num{color:#121214}.low #tabs .on{box-shadow:inset 0 0 0 1.5px var(--ac);color:var(--ac)}.low .eb{background:#1b1b1f}.low .zl.R{background:#2a1a1e;border-color:#6d3640}.low .zl.B{background:#191f2c;border-color:#3b5073}.low .zl.K{background:#0c0c0d;border-color:#55555e}.low .lt.W{background:#cdd07a}.low .lg{border-color:#8a8a93}.low .lt.K{box-shadow:0 0 0 1.5px #8a8a93}.low .lgs>div:not(.warn):not(.bad){background:none}
 .low .gt .on{background:#2c2c32}.low .zn small,.low .gc em{color:var(--lbl)}.low .lgs u{background:#0c0c0d}.low .mw i:after{background:#d9d9de}.low .swd .nd{background:#5c5c66}.low .wN{stroke:#d9d9de}.low .wK{stroke:#66666f}
 </style>
 <div id="pg">
@@ -11055,7 +11082,7 @@ const A={
  addbox:id=>open('add',{p:id,ft:defFt(IX[id].p)}), dims:id=>{ const X=IX[id], k=X.p&&!X.b?X.p.k:'ed'; if(k==='ed')return open('dims',{at:id}); if(!two(k))return open('add',{p:id,ft:defFt(X.p),d:1}); const d=Object.keys(DIMS).find(d=>DIMS[d].k===k); open('pick',{at:id,ft:defFt(X.p),dp:d,dm:d}) },
  putdim:d=>{ const s=SH; open('pick',{...(s.t==='dims'?{at:s.at}:s.p?{at:s.p,ft:s.ft}:{at:s.S,newP:{k:s.k,l:s.l||0},ft:s.ft}),dp:d,dm:d}) },
  side:k=>{ const s=SH, X=IX[s.at]; if(X&&(X.b||X.p&&!['b100','b60'].includes(X.p.k)))return k==='dim'?s.t==='dims'||s.dp||A.dims(s.at):A[X.b||X.p.k==='ed'?'pick':'add'](s.at); if(k!=='light')open('add',{...(s.t==='add'?s.p?{p:s.p}:{S:s.S,k:s.k,l:s.l}:s.newP?{S:s.at,k:s.newP.k,l:s.newP.l}:{p:s.at}),ft:s.ft,d:k==='dim'?1:0}); else if(s.t==='add')open('pick',s.p?{at:s.p,ft:s.ft}:{at:s.S,newP:{k:s.k,l:s.l||0},ft:s.ft}) },
- sc:c=>{c=c==='none'?'':c; if(c!==SH.c)SH.a=0; SH.c=c; drawSheet()}, rates:()=>open('rates'), ratp:n=>{chg(()=>CABS.forEach(c=>setR(c,pct(c,+n))),'Cable ratings set'); drawSheet()}, sf:d=>{SH.ft=nxt(SH.ft||0,+d,!SH.c); SH.t==='pick'?drawPk():drawSheet()}, sl:d=>{SH.lf=nxt(SH.lf||0,+d,1); drawPk()}, lf:(id,d)=>{chg(()=>{const i=IX[id].i; i.lf=nxt(i.lf||0,+d,1)},'','lf'+id); drawSheet()}, putbox:commitBox, spn:n=>{const g=SH.go; SH={...SH.nx,sp:+n}; g==='putbox'?commitBox('sp'):A.insbox('sp')},
+ sc:c=>{c=c==='none'?'':c; if(c!==SH.c)SH.a=0; SH.c=c; drawSheet()}, rates:()=>open('rates'), ratp:n=>{chg(()=>CABS.forEach(c=>setR(c,pct(c,+n))))/* no message: it lay over Done, and the numbers on the sheet say it */; drawSheet()}, sf:d=>{SH.ft=nxt(SH.ft||0,+d,!SH.c); SH.t==='pick'?drawPk():drawSheet()}, sl:d=>{SH.lf=nxt(SH.lf||0,+d,1); drawPk()}, lf:(id,d)=>{chg(()=>{const i=IX[id].i; i.lf=nxt(i.lf||0,+d,1)},'','lf'+id); drawSheet()}, putbox:commitBox, spn:n=>{const g=SH.go; SH={...SH.nx,sp:+n}; g==='putbox'?commitBox('sp'):A.insbox('sp')},
  pick:id=>{const p=IX[id].b?null:IX[id].p; open('pick',{at:id,...(p&&BCM[p.k]&&!full(p)?{ft:defFt(p)}:{})})}, pq:d=>{SH.q=Math.max(1,Math.min(99,SH.q+ +d)); drawPk(1)}, pdm:d=>{SH.dm=d; drawPk()}, pc:c=>{SH.cat=SH.cat===c?'':c; pickList(); $('pl2').scrollTop=0}, addit:putLight,
  take:(...n)=>{const was=selL(); SH.sel=n.join(':'); SH.dm=SH.dp||''; SH.w=0; const lt=selL(); if(lt&&lt.f)SH.q=lt.f*(SH.cnt||1); else if(SH.cnt)SH.q=SH.cnt; else if(was&&was.f)SH.q=1; const a=root.activeElement; if(a&&a.blur)a.blur(); $('pl2').querySelectorAll('.lr').forEach(b=>b.classList.toggle('on',b.dataset.a==='take:'+SH.sel)); drawPk(SH.cnt); const o=$('pl2').querySelector('.on'); if(o)o.scrollIntoView({block:'nearest'})},
  plat:id=>{const p=APP.plot().plots.find(p=>p.id===id); if(p){APP.plotAt(id,!p.on); pickList()}},
@@ -17119,7 +17146,7 @@ const pIOS=()=>/iPhone|iPad|iPod/.test(pUA())||(/Macintosh/.test(pUA())&&navigat
 const pWhere=()=>!window.GT_WEB?'claude':navigator.standalone||matchMedia('(display-mode:standalone)').matches?'app':/Instagram|FBAN|FBAV|FB_IAB|Barcelona|musical_ly|BytedanceWebview|Snapchat/i.test(pUA())?'inapp':'web';
 const P_BUG='<section><b>Found a bug, or have an idea?</b>Tap <b style="display:inline">•••</b> on Home, then Report a bug or send feedback. It goes straight to the gaffer building this.</section>',
   P_CHK='<section><b>Double-check the numbers</b>Gear data and power plans can have mistakes. Check them before you rely on them.</section>';
-const lkPic=c=>`<span class="lkp ${c}" aria-hidden="true"><i><b>Harbor Nights</b></i><i>Wed, Jan 13<b>Day 8 of 15</b></i><i class="r" style="--q:${c==='n'?'#a56bff':'#c9c9d0'}">Sam, Casey, Riley</i><i class="r" style="--q:${c==='n'?'#ff8a3d':'#c9c9d0'}">No wrap time</i><i class="r" style="--q:${c==='n'?'#38c8ff':'#c9c9d0'}">EQ</i></span>`;
+const lkPic=c=>`<span class="lkp ${c}" aria-hidden="true"><i><b>Harbor Nights</b></i><i>Wed, Jan 13<b>Day 8 of 15</b></i><i class="r" style="--q:${c==='n'?'#a56bff':'#f6cd4c'}">Sam, Casey, Riley</i><i class="r" style="--q:${c==='n'?'#ff8a3d':'#f6cd4c'}">No wrap time</i><i class="r" style="--q:${c==='n'?'#38c8ff':'#f6cd4c'}">EQ</i></span>`;
 function popHTML(k){
   if(k==='look')return ['Pick your look',`<p>You can change it any time in the ••• on Home.</p><div class="lk2">${[['neon','Neon','n'],['low','Low key','l']].map(([v,t,c])=>`<button type="button" data-lk="${v}" class="${(v==='low')===lowKey()?'on':''}" aria-pressed="${(v==='low')===lowKey()}">${lkPic(c)}${t}</button>`).join('')}</div>`,['Start']];
   if(k==='amps')return ['Check it before you power up','<p>AMPS is a planning tool, and this is a beta. It works from spec sheets and typical cable and gear, and it can be wrong.</p><section class="warn"><b>Before anything gets power</b>Check the plan against the plates on your gear and the cable you really have. Then meter it.</section><p>The final call is yours.</p>',['I understand']];
@@ -17150,11 +17177,12 @@ let trAt=-1, trHold=false, trL=[]; const gTour=document.createElement('div'); gT
 const trTile=k=>barRun.querySelector('[data-go="'+k+'"]');
 const TOUR=[{el:()=>[$('projBtn')],h:'Your job',t:'Start here. Tap it for your other jobs or a new one. Each job keeps its own gear, crew, hours and notes.'},
   {el:()=>[...document.querySelectorAll('#home .hdates label')],h:'Job dates',t:'Set these first. CREW builds its calendar from them.'},
+  {el:()=>[$('hBox').querySelector('[data-h=cqadd]')],h:'Call sheet',t:'Add the PDF. Home then shows the location and scenes, and it can bring your crew in too.'},
   {two:{lighting:'Your gear list',crew:'Who’s working which days'}},{two:{time:'Hours, overtime and your invoice',notes:'Scout notes and photos'}},
   {two:{amps:'Plan your power',plot:'Draw your lighting overhead'}},{two:{metrics:'Light levels and specs',exp:'Expendables, plus loss & damage'}},
   {el:()=>[$('hBox').querySelector('[data-h=acct]')],on:()=>!(window.GT_ACCT&&GT_ACCT.on()),h:'Sign in',t:'Backs up your jobs and keeps them on all your devices.'},
   {el:()=>[$('shBtn')],h:'Share job',t:'Send your best boy a link and work on the same job together.'},
-  {el:()=>[document.querySelector('[data-dots=home]')],h:'•••',t:'The look, your backup, the calendar, and a way to send feedback.'}];
+  {el:()=>[document.querySelector('[data-dots=home]')],h:'•••',get t(){return $('shBtn2').hidden?'The look, your backup, the calendar, and a way to send feedback.':'Share this job with your best boy from here. Also the look, your backup, the calendar, and a way to send feedback.'}}];   /* a first job without a name or dates has Share in there */
 const trEls=s=>s.two?Object.keys(s.two).map(trTile):s.el();
 function trJoin(){ if(shWant||shGoing)return true; try{const j=JSON.parse(store.get('gt.join')||'null'); return !!j&&Date.now()-j.t<6e5}catch(e){return false} }
 function trOpen(){ trL=TOUR.filter(s=>(!s.on||s.on())&&trEls(s).every(e=>e&&e.getClientRects().length));   /* only what's on the screen */ if(!trL.length)return;
@@ -17174,7 +17202,7 @@ function trPlace(){ const R=trEls(trL[trAt]).map(x=>x.getBoundingClientRect()), 
   C.style.left=x+'px'; C.style.top=y+'px'; return fits }
 gTour.addEventListener('click',e=>{ if(e.target.closest('.tskip'))trClose(true); else if(e.target.closest('.tnext,.hole'))trNext() });
 addEventListener('keydown',e=>{ if(trAt>=0&&e.key==='Escape')trClose(true) }); addEventListener('resize',()=>{if(trAt>=0)trShow()});
-setInterval(()=>{ if(trAt<0)return; if(homeEl.hidden||pCur)return trClose(false); trPlace() },300);   /* the page can change underneath: a job arriving, the sign-in row */
+setInterval(()=>{ if(trAt<0)return; if(homeEl.hidden||pCur)return trClose(false); if(!trEls(trL[trAt]).every(e=>e&&e.getClientRects().length))return trNext(); trPlace() },300);   /* the page can change underneath: a job arriving, the sign-in row */
 $('abTour').onclick=()=>{ go('home'); trOpen() };
 setInterval(popTick,500);
 
