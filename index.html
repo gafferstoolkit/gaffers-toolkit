@@ -432,8 +432,8 @@ try{if(localStorage.getItem('gt.look')==='low'){document.documentElement.dataset
     background:color-mix(in srgb,var(--k) 20%,var(--bg));border:1px solid color-mix(in srgb,var(--k) 60%,transparent)}
   /* tap the count on a row: − and + right there. The pill floats over the row, so nothing moves under your finger */
   .sw .item .ihead .q{position:relative} .sw .item .ihead .q::after{content:"";position:absolute;inset:-16px -8px -16px -20px}
-  .qst{position:absolute;top:2px;right:8px;z-index:2;display:flex;align-items:center;gap:2px;height:54px;padding:0 5px;border-radius:999px;background:var(--card-hi);border:1.5px solid var(--pc,var(--k));box-shadow:-14px 0 18px 2px var(--panel)}
-  .qst button{width:44px;height:44px;border-radius:50%;background:var(--card);font-size:24px;line-height:1;display:grid;place-items:center} .qst button.p{background:var(--btn);box-shadow:var(--edge);color:#fff} .qst button:disabled{opacity:.35}
+  .qst{position:absolute;top:2px;right:8px;z-index:2;display:flex;align-items:center;gap:2px;height:46px;padding:0 3px;border-radius:999px;background:var(--card-hi);border:1.5px solid var(--pc,var(--k));box-shadow:-14px 0 18px 2px var(--panel)}
+  .qst button{position:relative;width:38px;height:38px;border-radius:50%;background:var(--card);font-size:24px;line-height:1;display:grid;place-items:center} .qst button.p{background:var(--btn);box-shadow:var(--edge);color:#fff} .qst button:disabled{opacity:.35} .qst button::after{content:"";position:absolute;inset:-5px}   /* a row is 52 high and cuts off what sticks out: the bubble fits in it, the thumb still gets 48 */
   .qst b{min-width:42px;text-align:center;font-size:20px;font-weight:800;font-variant-numeric:tabular-nums}
   /* catalogs line, with the way into check-off beside it */
   .catrow{display:flex;align-items:center;gap:10px;flex:none;margin-top:8px} .catrow .catline{flex:1 1 0;min-width:0;margin-right:0}
@@ -775,6 +775,11 @@ try{if(localStorage.getItem('gt.look')==='low'){document.documentElement.dataset
   .apg button.two::after{content:"";position:absolute;left:8px;right:8px;bottom:5px;height:4px;border-radius:2px;background:#ffd84d}
   .bh{position:absolute;top:0;bottom:0;width:min(26px,38%);touch-action:none;z-index:3}
   .bh.l{left:0}.bh.r{right:0}
+  /* the end being dragged lights up red (the user, Jan 2, 2027). A tenth of a second late, so a tap on the end of a bar doesn't flash */
+  @keyframes edOn{from{opacity:0}} @keyframes edGlow{from{box-shadow:0 10px 28px rgba(0,0,0,.6)}}
+  :is(.edl .bh.l,.edr .bh.r)::before{content:"";position:absolute;top:0;bottom:0;width:38px;pointer-events:none;animation:edOn .1s .1s both}
+  .edl .bh.l::before{left:0;background:linear-gradient(90deg,#ff3b3b 0 9px,rgba(255,59,59,.42) 9px,rgba(255,59,59,0))} .edr .bh.r::before{right:0;background:linear-gradient(270deg,#ff3b3b 0 9px,rgba(255,59,59,.42) 9px,rgba(255,59,59,0))}
+  .bar.lift.edl{box-shadow:-17px 0 16px -11px rgba(255,59,59,.95),0 10px 28px rgba(0,0,0,.6);animation:edGlow .1s .1s both} .bar.lift.edr{box-shadow:17px 0 16px -11px rgba(255,59,59,.95),0 10px 28px rgba(0,0,0,.6);animation:edGlow .1s .1s both}
   .nodates{padding-top:12vh}
   .nodates svg{width:54px;height:54px;stroke:var(--c-crew);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;margin-bottom:14px;filter:drop-shadow(0 0 8px rgba(166,107,255,.6))}
   .nodates{color:var(--lbl-hi)}
@@ -799,7 +804,7 @@ try{if(localStorage.getItem('gt.look')==='low'){document.documentElement.dataset
   .ist{display:flex;gap:14px;align-items:flex-start;margin:0 4px 14px;font-size:16.5px;line-height:1.4} .ist i{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:700;color:#fff;background:var(--btn);box-shadow:var(--edge)} .ist span{padding-top:3px} #cwFoot .big+.big{margin-top:8px}
   .rlist{overflow-y:auto;display:flex;flex-direction:column;min-height:0;margin-top:14px;max-height:calc(var(--appH,100vh)*.86 - 250px);-webkit-overflow-scrolling:touch;touch-action:none;overscroll-behavior-y:contain}
   /* typing a search (keyboard up): the buttons below step aside so the results get the room */
-  .rbox{flex:none;border:1px solid var(--line);border-radius:18px;background:var(--panel);overflow:hidden} .rft{flex:none} .rft .big{margin:0} #rdxSheet .shhd,#rdxSheet .smn{flex:none} .rft.solo{grid-template-columns:1fr} .rft.solo #rNew,body.rdxq .rft,body.rdxq #rMn{display:none} .remp .big{margin:0 0 10px}
+  .rbox{flex:none;border:1px solid var(--line);border-radius:18px;background:var(--panel);overflow:hidden} .rft{flex:none} .rft .big{margin:0} #rdxSheet .shhd,#rdxSheet .smn{flex:none} .rft.solo{grid-template-columns:1fr} .rft.solo #rAdd,body.rdxq .rft,body.rdxq #rMn{display:none} .remp .big{margin:0 0 10px}
   .mrow[hidden]{display:none} a.mrow{color:inherit;text-decoration:none}
   body.rdxq .rlist{max-height:calc(var(--appH,100vh)*.86 - 140px)}
   .rqrow{display:flex;gap:8px;align-items:center;flex:none}
@@ -931,7 +936,7 @@ try{if(localStorage.getItem('gt.look')==='low'){document.documentElement.dataset
   .tday .tdl span{display:block;font-size:15px;color:var(--muted);margin-top:2px}
   .tsw{margin-top:10px;margin-bottom:0!important;border-radius:18px}
   .tday .tdl .tdc{font-size:14px;color:color-mix(in srgb,var(--c-crew) 55%,#fff);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .tdcrew{margin-top:12px;padding:10px 12px;border-radius:12px;border:1px solid color-mix(in srgb,var(--c-crew) 35%,transparent);background:color-mix(in srgb,var(--c-crew) 8%,transparent)}
+  #tdNote{margin-top:12px} .tdcrew{margin-top:12px;padding:10px 12px;border-radius:12px;border:1px solid color-mix(in srgb,var(--c-crew) 35%,transparent);background:color-mix(in srgb,var(--c-crew) 8%,transparent)}
   .tdcrew b{display:block;font-size:13px;letter-spacing:.08em;color:var(--c-crew);margin-bottom:6px}
   .tdcrew button{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:5px 0;text-align:left;font-size:16px;font-weight:600} .tdcrew button+button{border-top:1px solid color-mix(in srgb,var(--c-crew) 22%,transparent)} .tdcrew button:active{opacity:.6}
   .tdcrew button span{flex:1;min-width:0} .tdcrew button small{display:block;color:var(--muted);font-size:13px;font-weight:500} .tdcrew button em{flex:none;font-style:normal;font-size:13.5px;font-weight:600;color:var(--muted);text-align:right;line-height:1.35} .tdcrew button em.own{color:var(--text)}
@@ -1147,6 +1152,7 @@ try{if(localStorage.getItem('gt.look')==='low'){document.documentElement.dataset
   .clrall.armed{background:#ff4d4d;border-color:#ff4d4d;color:#fff}
  
   /* add crew from another job, and message the crew (over the Rolodex too) */
+  .sheet:not(.kbtop) #cwBody:has(+#cwFoot[hidden]){max-height:calc(var(--appH,100vh)*.86 - 60px)}   /* no buttons under it: the room is the list's */
   #cwSheet{z-index:10} body.cwsh #pkScrim{opacity:1;pointer-events:auto} body.cwsh #cwSheet{transform:none}
   #cwBody .trow>span:last-child{min-width:0;flex:1} #cwBody .trow:disabled{opacity:.5} #cwBody h2{margin-top:18px} #cwBody h2:first-child{margin-top:0} #cwBody .dfield{background:var(--card);flex:1;min-width:0;min-height:60px;padding:8px 16px} #cwBody .svin{border-color:var(--line);height:52px} #cwBody .ntags{margin-bottom:10px} #cwBody .seg3{margin:10px 0 14px} #cwBody .tchip{--k:var(--c-crew)}
     .msx{width:44px;height:44px} .msf{padding:2px 0 16px} .msf[hidden]{display:none} .msbox .fhd{position:relative} .msbox .fhd input{position:absolute;inset:0;width:100%;height:100%;opacity:0;-webkit-appearance:none;appearance:none} .msbox .fhd+.fhd,.msbox .msf+.fhd{border-top:1px solid var(--line)} .msbox em{font-size:16px!important;font-weight:500!important;color:var(--muted);max-width:66%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .msbox em b{display:inline!important;font-size:16px!important;color:var(--text)} .msbox em.none{color:var(--lbl-hi)} .mswarn{color:#ffd84d!important} .mswho{margin:0 -18px -16px} .mswho .rrow{width:100%;padding:7px 18px;border-top:1px solid var(--line);text-align:left} .mswho .rrow:disabled{opacity:.5} .mswho .chk{flex:none} .mswho .on>.chk{background:var(--btn);border-color:var(--bte)} .msadd{display:block;width:100%;padding:10px 0 2px;text-align:left;color:var(--muted);font-size:16px;font-weight:500} .mswho .rinfo small i{font-style:normal;color:var(--muted)} .cwmsg{margin-top:12px}
@@ -1182,6 +1188,7 @@ try{if(localStorage.getItem('gt.look')==='low'){document.documentElement.dataset
   .sheet.kbtop{transform:translateY(-105%)}   /* closed while lifted: leave by the top (an open sheet's own rule wins) */
   .gsh.kbtop,#gbSheet.kbtop{height:var(--kbtopH,52%)}
   .kbk .sheet.kbtop{top:auto;bottom:var(--kb,0px);max-height:min(var(--kbtopH,92%),calc(var(--appH,100%) - env(safe-area-inset-top) - 10px));border-radius:28px 28px 0 0;border-top:1px solid var(--line);border-bottom:0;padding-top:16px;transform:translateY(calc(105% + var(--kb,0px)))}
+  .kbar .sheet:not(.dk){bottom:var(--kb,0px)} .kbar :is(.gsh,#gbSheet){height:calc(var(--appH,100%)*.86)}   /* an iPad's strip of shortcuts: just clear of it */
   .clp:not(.kbk) .sheet.kbtop{top:64px;border-radius:28px;border-top:1px solid var(--line);padding-top:16px;transform:translateY(calc(-105% - 64px))}   /* Claude's iPhone app pushes the page up under its round buttons when you type */
   /* iPad and computer: menus and lists keep a readable width in the middle; HOME, CREW and PLOT use the whole screen. On its side, HOME is four across */
   @media (min-width:700px){
@@ -1903,10 +1910,10 @@ if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('
   <div class="grab"></div>
   <div id="rdxList">
     <div class="shhd one"><div><h2>Rolodex</h2></div><button type="button" class="back dots" data-smn="rMn" aria-label="More" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg></button></div>
-    <div class="mbox mlist smn" id="rMn" hidden><button type="button" class="mrow" id="rCopyAll">Copy crew list</button><button type="button" class="mrow" id="rVcf">Import contacts</button><button type="button" class="mrow" id="rFrom" data-cwfrom="1">From another job</button><button type="button" class="mrow" id="rSort"><span id="rSortL">Sort by role</span></button></div>
+    <div class="mbox mlist smn" id="rMn" hidden><button type="button" class="mrow" id="rCopyAll">Copy crew list</button><button type="button" class="mrow" id="rSort"><span id="rSortL">Sort by role</span></button></div>
     <div class="rqrow"><input class="rsearch" id="rq" type="search" placeholder="Search name, role or number" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done"><button type="button" class="rqx" id="rqDone">Cancel</button></div>
     <div class="rlist" id="rlist"></div>
-    <div class="two2 rft"><button type="button" class="big back2" id="rNew">+ New person</button><button type="button" class="big save" id="rDone">Done</button></div>
+    <div class="two2 rft"><button type="button" class="big back2" id="rAdd">+ Add people</button><button type="button" class="big save" id="rDone">Done</button></div>
     <input type="file" id="rVcfIn" accept=".vcf,.vcard,text/vcard,text/x-vcard,text/directory" multiple hidden>
   </div>
   <form class="rform" id="rdxEdit" autocomplete="off">
@@ -8119,7 +8126,7 @@ bd.addEventListener('touchstart',e=>{
   const k0=Math.max(0,Math.min(B.n-1,Math.floor((t.clientX-bd.getBoundingClientRect().left+bd.scrollLeft)/B.cw)));
   drag={a,el,mode:h?h.dataset.h:'move',s0:s,e0:en,s:s,e:en,row0:ri,slot:ri,top:TOPPAD+ri*STEP,k0,
     x0:t.clientX,y0:t.clientY,sl0:bd.scrollLeft,st0:bd.scrollTop,lx:t.clientX,ly:t.clientY,armed:!!h,moved:false,timer:0,raf:0};
-  if(h){el.classList.add('lift');bd.classList.add('dragging');dragLoop()}
+  if(h){el.classList.add('lift','ed'+h.dataset.h);bd.classList.add('dragging');dragLoop()}
   else if(!roNow())drag.timer=setTimeout(()=>{
     if(!drag||drag.el!==el)return;
     drag.armed=true;drag.ax=drag.lx;drag.ay=drag.ly;el.classList.add('lift');bd.classList.add('dragging');
@@ -8182,7 +8189,7 @@ function splitAt(a,k){
 }
 function dragEnd(cancel){
   const d=drag; if(!d)return; drag=null; clearTimeout(d.timer); cancelAnimationFrame(d.raf); bd.classList.remove('dragging');
-  d.el.classList.remove('lift'); const cm=d.el.querySelector('.cutm'); if(cm)cm.remove();
+  d.el.classList.remove('lift','edl','edr'); const cm=d.el.querySelector('.cutm'); if(cm)cm.remove();
   if(!d.moved){
     if(!cancel&&d.armed&&d.mode==='move'){dragEndAt=Date.now();splitAt(d.a,d.k0)}
     return;
@@ -8318,12 +8325,12 @@ function renderRdx(){
   const byRole=rdxSort==='role', ri=r=>{const i=ROLES.findIndex(x=>x[0]===r.role); return i<0?99:i};
   $('rSortL').textContent=byRole?'Sort A to Z':'Sort by role';
   const list=rolodex.slice().sort((x,y)=>(byRole?ri(x)-ri(y):0)||x.name.localeCompare(y.name)).filter(r=>!q||[r.name,r.role,r.phone,r.email].join(' ').toLowerCase().includes(q));
-  $('rFrom').hidden=!cwJobs().length; $('rCopyAll').hidden=!crewOf().length; $('rSort').hidden=!rolodex.length; $('rNew').parentNode.classList.toggle('solo',!rolodex.length);
+  $('rCopyAll').hidden=!crewOf().length; $('rSort').hidden=!rolodex.length; document.querySelector('[data-smn=rMn]').hidden=!crewOf().length&&!rolodex.length; $('rAdd').parentNode.classList.toggle('solo',!rolodex.length);
   rOpen=null; const row=r=>{const n=onJob[r.id]; return `<div class="sw rsw"><button class="del" data-rdel="${esc(r.id)}" aria-label="Delete ${esc(r.name)}">Delete</button><div class="rrow" style="--k:${roleC(r.role)}">`+
     `<button class="rinfo" data-edit="${esc(r.id)}"><b>${esc(r.name)}</b><small>${esc(r.role)}</small></button>`+
     `<button class="radd${n?' on':''}" data-add="${esc(r.id)}" aria-label="${n?esc(r.name)+' is on the schedule'+(n>1?' '+n+' times':'')+'. Add again':'Add '+esc(r.name)+' to the schedule'}">${n?n>1?`<b>×${n}</b>`:CHECK:PLUS}</button></div></div>`}, box=L=>`<div class="gbx rbox">${L.map(row).join('')}</div>`;
   $('rlist').innerHTML=!list.length?rolodex.length?`<div class="note" style="padding:26px 10px">No one matches “${esc($('rq').value.trim())}”</div>`
-      :'<div class="note" style="padding:8px 10px 20px">Your Rolodex is empty.<br>Add the people you work with once. They’ll be here for every job.</div><div class="remp"><button type="button" class="big save" data-re="rNew">+ New person</button><button type="button" class="big back2" data-re="rVcf">Import contacts</button>'+(cwJobs().length?'<button type="button" class="big back2" data-re="rFrom">From another job</button>':'')+'</div>'
+      :'<div class="note" style="padding:8px 10px 20px">Your Rolodex is empty.<br>Add the people you work with once. They’ll be here for every job.</div><div class="remp"><button type="button" class="big save" data-re="rAdd">+ Add people</button></div>'
     :byRole?[...new Set(list.map(r=>r.role))].map(k=>`<div class="rgrp" style="--k:${roleC(k)}">${esc(k)}</div>`+box(list.filter(r=>r.role===k))).join(''):box(list);
 }
 /* + in the Rolodex: asks whole job, this week or pick days. No question for a job with no dates or just one day,
@@ -8392,7 +8399,7 @@ var CW=null;   /* the pop-up: {m:'from', src, off:Set, rules} or {m:'msg', ...} 
 const cwKey=a=>a.pid&&rolodex.some(r=>r.id===a.pid)?a.pid:'n:'+person(a).name.trim().toLowerCase();
 function cwPeople(p){ const seen=new Map(); (Array.isArray(p.crew)?p.crew:[]).forEach(a=>{const k=cwKey(a); if(!seen.has(k))seen.set(k,a)}); return [...seen].map(([k,a])=>({k,a})) }
 const cwJobs=()=>projects.filter(p=>p!==P()&&Array.isArray(p.crew)&&p.crew.length).sort((a,b)=>(b.start||'').localeCompare(a.start||''));
-const cwRulesOK=p=>!td().days.length&&!!(p.time&&p.time.rules&&typeof p.time.rules==='object');
+const cwRulesOK=p=>!td().days.some(d=>hasTimes(d)||d.who)&&!!(p.time&&p.time.rules&&typeof p.time.rules==='object');
 const cwNew=()=>{const on=new Set(cwPeople(P()).map(x=>x.k)); return cwPeople(CW.src).filter(x=>!on.has(x.k))};
 function cwOpen(o){ CW=o; cwDraw(); $('cwBody').scrollTop=0; document.body.classList.add('cwsh'); setTimeout(fitH,60) }
 function closeCw(){ if(!CW)return; blurAll(); document.body.classList.remove('cwsh'); CW=null }
@@ -8532,7 +8539,7 @@ $('rlist').onclick=e=>{
   const a=e.target.closest('[data-add]'); if(a){addCrew(a.dataset.add);return}
   const ed=e.target.closest('[data-edit]'); if(ed)editPerson(ed.dataset.edit);
 };
-$('rNew').onclick=()=>editPerson('new'); $('rDone').onclick=closeRdx; $('rMn').addEventListener('click',()=>smClose('rMn'));
+$('rDone').onclick=closeRdx; $('rMn').addEventListener('click',()=>smClose('rMn'));
 /* copy a contact as plain text, one field per line, empty fields skipped */
 $('rCopyOne').onclick=e=>copyContact(rolodex.find(x=>x.id===rEditing),e.currentTarget);
 $('csCopy').onclick=e=>{const a=csA(), w=a&&person(a); smClose('csMn'); if(w)copyContact({...w,role:a.role},e.currentTarget)};
@@ -8608,7 +8615,7 @@ function fmtPhone(v){
 const tidyPhone=v=>{const d=String(v||'').replace(/\D/g,'');return !/^\s*\+/.test(v||'')&&(d.length===10||(d.length===11&&d[0]==='1'))?fmtPhone(v):(v||'')};
 $('rPhone').addEventListener('input',()=>{const el=$('rPhone'),f=/^\s*\+1(\D*\d){10}\s*$/.test(el.value)?rimpPhone(el.value):fmtPhone(el.value);if(f!==el.value)el.value=f});
 /* ---------- bring people in from the phone's contacts, or from an old crew list ----------
-   One button in the Rolodex, "Import contacts", opens the ways in (a tester, Dec 31, 2026: on an iPhone the old button opened Files, where contacts never are):
+   One button in the Rolodex, "+ Add people", opens every way in, one person included (the user, Jan 2, 2027: in the ••• nobody finds them) (a tester, Dec 31, 2026: on an iPhone the old button opened Files, where contacts never are):
    1. the phone's own contact picker, where the browser has one (Android Chrome; Safari only with a hidden setting on)
    2. on an iPhone, one person at a time: Safari's AutoFill Contact fills the New crew member form (the name, tel and email boxes are marked for it)
    3. paste a list: names, roles, numbers and emails out of a crew list, a call sheet, a text or an email (rimpRead)
@@ -8719,8 +8726,8 @@ function imShow(R,src){ const byRole=src!=='paste', by=new Map(), one=[];
 const imHits=()=>{const q=CW.q.trim().toLowerCase(); return CW.L.filter(x=>!q||[x.name,x.role,x.phone,x.email,x.other].join(' ').toLowerCase().includes(q))};
 const imFoot=(...b)=>{const f=$('cwFoot'); f.hidden=!b.length; f.innerHTML=b.map(([k,t,c,no])=>`<button type="button" class="big ${c}" data-im="${k}"${no?' disabled style="opacity:.45"':''}>${t}</button>`).join('')};
 function imDraw(){ const b=$('cwBody'), row=(k,t,s)=>cwRow(`data-im="${k}"`,null,t,s), ios=ivIOS();
-  if(CW.step==='ways'){ b.innerHTML='<h2>Import contacts</h2>'+(imPicker()?row('phone','Pick from your contacts','Tick everybody you work with'):'')+(imAF()?row('one','One person','AutoFill them from your contacts'):'')
-    +row('paste','Paste a list','Got an old crew list or call sheet lying around?')+row('sheet','A call sheet','Reads the PDF. Lighting first, grip if you want them')+(ios?row('steps','Everyone at once','Export your contacts, then tick who’s crew'):row('file','A contacts file','A .vcf file from your contacts app')); imFoot() }
+  if(CW.step==='ways'){ b.innerHTML='<h2>Add people</h2>'+row('one','One person',imAF()?'Type them in, or AutoFill from your contacts':'Type them in')+(imPicker()?row('phone','Pick from your contacts','Tick everybody you work with'):'')
+    +row('paste','Paste a list','Got an old crew list or call sheet lying around?')+row('sheet','A call sheet','Reads the crew off the PDF')+(ios?row('steps','Everyone at once','Export your contacts, then tick who’s crew'):row('file','A contacts file','A .vcf file from your contacts app'))+(cwJobs().length?cwRow('data-cwfrom="1"',null,'From another job','Onto this job, with their roles and rates'):''); imFoot() }
   else if(CW.step==='steps'){ b.innerHTML='<h2>Everyone at once</h2>'+['Open the Contacts app and tap <b>Lists</b>.','Press and hold a list, then tap <b>Export</b>.','Keep names, phones and emails. Tap <b>Done</b>, then <b>Save to Files</b>.','Come back here and choose that file.'].map((t,i)=>`<div class="ist"><i>${i+1}</i><span>${t}</span></div>`).join('')+'<div class="tnote">Then you tick who’s crew. Nobody else is saved.</div>'; imFoot(['file','Choose the file','save'],['ways','Back','back2']) }
   else if(CW.step==='paste'){ b.innerHTML='<h2>Paste a list</h2><div class="tnote">Got an old crew list or call sheet lying around? Copy it and paste it here. In a photo or a PDF, press and hold the words to copy them.</div><textarea id="imT" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" aria-label="The list to read" placeholder="Sam Lee, Gaffer, 555-010-1234"></textarea>'; $('imT').value=CW.txt||''; imFoot(['read','Find the crew','save'],['ways','Back','back2']) }
   else if(CW.src==='cq'){ const hm=CW.back==='home'; b.innerHTML=`<div class="${hm?'shhd one':'ihd'}"><div><h2>${CW.L.some(x=>x.g==='e')?'Lighting crew':'Grip crew'}</h2></div>${hm?'<button type="button" class="back" data-im="back" aria-label="Not now"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>':''}</div><div class="tnote">On this call sheet. Tick who you want to add.</div><div id="imL"></div>`+(CW.G.length?`<button type="button" class="cqg${CW.gr?' on':''}" data-im="grip" aria-pressed="${!!CW.gr}"><span><b>Grip too</b><small>${esc(CW.G.map(x=>x.name.split(' ')[0]).join(', '))}</small></span><i class="tgl"></i></button>`:''); imList() }
@@ -8858,7 +8865,7 @@ function cqRead(pages,now){ now=now||new Date(); const P=pages.map(p=>({h:p.h,C:
    Added from Home (or the ••• there), one a day: P().sheets = [{id, d: the day, loc: the place and its address, sc: scenes, pg: [photo ids], n: the file's name, ts}].
    A PDF is read here on the device (pdf.js, packed into the page at the very end); its pages are kept as pictures, so they save, sync and are shared the way photos are.
    A photo of one is kept too, with the lines typed in by hand. Nothing goes on Home before the person has seen what was found.
-   The lighting crew on it can go in the Rolodex, and grip if you want it: the same ticking page as Import contacts (imShow) */
+   The lighting crew on it can go in the Rolodex, and grip if you want it: the same ticking page as the Rolodex's (imShow) */
 const cqAll=p=>Array.isArray(p.sheets)?p.sheets.filter(s=>s&&s.id&&s.d):[];
 const cqOn=(p,k)=>cqAll(p).filter(s=>s.d===k).sort((a,b)=>(b.ts||0)-(a.ts||0))[0]||null;
 const cqBy=id=>cqAll(P()).find(s=>s.id===id)||null, cqPlace=l=>String(l||'').split(',')[0].trim();
@@ -8876,7 +8883,7 @@ const cqLib=()=>cqLibP||(cqLibP=(async()=>{ const el=$('pdfZ'); if(!el||typeof D
 const CQ_MAX=12;
 const PL_UNITS=/^(?:rental|rent|sales?|days?|weeks?|each|ea)\b/i;
 /* a gear list out of a PDF, as the text Paste a list reads: a line for every row, set in by where it starts. Two or three lists side by side are read one after the other */
-async function plPdfText(f){ const lib=await cqLib(), doc=await lib.getDocument({data:new Uint8Array(await f.arrayBuffer()),isEvalSupported:false,useSystemFonts:true}).promise, n=Math.min(30,doc.numPages), out=[], notes=[]; let some=0, sw=null, tb=null;
+async function plPdfText(f){ const lib=await cqLib(), doc=await lib.getDocument({data:new Uint8Array(await f.arrayBuffer()),isEvalSupported:false,useSystemFonts:true}).promise, n=Math.min(30,doc.numPages), out=[], notes=[]; let some=0, sw=null, tb=null, left=1e9;
   for(let i=1;i<=n;i++){ const pg=await doc.getPage(i), v=pg.getViewport({scale:1}), I=(await pg.getTextContent()).items.filter(x=>x.transform&&x.str.trim()).map(x=>{const m=lib.Util.transform(v.transform,x.transform); return {s:x.str.trim(),x:m[4],y:m[5],w:x.width,h:Math.hypot(m[2],m[3])||10,r:Math.abs(m[1])>.1}}).filter(t=>!t.r).sort((a,b)=>a.y-b.y||a.x-b.x); pg.cleanup(); some+=I.length; if(!I.length)continue;
     const rows=[]; I.forEach(t=>{const w=rows[rows.length-1]; if(w&&Math.abs(w.y-t.y)<Math.max(2,t.h*.45))w.c.push(t); else rows.push({y:t.y,c:[t]})});
     /* a table that says so, Qty then Description: only those two columns are gear. Notes beside them are kept apart, what it costs is left off */
@@ -8887,8 +8894,8 @@ async function plPdfText(f){ const lib=await cqLib(), doc=await lib.getDocument(
         if(C.length&&/^\d/.test(C[0].s)){ cur=C.slice(C.length>1&&/^\d{1,3}$/.test(C[0].s)?1:0).map(t=>t.s).join(' ').trim(); say=null } if(n&&cur){ if(say)say.n+=' '+n; else notes.push(say={f:cur,n}) } w.c=C }) }
     for(let j=rows.length;j--;)if(!rows[j].c.length)rows.splice(j,1); if(!rows.length)continue;
     /* cells: words close together are one */
-    rows.forEach(w=>{ w.c.sort((a,b)=>a.x-b.x); const C=[]; w.c.forEach(t=>{const p=C[C.length-1], d=p?t.x-p.e:0; if(p&&d<t.h*1.2&&!(/^\d{1,3}$/.test(p.s)&&d>t.h*.6)){p.s+=(d>t.h*.12?' ':'')+t.s; p.e=t.x+t.w} else C.push({s:t.s,x:t.x,e:t.x+t.w})}); w.c=C });
-    const left=Math.min(...I.map(t=>t.x)), line=C=>out.push(' '.repeat(Math.max(0,Math.round((C[0].x-left)/4)))+C.map(c=>c.s).join('   '));
+    rows.forEach(w=>{ w.c.sort((a,b)=>a.x-b.x); const C=[]; w.c.forEach(t=>{const p=C[C.length-1], d=p?t.x-p.e:0; if(p&&d<t.h*1.2&&!(/^\d{1,3}$/.test(p.s)&&d>t.h*.6)){p.s+=(d>t.h*.12?' ':'')+t.s; p.e=t.x+t.w} else C.push({s:t.s,x:t.x,e:t.x+t.w,h:t.h})}); w.c=C });
+    left=Math.min(left,...I.map(t=>t.x)); const line=C=>out.push({x:C[0].x,e:C[0].e,h:C[0].h,n:C[1]&&/^\d{1,3}$/.test(C[0].s)?C[1].x:null,s:C.map(c=>c.s).join('   ')});
     /* where another list starts: again and again a count and a name, with a name of the list before it on the same line */
     const word=s=>/[a-z]{2}/i.test(s), at=[]; rows.forEach((w,k)=>w.c.forEach((c,j)=>{ if(!j||!w.c.slice(0,j).some(p=>word(p.s))||!(/^\d{1,3}x?$/i.test(c.s)?w.c[j+1]&&word(w.c[j+1].s)&&!PL_UNITS.test(w.c[j+1].s):/^\d{1,3}(?:x| |x )[^\dx].*[a-z]{2}/i.test(c.s)))return;
       const a=at.find(a=>Math.abs(a.x-c.x)<v.width*.02); a?(a.n++,a.x=Math.min(a.x,c.x),a.b=k):at.push({x:c.x,n:1,a:k,b:k}) }));
@@ -8899,14 +8906,19 @@ async function plPdfText(f){ const lib=await cqLib(), doc=await lib.getDocument(
     if(sw){ rows.forEach((w,k)=>{ if(k===sw.k)return; const c=k>sw.k&&w.c.find((c,j)=>j&&/^\d{1,3}$/.test(c.s)&&c.x<sw.q.e+20&&c.e>sw.q.x-20); line(c?[{...w.c[0],s:c.s},...w.c.filter(x=>x!==c)]:w.c) }); continue }
     if(!cut.length){ rows.forEach(w=>line(w.c)); continue }
     const E=[...cut,1e9]; let from=-1e9; E.forEach(x=>{ rows.forEach(w=>{const C=w.c.filter(c=>c.x>=from&&c.x<x); if(C.length)line(C)}); from=x }) }
-  const more=doc.numPages>n; try{doc.destroy()}catch(e){} return {t:out.join('\n'),notes:notes.map(x=>({f:x.f,n:x.n.replace(/[©®™]/g,'').replace(/\s+/g,' ').trim()})).filter(x=>/[a-z\d]/i.test(x.n)).map(x=>`Note on ${x.f}: ${x.n}`),bare:!some,more} }
+  /* how far in each line starts says what's a piece of what. Counts lined up on the right start at different places ("10", then " 2"): they all count as starting where the widest one does */
+  const N=out.filter(o=>o.n!=null); N.forEach(o=>o.i=Math.min(...N.filter(k=>Math.abs(k.n-o.n)<3&&Math.abs(k.e-o.e)<1.5).map(k=>k.x)));
+  /* a count close to its name comes out of the PDF joined to it ("10 SkyPanel S60"), with no telling where it ends. They line up on the right when every 1 to 9 starts one digit further in than every 10 to 99; where pieces are set in under a light, some don't */
+  { const J=d=>out.filter(o=>o.n==null&&new RegExp('^\\d{'+d+'} \\S').test(o.s)), at=(L,x)=>L.filter(o=>Math.abs(o.x-x)<1.5), mid=L=>L.map(o=>o.x).sort((a,b)=>a-b)[L.length>>1], A=J(1), B=J(2);
+    if(A.length&&B.length){ const a=mid(A), b=mid(B), d=a-b, h=B[0].h||10, C=at(J(3),b-d); if(d>h*.45&&d<h*.7&&at(A,a).length>=A.length*.8&&at(B,b).length>=B.length*.8&&!at(A,b).length&&!at(B,a).length)[...at(A,a),...at(B,b),...C].forEach(o=>o.i=C.length?b-d:b) } }
+  const more=doc.numPages>n; try{doc.destroy()}catch(e){} return {t:out.map(o=>' '.repeat(Math.max(0,Math.round(((o.i==null?o.x:o.i)-left)/4)))+o.s).join('\n'),notes:notes.map(x=>({f:x.f,n:x.n.replace(/[©®™]/g,'').replace(/\s+/g,' ').trim()})).filter(x=>/[a-z\d]/i.test(x.n)).map(x=>`Note on ${x.f}: ${x.n}`),bare:!some,more} }
 async function cqPdf(f){ const lib=await cqLib(), doc=await lib.getDocument({data:new Uint8Array(await f.arrayBuffer()),isEvalSupported:false,useSystemFonts:true}).promise, n=Math.min(CQ_MAX,doc.numPages), T=[];
   for(let i=1;i<=n;i++){ const pg=await doc.getPage(i), v=pg.getViewport({scale:1}), c=await pg.getTextContent(); T.push({w:v.width,h:v.height,it:c.items.filter(x=>x.transform).map(x=>{const m=lib.Util.transform(v.transform,x.transform); return {s:x.str,x:m[4],y:m[5],w:x.width,h:Math.hypot(m[2],m[3]),r:Math.abs(m[1])>.1?1:0}})}) }
   return {n,all:doc.numPages,R:cqRead(T),bare:!T.some(p=>p.it.some(i=>i.s.trim())),shut:()=>{try{doc.destroy()}catch(e){}},draw:async()=>{ const out=[]; for(let i=1;i<=n;i++){ await new Promise(r=>setTimeout(r)); const pg=await doc.getPage(i), v1=pg.getViewport({scale:1}), k=Math.min(2300/Math.max(v1.width,v1.height),Math.sqrt(36e5/(v1.width*v1.height))), v=pg.getViewport({scale:k}), cv=document.createElement('canvas');
       cv.width=Math.round(v.width); cv.height=Math.round(v.height); const cx=cv.getContext('2d'); cx.fillStyle='#fff'; cx.fillRect(0,0,cv.width,cv.height); await pg.render({canvasContext:cx,viewport:v}).promise;
       let d; for(const q of [.72,.55,.4,.28]){d=cv.toDataURL('image/jpeg',q); if(d.length<880000)break} out.push({d,w:cv.width,h:cv.height}); cv.width=cv.height=0; pg.cleanup() } try{doc.destroy()}catch(e){} return out }} }
 
-/* choosing the file. to: 'home', with the day whose button was tapped, or 'crew' from Import contacts */
+/* choosing the file. to: 'home', with the day whose button was tapped, or 'crew' from the Rolodex's Add people */
 let cqTo=null; const cqPick=o=>{ if(o.m==='home'&&roNow())return; cqTo=o; const f=$('cqFile'); f.accept=o.m==='crew'?'application/pdf,.pdf':'application/pdf,.pdf,image/*'; f.value=''; f.click() };
 $('cqFile').onchange=ev=>{ const F=[...(ev.target.files||[])]; ev.target.value=''; if(F.length)cqTake(F,cqTo||{m:'home'}) };
 async function cqTake(F,o){ const keep=o.keep, pid=P().id;
@@ -9038,7 +9050,7 @@ $('cwBody').addEventListener('keydown',e=>{ if(e.key==='Enter'&&e.target.id==='w
 const imFiles=async fs=>{ let all=[]; for(const f of fs){try{all=all.concat(vcfParse(await f.text()))}catch(e){}} imShow({list:all.map(x=>({...x,role:rimpFind(x.hint)}))},'file') };
 /* contact cards copied in the Contacts app and pasted into the box */
 $('cwBody').addEventListener('paste',e=>{ if(e.target.id!=='imT')return; const f=[...(e.clipboardData&&e.clipboardData.files||[])].filter(f=>/vcard|\.vcf$/i.test(f.type+' '+f.name)); if(f.length){e.preventDefault(); imFiles(f)} });
-$('rVcf').onclick=()=>cwOpen({m:'imp',step:'ways',txt:''});
+$('rAdd').onclick=()=>cwOpen({m:'imp',step:'ways',txt:''});
 $('rVcfIn').onchange=()=>{const fs=[...$('rVcfIn').files]; if(fs.length)imFiles(fs)};
 /* email: tap an ending to finish the address */
 const MAILS=['gmail.com','icloud.com','outlook.com','yahoo.com','hotmail.com'];
@@ -9456,7 +9468,7 @@ const syKinds=()=>[
   ...(!window.GT_WEB||window.GT_SETTINGS?[{k:'settings',f:'v',ts:'gt.lookTs',get:()=>({look:store.get('gt.look')==='low'?'low':'neon'}),put:v=>{const k=v&&v.look==='low'?'low':'neon'; store.set('gt.look',k); lkNew=false; if(pCur==='look')popClose(); lookPaint(k)}}]:[])];
 /* busy = you're typing, a sheet is open, something is being dragged or an Undo is showing: changes from another device wait until you're done */
 const syBusy=()=>{const a=document.activeElement, b=[...document.body.classList].filter(c=>c!=='acct'&&!(c==='shsh'&&window.GT_ACCT&&shS&&/^(share|code)$/.test(shS.m)));   /* nothing is being typed on the Share screen: it may change under your eyes */
-  return !!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.type!=='file'&&!a.closest('#acctSheet'))||b.length>0||gUndo.classList.contains('on')||reord.on||!$('rip').hidden||!$('pView').hidden||jpBusy>0||plBusy()||amBusy()||sdOn('daySheet')&&!!dayId&&!!(dayFind()||{}).fresh};   /* the last one: a day just added beside the week, still empty */
+  return !!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.type!=='file'&&!a.closest('#acctSheet'))||b.length>0||gUndo.classList.contains('on')||reord.on||!$('rip').hidden||!$('pView').hidden||jpBusy>0||plBusy()||amBusy()};
 const sySay=s=>{window.GT_SYNC=s; try{dispatchEvent(new Event('gtsync'))}catch(e){}};
 const syPath=()=>'data/users/'+UID;
 async function syGet(ref){const s=await ref.get(); if(s.metadata&&s.metadata.fromCache)throw {code:'unavailable'}; return s}   /* only believe what the cloud itself says, never a saved copy */
@@ -10162,10 +10174,14 @@ const plLeko=s=>{ if(/^cheese ?b(?:o|u|ou)?r(?:r?ow|o|ough)?s?$/i.test(s.trim())
   const m=/\b(?:lekos?|source\s?(?:four|4)s?|s-?4s?|ellipsoidals?)\b/i.test(s)&&!/\b(?:lens(?:es)?|barrels?|tubes?|jo-?leko|jr|junior|zoom|pars?|iris|gobo|kit|case|scrims?|top ?hats?|donuts?|frames?)\b/i.test(s)&&!PL_WITH.test(s)&&/(?:^|\s)(5|10|14|19|26|36|50|70|90)\s*(?:°|deg(?:ree)?s?\b)/i.exec(s); return m?`Source Four Leko with ${m[1]} degree lens`:s };
 /* said like this it could be any of several, so it asks: a 6 foot Boa and a 20 foot crank stand are both "a crank stand", a condor is the lift and not its bracket */
 const PL_ASK=/^(?:(?:baby|crank) ?stands?|condors?|sky ?panel xs?|dedo(?:light)? kits?)$/i;
+/* whose it is, when a line or a catalog item says: an Aputure softbox is never the Nanlux one (the user, Jan 2, 2027) */
+const PL_BRAND={aputure:'ap',amaran:'ap',nanlux:'nl',nanlite:'nl',arri:'ar',astera:'as',creamsource:'cs',litegear:'lg',k5600:'k5',fiilex:'fi',dmg:'dm',rosco:'dm',kino:'kf',dedolight:'de',dedo:'de',mole:'mr',litepanels:'lp',cineo:'ci',quasar:'qs',sumolight:'su'}, plBrand=n=>new Set((String(n).toLowerCase().match(/[a-z]+\d*/g)||[]).map(w=>PL_BRAND[w]).filter(Boolean)), plGB=g=>g._br||(g._br=plBrand([g.name,...(g.al||[])].join(' ')));
+/* a house's own name for it that the catalog knows: every word of "aputure 150cm softbox" is on the line, the brand and a size with it */
+let PL_KNOWN=null; const plKnown=(t,B)=>{ if(!B.size)return []; PL_KNOWN=PL_KNOWN||Object.values(BYID).flatMap(g=>(g.al||[]).map(a=>({g,w:nrWords(a),b:plBrand(a)}))).filter(x=>x.b.size&&x.w.length>2&&x.w.some(w=>/\d/.test(w))); const W=new Set(nrWords(t)), pc=jobCats(); return [...new Set(PL_KNOWN.filter(x=>[...x.b].every(b=>B.has(b))&&x.w.every(w=>W.has(w))&&pc.some(c=>x.g.cats.has(c))).map(x=>x.g))] };
 function plMatch(it){
   const t=plW(plSay(plW(plLeko(it.name)))), head=t.split(PL_WITH)[0].trim(), bare=plBare(' '+head).trim(), W=new Set(nrWords(t)), C=new Map();
   const pre=(a,b)=>a.startsWith(b)&&!(/\d$/.test(b)&&/^\d/.test(a.slice(b.length))), fit=(a,b)=>a===b||a.length>2&&b.length>2&&(pre(a,b)||pre(b,a)), has=w=>W.has(w)||[...W].some(x=>fit(x,w));   /* s60c is an S60; 120 isn't a 1200 */
-  const mount=n=>/\bbowens\b|\bbm\b/i.test(n)?/\bnl\b/i.test(n)?'':'be':/\bnl[ -]?m?/i.test(n)?'nl':'';
+  const OB=plBrand(t), clash=g=>OB.size>0&&plGB(g).size>0&&![...plGB(g)].some(b=>OB.has(b)), mount=n=>/\bbowens\b|\bbm\b/i.test(n)?/\bnl\b/i.test(n)?'':'be':/\bnl[ -]?m?/i.test(n)?'nl':'';
   /* s: how well it fits. r: the same, less a little for each word of its name the line doesn't have ("Baby Offset Arm" before "Adjustable Baby Offset Arm") */
   const H=new Set(nrWords(head)), ft=/(\d*\.?\d+)\s*(?:'|ft\b|foot\b|feet\b)/i.exec(t), len=(g,m)=>{const o=m&&LEN_RE.test(g.name)&&lenOpts({id:g.id,name:g.name,cat:g.cat}); return o&&o.st.includes(+m[1])?+m[1]:0};
   const take=(q,lights,long)=>plFind(q).forEach(x=>{ if(lights&&!LIGHT_CATS.includes(x.g.cat)||long&&!len(x.g,ft))return;
@@ -10178,9 +10194,11 @@ function plMatch(it){
     const P7=w=>PL_PART.test(w)&&(w!=='bulb'||/\b(?:par|hpl|tungsten|mogul|quartz|globe)\b/i.test(t)), part=LIGHT_CATS.includes(x.g.cat)&&[...H].some(w=>P7(w)&&!N.some(n=>fit(n,w))), wire=/\b(\d)-?wire\b/i.exec(t), w2=/\b(\d)-?wire\b/i.exec(nm); if(wire&&w2&&wire[1]!==w2[1])s-=.4;
     if(part)s-=.5; else if(lights&&left<2&&!lnum&&miss<2)s=Math.max(s,1.1);   /* what comes before "w/" is the light by name */
     if(/\(no truck\)/i.test(nm)&&!/\bno truck|without/i.test(t))miss+=2;
+    if(clash(x.g)){ if(LIGHT_CATS.includes(x.g.cat))miss+=4; else s-=.5 }   /* another brand's accessory isn't offered; another brand's light may be all the house has, so it asks */
     (nm.match(/\([^)]*\)/g)||[]).forEach(p=>{ const w=nrWords(p); if(w.length&&!KIT_RE.test(' '+p)&&w.every(z=>W.has(z)))miss-=1.5 });   /* "(HPL)" on both */
     const o=C.get(x.g.id); if(!o||o.r<s-miss*.07)C.set(x.g.id,{g:x.g,s,r:s-miss*.07,miss,near:x.near,full:N.every(has),lone:N.filter(w=>!has(w)&&!/\d/.test(w)).length}) });
   take(t); if(/\bkit$/i.test(t))take(t.replace(/\s*\bkit$/i,''),true); if(head!==t&&head.length>2)take(head,true); if(bare!==head&&bare.length>2)take(bare,true); if(ft)take(t.replace(ft[0],' ').replace(/\d*\.?\d+\s*"/g,' ').replace(/\s+/g,' ').trim(),false,true);   /* "Speedrail 12ft" is the Speedrail, 12ft long */
+  if(![...C.values()].some(x=>x.s>=.69&&!clash(x.g)))plKnown(t,OB).forEach(g=>{ const o=C.get(g.id); if(!o||o.r<1.1)C.set(g.id,{g,s:1.15,r:1.1,miss:0,full:true,lone:0}) });
   let L=[...C.values()].sort((a,b)=>b.r-a.r||a.g.name.localeCompare(b.g.name,undefined,{numeric:true})); const fres=plFres(head); if(fres.length)L=[...fres,...L.filter(x=>!fres.some(f=>f.g.id===x.g.id))]; if(L.length&&!LIGHT_CATS.includes(L[0].g.cat)&&L[0].lone){ const x=L.find(x=>LIGHT_CATS.includes(x.g.cat)&&x.s>=1&&(x.full||x.miss===1&&nrWords(x.g.name).slice(1).every(has))&&![...H].some(w=>PL_PART.test(w)||/^(?:lens|lenses|scrims?|case|cable|stand)$/.test(w))); if(x)L=[x,...L.filter(y=>y!==x)].map((y,i)=>i?{...y,r:Math.min(y.r,x.r-.1)}:y) } if(!L.length)return {id:null,sure:false,opts:[],plus:[]};
   /* a light that comes in kits: the size the line gives, or else the pieces listed under it */
   let id=L[0].g.id, kitOk=true; const F=kitsOf(id), base=x=>KIT_OF[x]||x, top=L[0].s, isL=LIGHT_CATS.includes(L[0].g.cat);
@@ -10198,7 +10216,7 @@ function plMatch(it){
   if(/\bjunior\b/i.test(t)&&/\bstands?\b/i.test(t)&&!/\bstand\b/i.test(nm0))lack.push('junior');   /* and never the Junior Boom */
   if(lack.includes('junior')&&/\bstands?\b/i.test(t)){ const A=plFind((/low ?boy/i.test(t)?'low boy':'combo')+' stand').filter(x=>/\b(?:combo|low boy) stand/i.test(x.g.name)&&!/mombo/i.test(x.g.name)).map(x=>x.g.id); if(A.length)opts.splice(0,opts.length,...A.slice(0,4)) }   /* a junior stand is what most catalogs call a combo stand: offered, not assumed */
   if(lack.length&&isL){ const A=plWithAcc(id,'x with '+lack.join(' '),1).ids; if(A.length)opts.unshift(...A.filter(a=>!opts.includes(a))); while(opts.length>5)opts.pop() }
-  const z={id:top>=.35?id:null,sure:sure&&!lack.length&&!odd&&!off&&!PL_ASK.test(it.name.trim()),opts,s:+top.toFixed(2),gap:+gap.toFixed(2),plus,pn:say?say.n:{},no:say?say.no.filter(p=>{const w=nrWords(p).filter(x=>!/\d/.test(x)); return w.length<2||!plus.some(a=>w.every(x=>nrWords(accName(a)).includes(x)))}):[]}; z.len=len(BYID[id],ft);
+  const z={id:top>=.35?id:null,sure:sure&&!lack.length&&!odd&&!off&&!clash(BYID[id])&&!PL_ASK.test(it.name.trim()),opts,s:+top.toFixed(2),gap:+gap.toFixed(2),plus,pn:say?say.n:{},no:say?say.no.filter(p=>{const w=nrWords(p).filter(x=>!/\d/.test(x)); return w.length<2||!plus.some(a=>w.every(x=>nrWords(accName(a)).includes(x)))}):[]}; z.len=len(BYID[id],ft);
   return z }
 /* how many of an item a line comes to: 6 loose AX5s are one 8-light kit, but 2 "8-light kits" are two */
 const plQty=(it,id)=>{ if(it.fix)return it.q; const k=/\bset (?:of )?\(?(\d{1,2})\)?(?![\d'"])/i.exec(it.name); if(id&&k&&!/\b(?:set|kit)\b/i.test(BYID[id].name)&&!KIT_OF[id])return it.q*k[1];   /* "Threefer Set (5)" is five of them */
@@ -10235,30 +10253,59 @@ function plPieces(r){ const was=pl; if(r.pcs){ r.pcs=false; was.R=was.R.filter(x
 function plUnder(i){ if(plXp())return null; const r=pl.R[i], g=r.id&&BYID[r.id]; if(!g||!PL_ACC.has(g.cat))return null; const fits=id=>accRows({id,qty:1,acc:{}}).includes(r.id);
   for(let j=i-1;j>=0;j--){const x=pl.R[j]; if(x.on&&x.id&&LIGHT_CATS.includes(BYID[x.id].cat)&&fits(x.id))return {j,n:BYID[x.id].name}}
   const e=[...lst()].reverse().find(e=>!e.custom&&LIGHT_CATS.includes(info(e).cat)&&accRows(e).includes(r.id)); return e?{e:e.id,n:info(e).name}:null }
+/* where every line goes: on its own, or under a light. Three that need more than "the nearest light above that takes it" (the user, Jan 1, 2027):
+   - a soft box that only says "Medium Chimera" is that one of the light it's for. One light on the list takes it: that one. More: it asks which
+   - a soft box that fits several lights on the list and names none (any Evoke): it asks which
+   - a control grid on a line of its own ("2 Medium 40 Degree Snapgrid"): the soft boxes on the same list say whose it is, by the count. One light's boxes: there. As many grids as all the boxes together: split
+     between them. Otherwise right under its box, or the only count that fits; anything else asks. While a box it may belong to is still a question, it waits for that one
+   A line that names its light ("S60 medium chimera") goes there and never asks */
+const PL_BOXW=/^(?:x|small|medium|large|xl|chimeras?|softbox(?:es)?|soft|box|banks?|lightbanks?|octas?|octopan|octaplus|octagon|octabank|lanterns?|pancakes?|snapbags?|strips?|\d+(?:ft|in)?|\d+x\d+|ft|in|foot|with|and|for|the|a|w|speed|rings?|speedrings?)$/, PL_BOX=/^(?:chimeras?|softbox(?:es)?|lightbanks?|octas?|octopan|octaplus|octagon|octabank|snapbags?)$/;
+const plAnyBox=r=>{ const w=nrWords(plSay(r.name)); return w.some(x=>PL_BOX.test(x))&&w.every(x=>PL_BOXW.test(x)) };
+function plBoxOf(id,r){ r.fit=r.fit||{}; if(id in r.fit)return r.fit[id]; let n=plSay(r.name).replace(/\b(?:w\/|with|and)?\s*speed ?rings?\b/ig,' ').replace(/\bsoft box/ig,'softbox').replace(/\s+/g,' ').trim(), a=null; if(/chimera|\boct/i.test(n))n=n.replace(/\b(?:softbox(?:es)?|(?:light)?banks?)\b/ig,' ').trim();
+  for(const t of [n,n.replace(/\b(?:softbox(?:es)?|lightbanks?)\b/ig,'chimera')]){ const x=plWithAcc(id,'x with '+t,r.q).ids[0]; if(x&&(BYID[x]||{}).cat==='soft'&&!RING.test(BYID[x].name)){a=x; break} } return r.fit[id]=a }
+function plHomes(){ const R=pl.R, U=R.map((r,i)=>r.on?plUnder(i):null); if(plXp())return U; const ok=r=>r.on&&!r.typed&&r.id, box=id=>new Set(((MX_BOX[BYID[id].name]||{}).b||[]).map(slug)), key=u=>u.e||R[u.j].id, W=n=>nrWords(plSay(n)).filter(w=>w.length>2&&/[a-z]/.test(w)), isL=id=>LIGHT_CATS.includes((BYID[id]||{}).cat);
+  const here=new Map(), had=new Map(), T=new Map(), takes=(id,a)=>{const k=id+'|'+a; if(!T.has(k))T.set(k,accRows({id,qty:1,acc:{}}).includes(a)); return T.get(k)}; R.forEach((r,i)=>{if(ok(r)&&isL(r.id)&&!here.has(r.id))here.set(r.id,{j:i,n:BYID[r.id].name})}); lst().forEach(e=>{if(!e.custom&&isL(info(e).id))had.set(e.id,{e:e.id,n:info(e).name})});
+  const may=f=>{for(const M of [here,had]){const L=[...M].filter(([k])=>f(k)).map(([k,u])=>({k,u,n:u.n})); if(L.length)return L} return []}, said=(r,L)=>{ const w=[r.name,...r.it.kids.map(x=>x.name)].map(W), pts=c=>{const own=W(c.n).filter(x=>!L.every(o=>W(o.n).includes(x))); return w.reduce((n,z,i)=>n+own.filter(x=>z.includes(x)).length*(i?1:100),0)}, P=L.map(pts), m=Math.max(0,...P); return m?L.filter((c,i)=>P[i]===m):L };   /* the ones its words point to */
+  const put=(i,c,can)=>{U[i]=can.length>1?{...c.u,can}:{...c.u}}, near=(i,L)=>L.slice().sort((a,b)=>{const d=c=>c.u.e?1e4:c.u.j<i?i-c.u.j:1e3+c.u.j; return d(a)-d(b)});
+  R.forEach((r,i)=>{ if(r.typed||r.id&&isL(r.id))return; if(r.any==null)r.any=plAnyBox(r); let L;
+    if(r.any){ L=may(id=>plBoxOf(id,r)); if(!L.length){ if(r.was){Object.assign(r,r.was); r.was=null} return } if(!r.was){r.was={id:r.id,on:r.on,ask:r.ask}; r.on=true; r.ask=false} if(!r.on)return U[i]=null }
+    else{ if(!ok(r)||BYID[r.id].cat!=='soft'||RING.test(BYID[r.id].name))return; L=may(id=>takes(id,r.id)); if(!L.length||L.length===1&&(U[i]||!W(L[0].n).slice(1).some(x=>W(r.name).includes(x))))return }
+    const S=near(i,said(r,L)), c=L.find(c=>c.k===r.home)||(S.length===1?S[0]:null); if(r.any)r.id=plBoxOf((c||S[0]).k,r); c?put(i,c,L):U[i]={ask:S} });
+  for(const g of new Set(R.filter(r=>ok(r)&&box(r.id).size).map(r=>r.id))){ const B=box(g), N=new Map(), add=(u,q,i)=>{const k=key(u), z=N.get(k)||{k,u:{e:u.e,j:u.j,n:u.n},n:u.n,q:0,at:[]}; z.q+=q; z.at.push(i); N.set(k,z)};
+    R.forEach((r,i)=>{ if(!ok(r))return; if(B.has(r.id)&&U[i]&&!U[i].ask)add(U[i],r.q,i); r.plus.forEach(a=>{if(B.has(a))add({j:i,n:BYID[r.id].name},r.pn[a]||r.q,i)}) }); const wait=R.find((r,i)=>ok(r)&&B.has(r.id)&&U[i]&&U[i].ask); if(!N.size&&!wait)continue;
+    const can=[...N.values()], C=[...can,...may(id=>!N.has(id)&&takes(id,g))], free=[]; R.forEach((r,i)=>{ if(!ok(r)||r.id!==g)return; const S=C.length>1?said(r,C):[], c=C.find(c=>c.k===r.home)||(S.length===1?S[0]:null); if(!c)return free.push(i); put(i,c,can); const z=N.get(c.k); if(z)z.q=Math.max(0,z.q-r.q) }); if(wait){ free.forEach(i=>{U[i]={ask:[],wait:wait.any?wait.name:BYID[wait.id].name}}); continue }
+    const H=can.filter(z=>z.q>0), sum=H.reduce((n,z)=>n+z.q,0), tot=free.reduce((n,i)=>n+R[i].q,0), one=i=>{const m=H.filter(z=>z.q===R[i].q); return m.length===1?m[0]:null}, go=(i,z)=>{z.q-=R[i].q; put(i,z,can)};
+    const over=i=>{ let j=i-1; while(j>=0&&R[j].id&&BYID[R[j].id].cat==='grid')j--; return H.find(z=>z.at.includes(j)) }; if(!H.length)continue;
+    if(H.length===1){ const z=H[0]; free.forEach(i=>{ const u=U[i]; if(tot<=z.q||!u||key(u)===z.k)put(i,z,can); else U[i]={ask:[z,{k:key(u),n:u.n}]} }); continue }
+    if(tot===sum){ let L=free; [over,one].forEach(f=>{L=L.filter(i=>{const z=f(i); if(!z||z.q!==R[i].q)return true; go(i,z)})});
+      L.forEach(i=>{ let q=R[i].q; const sp=[]; H.forEach(z=>{const n=Math.min(q,z.q); if(n){sp.push({...z.u,k:z.k,q:n}); z.q-=n; q-=n}}); U[i]=sp.length>1?{split:sp,can}:{...sp[0],can} }); continue }
+    free.forEach(i=>{ const o=over(i), m=one(i), z=o&&R[i].q<=o.q?(!m||o.q===R[i].q?o:m===o?o:null):o?null:m; z?go(i,z):U[i]={ask:near(i,can)} }) }
+  return U }
 const plName=r=>r.typed||!r.id?r.name:plXp()?XBYID[r.id].name:r.len?BYID[r.id].name.replace(LEN_RE,`(${lenTxt(r.len,(lenOpts({id:r.id,name:BYID[r.id].name})||{}).u||'ft')})`):BYID[r.id].name;
 const plSame=(a,b)=>norm(a).replace(/ /g,'')===norm(b).replace(/ /g,'');
 function plDraw(){ const two=pl&&!pl.busy; $('plIn').hidden=!!pl; $('plB').hidden=!pl; $('plBack').hidden=!two; $('plPick').hidden=!!pl; $('plT1').textContent=two?'Check it over':'Paste, type or import a list';
   if(!pl){ plCount(); return } if(pl.busy){ $('plB').innerHTML='<div class="note" id="plBusy" role="status">Reading…</div>'; $('plAdd').textContent='Reading…'; $('plAdd').disabled=true; return }
-  const R=pl.R, ask=R.map((r,i)=>i).filter(i=>R[i].ask), ok=R.map((r,i)=>i).filter(i=>!R[i].ask);
+  const R=pl.R, U=pl.U=plHomes(), q=i=>R[i].ask||U[i]&&U[i].ask, ask=R.map((r,i)=>i).filter(q), ok=R.map((r,i)=>i).filter(i=>!q(i));
   let h=ask.length?`<div class="plh"><span class="mxtag">check this</span>${ask.length===1?'1 line it isn’t':ask.length+' lines it isn’t'} sure about</div>`+ask.map(plHtml).join(''):'';
   if(ok.length)h+=`<div class="plh">Found ${ok.length}</div>`+ok.map(plHtml).join('');
   if(!R.length)h+=`<div class="note">Nothing found in that.<br>Tap Back and check the list.</div>`;
   if(pl.out.length)h+=`<button type="button" class="plo" data-pa="out" aria-expanded="${pl.all}">Left out: ${plPl(pl.out.length,'line')}<svg viewBox="0 0 24 24"><path d="${pl.all?'M6 15l6-6 6 6':'M6 9l6 6 6-6'}"/></svg></button>`+(pl.all?`<div class="plx"><small>Headings, prices, addresses. Tap a line to use it.</small>${pl.out.map((t,i)=>`<button type="button" data-pu="${i}">${esc(t)}</button>`).join('')}</div>`:'');
   $('plB').innerHTML=h; plFoot() }
-function plHtml(i){ const r=pl.R[i], u=r.on&&plUnder(i), on=r.on, open=r.ask&&!r.done||pl.open===i, had=plXp()?on&&pxHad(r):on&&!u&&lst().find(e=>r.typed||!r.id?e.custom&&slug(e.name)===slug(r.name):(e.gid||e.id)===r.id&&(e.len||null)===(r.len||null)), un=r.ask&&!r.done, nm=plName(r), kids=r.it.kids.length;
-  return `<div class="plr${on?' on':''}${un?' un':''}" data-i="${i}"><div class="plm"><button type="button" class="plt" data-pa="${un?'open':'tick'}"${un?'':` aria-pressed="${on}"`}>${un?'':`<span class="chk">${on?CHECK:''}</span>`}<span class="pln"><b>${plXp()?pxN(r):r.q+'×'}</b> ${esc(un?r.name:nm)}`+
-    (!un&&!plSame(nm,r.name)?`<small>${esc(r.name)}</small>`:'')+(u?`<small class="u">Goes under ${esc(u.n)}</small>`:'')+(on&&r.plus.length?`<small class="u">With ${esc(r.plus.map(a=>(r.pn[a]&&r.pn[a]!==r.q?r.pn[a]+'× ':'')+accName(a)).join(', '))}</small>`:'')+(on&&!r.typed&&r.no.length?`<small class="u no">Not added: ${esc(r.no.join(', '))}</small>`:'')+(on&&plPack(r)&&!r.pcs?`<small class="u">As one item. The pencil lists the ${r.it.kids.length} pieces in it</small>`:'')+(had?`<small class="u">${plXp()?qtyTxt(had):had.qty} on the list already, makes ${had.qty+r.q}</small>`:'')+`</span></button>`+
+function plHtml(i){ const r=pl.R[i], u=r.on&&pl.U[i], on=r.on, whose=u&&u.ask, un=r.ask&&!r.done||!!whose, open=un||pl.open===i, had=plXp()?on&&pxHad(r):on&&!u&&lst().find(e=>r.typed||!r.id?e.custom&&slug(e.name)===slug(r.name):(e.gid||e.id)===r.id&&(e.len||null)===(r.len||null)), nm=plName(r), homes=whose||u&&u.can||[];
+  return `<div class="plr${on?' on':''}${un?' un':''}" data-i="${i}"><div class="plm"><button type="button" class="plt" data-pa="${un?'open':'tick'}"${un?'':` aria-pressed="${on}"`}>${un?'':`<span class="chk">${on?CHECK:''}</span>`}<span class="pln"><b>${plXp()?pxN(r):r.q+'×'}</b> ${esc(un&&(!whose||r.any)?r.name:nm)}`+
+    ((!un||whose&&!r.any)&&!plSame(nm,r.name)?`<small>${esc(r.name)}</small>`:'')+(whose?`<small class="u">${u.wait?'Goes with the '+esc(u.wait):'Which light is it for?'}</small>`:u?`<small class="u">${u.split?esc(u.split.map(v=>v.q+' under '+v.n).join(', ')):'Goes under '+esc(u.n)}</small>`:'')+(on&&r.plus.length?`<small class="u">With ${esc(r.plus.map(a=>(r.pn[a]&&r.pn[a]!==r.q?r.pn[a]+'× ':'')+accName(a)).join(', '))}</small>`:'')+(on&&!r.typed&&r.no.length?`<small class="u no">Not added: ${esc(r.no.join(', '))}</small>`:'')+(on&&plPack(r)&&!r.pcs?`<small class="u">As one item. The pencil lists the ${r.it.kids.length} pieces in it</small>`:'')+(had?`<small class="u">${plXp()?qtyTxt(had):had.qty} on the list already, makes ${had.qty+r.q}</small>`:'')+`</span></button>`+
     (un?'':`<button type="button" class="ple" data-pa="open" aria-label="Change" aria-expanded="${open}">${LSPEN}</button>`)+`</div>`+
-    (open?`<div class="plc">${r.opts.map(id=>`<button type="button" data-po="${esc(id)}"${r.done!==0&&on&&!r.typed&&r.id===id?' class="on"':''}>${plXp()?(z=>z.ask||z.q!==r.it.q?z.q+' '+unitTxt(z.u,z.q)+', ':'')(pxCnt(XBYID[id],r.it)):plQty(r.it,id)!==r.q?plQty(r.it,id)+'× ':''}${esc(plG(id).name)}</button>`).join('')}${plXp()&&!un&&r.id&&!r.typed&&XBYID[r.id].units.length>1?`<div class="pl2">${XBYID[r.id].units.map(u=>`<button type="button" data-pxu="${u}"${u===r.u?' class="on"':''}>${esc(unitTxt(u,r.q))}</button>`).join('')}</div>`:''}${plPack(r)?`<button type="button" data-pa="pcs"${r.pcs?' class="on"':''}>${r.pcs?'Leave out':'Also list'} the ${r.it.kids.length} pieces in it</button>`:''}<div class="pl2"><button type="button" data-pa="typed"${on&&r.typed?' class="on"':''}>Add as written</button>${un?'<button type="button" data-pa="skip">Skip it</button>':''}</div>${un?'':`<div class="plq"><span>How many</span><div class="ast"><button type="button" data-pq="-1" aria-label="Fewer"${r.q<2?' disabled':''}>−</button><b>${r.q}</b><button type="button" data-pq="1" aria-label="More">+</button></div></div>`}</div>`:'')+`</div>` }
+    (open?`<div class="plc">${homes.map(h=>`<button type="button" data-ph="${esc(h.k)}"${!whose&&!u.split&&(u.e||pl.R[u.j].id)===h.k?' class="on"':''}>For ${esc(h.n)}</button>`).join('')}${(whose||r.any&&homes.length?[]:r.opts).map(id=>`<button type="button" data-po="${esc(id)}"${r.done!==0&&on&&!r.typed&&r.id===id?' class="on"':''}>${plXp()?(z=>z.ask||z.q!==r.it.q?z.q+' '+unitTxt(z.u,z.q)+', ':'')(pxCnt(XBYID[id],r.it)):plQty(r.it,id)!==r.q?plQty(r.it,id)+'× ':''}${esc(plG(id).name)}</button>`).join('')}${plXp()&&!un&&r.id&&!r.typed&&XBYID[r.id].units.length>1?`<div class="pl2">${XBYID[r.id].units.map(u=>`<button type="button" data-pxu="${u}"${u===r.u?' class="on"':''}>${esc(unitTxt(u,r.q))}</button>`).join('')}</div>`:''}${plPack(r)?`<button type="button" data-pa="pcs"${r.pcs?' class="on"':''}>${r.pcs?'Leave out':'Also list'} the ${r.it.kids.length} pieces in it</button>`:''}<div class="pl2"><button type="button" data-pa="typed"${on&&r.typed?' class="on"':''}>Add as written</button>${un?'<button type="button" data-pa="skip">Skip it</button>':''}</div>${un?'':`<div class="plq"><span>How many</span><div class="ast"><button type="button" data-pq="-1" aria-label="Fewer"${r.q<2?' disabled':''}>−</button><b>${r.q}</b><button type="button" data-pq="1" aria-label="More">+</button></div></div>`}</div>`:'')+`</div>` }
 function plCount(){ const n=plLines($('plT').value); $('plAdd').disabled=!n; $('plAdd').textContent=(plXp()?'Find it':'Find the gear')+(n?(plXp()?': ':' in ')+plPl(n,'line'):'') }
-function plFoot(){ const n=pl.R.filter(r=>r.on).length, left=pl.R.filter(r=>r.ask&&!r.done).length; $('plAdd').disabled=!n; $('plAdd').innerHTML=n?`Add ${plPl(n,'item')}${left?`<small>${left} to check won’t be added</small>`:''}`:'Nothing picked yet' }
+function plFoot(){ const wh=i=>pl.U[i]&&pl.U[i].ask, n=pl.R.filter((r,i)=>r.on&&!wh(i)).length, left=pl.R.filter((r,i)=>r.ask&&!r.done||wh(i)).length; $('plAdd').disabled=!n; $('plAdd').innerHTML=n?`Add ${plPl(n,'item')}${left?`<small>${left} to check won’t be added</small>`:''}`:'Nothing picked yet' }
 function plTap(ev){ const b=ev.target.closest('button'); if(!b||!pl||pl.busy)return; const top=$('plB').scrollTop, box=b.closest('.plr'), i=box?+box.dataset.i:-1, r=pl.R[i], a=b.dataset.pa;
   if(a==='out')pl.all=!pl.all;
   else if(b.dataset.pu){ const [t]=pl.out.splice(+b.dataset.pu,1), S=plXp()?null:qSplit(t); pl.R.push({...plRow({q:S?S.n:1,name:(S?S.q:t).trim(),raw:t,kids:[]}),ask:true}); const z=pl.R[pl.R.length-1]; z.on=false; z.id=null; toast('Moved to the lines to check') }
   else if(!r)return;
+  else if(b.dataset.ph){ r.home=b.dataset.ph; r.ask=true; r.on=true; r.done=1; pl.open=-1 }   /* whose grid it is */
   else if(b.dataset.pxu)r.u=b.dataset.pxu;
   else if(b.dataset.po&&plXp()){ r.id=b.dataset.po; const z=pxCnt(XBYID[r.id],r.it); r.q=z.q; r.u=z.u; r.name=r.it.name+(z.say?` (${z.say})`:''); r.typed=false; r.on=true; r.done=1; pl.open=z.ask?i:-1 }   /* one pack, and "How many" stays open */
-  else if(b.dataset.po){ r.q=plQty(r.it,b.dataset.po); r.id=b.dataset.po; r.typed=false; r.on=true; r.done=1; pl.open=-1; if(r.plus.length&&!accRows({id:r.id,qty:1,acc:{}}).includes(r.plus[0]))r.plus=[]; if(r.len&&!LEN_RE.test(BYID[r.id].name))r.len=0 }
+  else if(b.dataset.po){ r.any=false; r.q=plQty(r.it,b.dataset.po); r.id=b.dataset.po; r.typed=false; r.on=true; r.done=1; pl.open=-1; if(r.plus.length&&!accRows({id:r.id,qty:1,acc:{}}).includes(r.plus[0]))r.plus=[]; if(r.len&&!LEN_RE.test(BYID[r.id].name))r.len=0 }
   else if(a==='typed'){ if(plXp()){r.q=r.it.q; r.name=r.it.name} r.typed=true; r.on=true; r.done=1; pl.open=-1 }
   else if(a==='skip'){ r.on=false; r.done=1; pl.open=-1; if(!r.id)r.typed=true }
   else if(a==='tick')r.on=!r.on;
@@ -10267,21 +10314,22 @@ function plTap(ev){ const b=ev.target.closest('button'); if(!b||!pl||pl.busy)ret
   else if(b.dataset.pq){ r.q=Math.max(1,Math.min(999,r.q+ +b.dataset.pq)); r.it={...r.it,q:r.q,fix:1} }
   plDraw(); $('plB').scrollTop=top }
 /* onto the list. The same item again adds to its row; what comes with a light is ticked the way it is when you add it by hand */
-function plAdd(){ if(roNow())return roTell(); if(plXp())return pxAdd(); const p=P(), L0=p.lighting||(p.lighting=[]), c=lsD('eq').cur, was=JSON.stringify(L0), R=pl.R, at={}, stamp=Date.now().toString(36); let k=0, first=null;
+function plAdd(){ if(roNow())return roTell(); if(plXp())return pxAdd(); const p=P(), L0=p.lighting||(p.lighting=[]), c=lsD('eq').cur, was=JSON.stringify(L0), R=pl.R, at={}, came={}, stamp=Date.now().toString(36); let k=0, first=null;
   const ownLens=(e,a)=>{ const kit='source-four-leko-lens-kit-19-26-36-50'; if(/^source-four-leko-\d+-lens$/.test(a)&&e.acc[kit]&&e.acc[kit]===withLight(e.id,e.qty)[kit]&&!R.some(x=>x.on&&x.id===kit))delete e.acc[kit] };   /* lenses ordered one by one: not the set of four as well */
-  const U=R.map((r,i)=>r.on?plUnder(i):null), row=(r,i)=>{ const L=lst(); let e;
+  const U=plHomes(), lands=(u,e)=>!!u&&!u.ask&&(u.split||[u]).some(v=>v.e?v.e===e.id:at[v.j]===e), row=(r,i)=>{ const L=lst(); let e;
     if(r.typed||!r.id){ e=L.find(x=>x.custom&&slug(x.name)===slug(r.name)); if(e)e.qty+=r.q; else L.push(e={id:'c'+stamp+(k++).toString(36),custom:true,name:r.name.slice(0,120),cat:'other',qty:r.q,acc:{}}); return e }
     const g=BYID[r.id]; if(LEN_RE.test(g.name)){ const rows=L.filter(x=>(x.gid||x.id)===g.id&&!x.custom); e=rows.find(x=>(x.len||0)===(r.len||0)); if(e){e.qty+=r.q; return e}
       if(rows.length){e=newLenRow(g.id); e.qty=r.q} else L.push(e={id:g.id,name:g.name,cat:g.cat,qty:r.q,acc:{}}); if(r.len)e.len=r.len; return e }
     e=L.find(x=>x.id===g.id); const old=e?e.qty:0; if(e)e.qty+=r.q; else L.push(e={id:g.id,name:g.name,cat:g.cat,qty:r.q,acc:{}}); syncScrim(e,old);
     if(pl.own&&!old){ e.acc={}; r.it.kids.forEach(x=>{const rs=accRows(e), a=rs.find(a=>plSame(accName(a),x.name))||(BYID[slug(x.name)]?slug(x.name):x.name); e.acc[a]=(e.acc[a]||0)+x.q}); if(r.it.note)e.note=r.it.note }   /* copied out of this app: what was ticked there, no more and no less */
-    r.plus.forEach(a=>{ e.acc=e.acc||{}; const had=e.acc[a]||0, auto=withLight(e.id,e.qty)[a]||0; e.acc[a]=auto?Math.max(had,auto):!r.pn[a]&&bulbSet(e.id,e.qty,a)?Math.max(had,bulbSet(e.id,e.qty,a)):had+(r.pn[a]||r.q); accFollow(e,a,had); ownLens(e,a) }); return e };   /* a Chimera brings its ring and its control grid, as it does by hand */
+    r.plus.forEach(a=>{ e.acc=e.acc||{}; const had=e.acc[a]||0, auto=withLight(e.id,e.qty)[a]||0; e.acc[a]=auto?Math.max(had,auto):!r.pn[a]&&bulbSet(e.id,e.qty,a)?Math.max(had,bulbSet(e.id,e.qty,a)):had+(r.pn[a]||r.q); const b4={...e.acc}; accFollow(e,a,had); Object.keys(e.acc).forEach(x=>{const d=(e.acc[x]||0)-(b4[x]||0); if(d>0&&MX_BOX[accName(x)])(came[e.id]=came[e.id]||{})[x]=((came[e.id]||{})[x]||0)+d}); ownLens(e,a) }); return e };   /* a Chimera brings its ring and its control grid, as it does by hand */
   R.forEach((r,i)=>{ if(r.on&&!U[i]){at[i]=row(r,i); first=first||at[i].id} });
-  R.forEach((r,i)=>{ const u=U[i]; if(!u)return; const e=u.e?lst().find(x=>x.id===u.e):at[u.j]; if(!e)return; e.acc=e.acc||{}; const had=e.acc[r.id]||0, auto=withLight(e.id,e.qty)[r.id]||0;
-    e.acc[r.id]=auto&&had===auto?Math.max(had,r.q):had+r.q; first=first||e.id;   /* the reflector the light already came with isn't a second one */
+  R.forEach((r,i)=>{ const u=U[i]; if(u&&!u.ask)(u.split||[u]).forEach(v=>{ const q=u.split?v.q:r.q, e=v.e?lst().find(x=>x.id===v.e):at[v.j]; if(!e)return; e.acc=e.acc||{};
+    if(came[e.id]&&MX_BOX[accName(r.id)]){ Object.entries(came[e.id]).forEach(([a,n])=>{e.acc[a]=Math.max(0,(e.acc[a]||0)-n)}); delete came[e.id] }   /* the list has its own grids: those, not the ones a Chimera brings */
+    const had=e.acc[r.id]||0, auto=withLight(e.id,e.qty)[r.id]||0; e.acc[r.id]=auto&&had===auto?Math.max(had,q):had+q; first=first||e.id;   /* the reflector the light already came with isn't a second one */
     ownLens(e,r.id);
-    const say=[r.raw,...r.it.kids.map(x=>x.name)].join(' '); if(/speed\s?ring/i.test(say))ringFollow(e,r.id,had); if(/\bgrid\b|snapgrid|egg\s?crate/i.test(say)&&!R.some((x,j)=>x.on&&x.id&&U[j]&&BYID[x.id].cat==='grid'&&(U[j].e||U[j].j)===(u.e||u.j)))gridFollow(e,r.id,had) });
-  const n=R.filter(r=>r.on).length; $('plT').value=''; plClose(); pl=null; lastId=first; builtFor=null; save(); $('q').value=''; renderLighting(); coinLights();
+    const say=[r.raw,...r.it.kids.map(x=>x.name)].join(' ').replace(/\bgrid(?= (?:diff|cloth))/ig,' '); if(/speed\s?ring/i.test(say))ringFollow(e,r.id,had); if(/\bgrid\b|snapgrid|egg\s?crate/i.test(say)&&!R.some((x,j)=>x.on&&x.id&&BYID[x.id].cat==='grid'&&lands(U[j],e)))gridFollow(e,r.id,had) }) });
+  const n=R.filter((r,i)=>r.on&&!(U[i]&&U[i].ask)).length; $('plT').value=''; plClose(); pl=null; lastId=first; builtFor=null; save(); $('q').value=''; renderLighting(); coinLights();
   gUndoShow(`Added ${plPl(n,'item')}`,()=>{ if(P()!==p||lsD('eq').cur!==c)return toast('Switched lists, can’t undo'); p.lighting=JSON.parse(was); save(); if(eqOn())closeItem(); if(!lvEl.hidden)renderLighting() }); clearTimeout(gUndoShow.t); gUndoShow.t=setTimeout(gUndoHide,20000) }
 /* ---- the same for EXPNDBLS. "4 rolls 2 inch black gaff", "1 box c47s", "50 ft sash", "gaff x6", "216", or this app's own copied list ---- */
 const PX_U={rolls:'roll',rl:'roll',rls:'roll',sheets:'sheet',sht:'sheet',boxes:'box',bx:'box',packs:'pack',pk:'pack',pks:'pack',pkg:'pack',cases:'case',cs:'case',cans:'can',feet:'ft',foot:'ft',yards:'yd',yard:'yd',yds:'yd',hanks:'hank',spools:'spool',pairs:'pair',pr:'pair',prs:'pair',each:'ea',piece:'ea',pieces:'ea',pcs:'ea',bottles:'bottle',btl:'bottle',pounds:'lb',pound:'lb',lbs:'lb',bags:'bag',bundles:'bundle'}, PX_US='(?:'+[...Object.keys(PX_U),...new Set(Object.values(PX_U))].sort((a,b)=>b.length-a.length).join('|')+')';
@@ -10585,7 +10633,7 @@ em{font-style:normal;font-weight:700;font-size:17px;white-space:nowrap;text-alig
 #dg{position:absolute;left:0;top:0;z-index:9;pointer-events:none;max-width:290px;padding:9px 16px 10px;border-radius:14px;background:var(--card-hi);border:1.5px solid var(--line);box-shadow:0 12px 30px rgba(0,0,0,.6)}#dg b{display:block;font-size:17px;font-weight:700;line-height:1.2}#dg i{font-style:normal;color:var(--ac);font-size:15px;margin-left:4px}#dg small{display:block;font-size:14.5px;margin-top:2px}#dg.go{border-color:var(--ac)}#dg.go small{color:var(--ac)}
 .drag .zl:not(.ok),.drag .eh,.drag .lgs,.drag .gc,.drag .dgo,.drag .gt button:not(.ok):not(.on)>*{opacity:.45}.drag .tg{outline:2.5px solid var(--ac);outline-offset:1px}.drag .zs{overflow:visible}.up{opacity:.45;border-style:dashed!important}.drag #fl{opacity:.3}
 /* adding a light */
-.in.srch{border-radius:999px;border-color:var(--bte);padding:0 18px}.cat{display:grid;grid-template-columns:repeat(4,auto);gap:6px;margin-top:8px}.cat .pill{padding:0 4px;font-size:14px}
+.in.srch{border-radius:999px;border-color:var(--bte);padding:0 18px}.cat{display:grid;grid-template-columns:repeat(4,auto);gap:6px;margin-top:8px}.cat .pill{padding:0 4px;font-size:14px}.cat.five{grid-template-columns:repeat(5,auto)}@media(max-width:359px){.cat.five{gap:4px}.cat.five .pill{font-size:12.5px;padding:0 1px;letter-spacing:-.2px}}.to2{display:block;margin:2px 0 4px;font-size:14px;font-weight:600;color:var(--muted)}
 .lr{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:7px 14px;margin-bottom:7px;border-radius:14px;background:var(--card);border:1.5px solid transparent;font-weight:700;font-size:15.5px;line-height:1.2}.lr span{flex:1;overflow-wrap:anywhere}.lr small{white-space:nowrap;font-size:14px}.lr.on{border-color:var(--ac);background:var(--hi)}.lr.w small{color:#eaff3d}.lr.add{background:none;border:1.5px dashed var(--line)}.lr.no{background:none;border-color:var(--line);color:var(--lbl);min-height:44px}
 #pk{flex:none;border-top:1.5px solid var(--line);padding:10px 16px max(14px,env(safe-area-inset-bottom));background:var(--panel);box-shadow:0 -10px 24px rgba(0,0,0,.4)}.pn{display:block;font-size:17.5px;font-weight:700;margin-bottom:8px}#pk .stp.r{margin-bottom:7px}#pv{font-size:16px;line-height:1.4;font-weight:600;color:var(--lbl);margin-top:4px}#pv b{font-size:17px;margin-left:4px}#pv br+b{margin-left:0}
 .dms{display:flex;gap:6px;overflow-x:auto;margin:0 -16px 7px;padding:0 16px;-webkit-overflow-scrolling:touch}.dms .pill{flex:none;padding:0 13px;font-size:14.5px}
@@ -11067,7 +11115,7 @@ function target(){ const N=SH.newP||(SH.t==='add'&&!SH.p?{k:SH.k,l:SH.l||0}:null
 const tHead=(t,on)=>`<div class="grab"></div><div class="shd"><h2>Add to ${esc(t.nm)}<small>${esc(t.sub)}</small></h2><button class="ic" data-a="close" aria-label="Close">${ic('x')}</button></div>`;
 const tSw=(t,on)=>(t.sw.length>1?`<div class="sw" style="margin-bottom:8px">${[['light','Light'],['box','Box'],['dim','Dimmer']].filter(([k])=>t.sw.includes(k)).map(([k,n])=>`<button data-a="side:${k}" class="${on===k?'on':''}">${n}</button>`).join('')}</div>`:'')+(t.N?`<div class="sw" style="margin-bottom:8px">${[...sys(t.S).lg].map((g,i)=>`<button data-a="leg:new:${i}" class="${t.N.l===i?'on':''}">${legN[g]}</button>`).join('')}</div>`:'');
 function drawPick(){ const e=$('sheet'), t=target(); e.className='full'; e.style.transform=''; e.dataset.t='pick'; e.hidden=$('shade').hidden=false; SH.q=SH.q||1;
-  e.innerHTML=tHead(t)+`<div style="padding:0 16px 8px">${tSw(t,SH.dp?'dim':'light')}<input class="in srch" id="ps" type="search" value="${esc(SH.s||'')}" placeholder="Search lights, or type a name" aria-label="Search lights" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><div class="cat" ${pickCtx().dimP?'hidden':''}>${['hmi','led','tung','fluo'].map(c=>`<button class="pill" data-a="pc:${c}">${LCAT[c]}</button>`).join('')}</div></div><div class="sb" id="pl2"></div><div id="pk" hidden></div>`;
+  e.innerHTML=tHead(t)+`<div style="padding:0 16px 8px">${tSw(t,SH.dp?'dim':'light')}<input class="in srch" id="ps" type="search" value="${esc(SH.s||'')}" placeholder="Search lights, or type a name" aria-label="Search lights" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><div class="cat${pickCtx().ks.every(two)?'':' five'}" ${pickCtx().dimP?'hidden':''}>${['hmi','led','tung','fluo',...(pickCtx().ks.every(two)?[]:['v2'])].map(c=>`<button class="pill" data-a="pc:${c}">${c==='v2'?'220V':LCAT[c]}</button>`).join('')}</div></div><div class="sb" id="pl2"></div><div id="pk" hidden></div>`;
   $('ps').addEventListener('input',()=>{if(!SH)return; SH.s=$('ps').value; pickList()}); pickList(); drawPk()}
 /* the lights on this location's plot and on the job's EQ lists, and how many of each aren't plugged in here yet. A light with several plugs is in once they all are.
    A light on the plot counts the plot's until those are in, then what's left on EQ */
@@ -11086,29 +11134,44 @@ function seek(s){ const L=allLt(), like=t=>APP?[...new Set(APP.near(t).map(id=>L
 function pickList(){ const PT=APP?APP.plot():null, PL2=PT&&PT.names.length>1?'plots':'plot', P=leftOf(PT?PT.lights:[],'on the '+PL2), E=leftOf(APP?APP.eq():[],'on your EQ list'), {Y,ks,dimP}=pickCtx(), s=(SH.s||'').toLowerCase().trim();
   const inP=l=>{const p=P.get(l.n), e=E.get(l.n); return !!p&&(p.left>0||!e||!e.left)}, wh=l=>inP(l)?P.get(l.n):E.get(l.n), pri=l=>P.has(l.n)?2:E.has(l.n)?1:0;
   const why=l=>dimP?l.c!=='tung'?'not tungsten':`over ${dimP.toLocaleString('en-US')} W`:ks.every(two)?l.vo&6?(Y.v2===208?'240':'208')+' V only':'120 V only':l.vo&1?({b60:'60A Bates',b100:'100A Bates'})[need(l,'ed')]||'':'220V';
-  const able=l=>{const k=k0(l,ks,Y); return k&&(!dimP||l.c==='tung'&&l.w<=dimP)&&(two(k)||ks.some(k=>!two(k)&&canV(l,k,Y)&&(n=>k===n||VIA[k+'>'+n]||dimP)(need(l,k))))};
-  const usual=l=>ks.some(k=>two(k)===!!(l.su&6)), A=allLt().filter(able), row=l=>{const k=k0(l,ks,Y); return `<button class="lr${SH.sel===l.n?' on':''}${two(k)?' w':''}" data-a="take:${esc(l.n)}"><span>${esc(l.n)}${(e=>e?`<small class="eq${e.left?' no':''}">${e.left?e.left===e.q?e.q+' '+e.at:`${e.left} of ${e.q} still to plug in`:e.q>1?`All ${e.q} plugged in`:'Plugged in'}</small>`:'')(wh(l))}</span><small>${lsub(l,k,Y)}</small></button>`}; let h='';
-  $('sheet').querySelectorAll('.cat .pill').forEach(b=>b.classList.toggle('on',b.dataset.a==='pc:'+SH.cat)); const inC=l=>!SH.cat||l.c===SH.cat, ov=l=>{const k=k0(l,ks,Y); return amp1(l,k,Y)>LIM[k]?1:0};
+  const g2=l=>is2(l,SH), able=l=>{if(g2(l))return true; const k=k0(l,ks,Y); return k&&(!dimP||l.c==='tung'&&l.w<=dimP)&&(two(k)||ks.some(k=>!two(k)&&canV(l,k,Y)&&(n=>k===n||VIA[k+'>'+n]||dimP)(need(l,k))))};
+  const usual=l=>g2(l)||ks.some(k=>two(k)===!!(l.su&6)), A=allLt().filter(able), row=l=>{const k=g2(l)?'b100d':k0(l,ks,Y); return `<button class="lr${SH.sel===l.n?' on':''}${two(k)?' w':''}" data-a="take:${esc(l.n)}"><span>${esc(l.n)}${(e=>e?`<small class="eq${e.left?' no':''}">${e.left?e.left===e.q?e.q+' '+e.at:`${e.left} of ${e.q} still to plug in`:e.q>1?`All ${e.q} plugged in`:'Plugged in'}</small>`:'')(wh(l))}</span><small>${g2(l)?'220V':lsub(l,k,Y)}</small></button>`}; let h='';
+  $('sheet').querySelectorAll('.cat .pill').forEach(b=>b.classList.toggle('on',b.dataset.a==='pc:'+SH.cat)); const inC=l=>!SH.cat||(SH.cat==='v2'?g2(l):l.c===SH.cat), ov=l=>{if(g2(l))return 2; const k=k0(l,ks,Y); return amp1(l,k,Y)>LIM[k]?1:0};
   if(s){ const f=seek(SH.s), on=new Set(A), H=f.r.filter(x=>on.has(x.l)).sort((a,b)=>a.s-b.s||pri(b.l)-pri(a.l)), C=H.filter(x=>inC(x.l)), hit=C.length?C:H, no=f.r.filter(x=>!on.has(x.l)), off=!hit.length||f.near&&no[0]===f.r[0]||no.some(x=>x.nm)&&!hit.some(x=>x.nm)?no.filter(x=>x.s===no[0].s).slice(0,3):[]; SH.cnt=f.n; SH.nm=f.t;
     h=(f.near?'<p class="nr">No exact match. Closest:</p>':'')+(off.length?`<h3>Not for this outlet</h3>`+off.map(x=>`<div class="lr no"><span>${esc(x.l.n)}</span><small>${why(x.l)}</small></div>`).join('')+(hit.length?'<h3>Fits here</h3>':''):'')+hit.slice(0,60).map(x=>row(x.l)).join('')||'<p>No light by that name.</p>'}
   else{ SH.cnt=0; SH.nm=''; /* a light that's in the plan on 120 isn't offered first on a 220 outlet, or the other way: it keeps its voltage */
-    const used={}, isU=l=>used[l.n]&&used[l.n].has(two(k0(l,ks,Y))); for(const k in IX)if(IX[k].i)(used[IX[k].i.n]=used[IX[k].i.n]||new Set()).add(two(IX[k].p.k)); const of=(M,ok)=>[...M.keys()].map(n=>A.find(l=>l.n===n)).filter(l=>l&&inC(l)&&ok(l)).sort((a,b)=>(M.get(b.n).left>0)-(M.get(a.n).left>0)||(M===P?b.w-a.w:0)), pl=of(P,inP), eq=of(E,l=>!inP(l)), no=dimP?[]:[...P].filter(([n,p])=>p.left>0).map(([n])=>allLt().find(l=>l.n===n)).filter(l=>l&&!A.includes(l)&&inC(l)).sort((a,b)=>b.w-a.w), onP=pl.length+no.length;
+    const used={}, isU=l=>used[l.n]&&used[l.n].has(g2(l)||two(k0(l,ks,Y))); for(const k in IX)if(IX[k].i)(used[IX[k].i.n]=used[IX[k].i.n]||new Set()).add(two(IX[k].p.k)); const of=(M,ok)=>[...M.keys()].map(n=>A.find(l=>l.n===n)).filter(l=>l&&inC(l)&&ok(l)).sort((a,b)=>(M.get(b.n).left>0)-(M.get(a.n).left>0)||(M===P?b.w-a.w:0)), pl=of(P,inP), eq=of(E,l=>!inP(l)), no=dimP?[]:[...P].filter(([n,p])=>p.left>0).map(([n])=>allLt().find(l=>l.n===n)).filter(l=>l&&!A.includes(l)&&inC(l)).sort((a,b)=>b.w-a.w), onP=pl.length+no.length;
     if(PT&&(PT.ask||SH.pts)){SH.pts=1; h+=`<h3>Which plots are at ${esc(PT.at)}?</h3><div class="pts">${PT.plots.map(p=>`<button class="pill${p.on?' on':''}" data-a="plat:${esc(p.id)}" aria-pressed="${p.on}">${esc(p.n)}</button>`).join('')}</div>`}
     if(onP)h+=`<h3>On ${PT.names.length>2?'the plots':PT.names.map(esc).join(' and ')}</h3>`+pl.map(row).join('')+(no.length?`<p>Not for this outlet: ${no.map(l=>(P.get(l.n).left>1?P.get(l.n).left+'\u00a0\u00d7\u00a0':'')+esc(sn(l.n))+` (${why(l)})`).join(', ')}</p>`:''); if(eq.length)h+=`<h3>${onP?'Also on your EQ list':'On this job\u2019s EQ list'}</h3>`+eq.map(row).join(''); const isE=l=>P.has(l.n)||E.has(l.n), my=A.filter(l=>l.own&&!isE(l)&&inC(l)), isM=l=>APP&&(isE(l)||l.own);
     const u=A.filter(l=>isU(l)&&!isM(l)&&inC(l)), xs=A.filter(l=>l.x&&inC(l)&&!isU(l)); if(my.length)h+=`<h3>Your lights</h3>`+my.map(row).join(''); if(u.length)h+=`<h3>In this plan</h3>`+u.map(row).join(''); if(xs.length)h+=`<h3>Other things</h3>`+xs.map(row).join(''); ['hmi','led','tung','fluo'].forEach(c=>{const l=A.filter(x=>x.c===c&&inC(x)&&usual(x)&&!isU(x)&&!isM(x)); if(l.length)h+=`<h3>${LCAT[c]}</h3>`+l.sort((a,b)=>ov(a)-ov(b)||b.w-a.w).map(row).join('')})}
   $('pl2').innerHTML=h+`<button class="lr add" data-a="own"><span>+ ${s?'Add \u201c'+esc(SH.nm)+'\u201d as my own light':'My own light'}</span></button>`}
 const selL=()=>{const l=SH.sel&&allLt().find(x=>x.n===SH.sel); return l&&(l.w||!SH.w?l:{...l,w:SH.w})};
-function drawPk(by){ const e=$('pk'), l=selL(); if(!e)return; $('sheet').classList.toggle('picked',!!l); e.hidden=!l; if(!l)return e.innerHTML=''; const {Y,ks,dimP}=pickCtx(), t=target(), bt=!!BCM[t.k]&&!IX[SH.at].b&&!(IX[SH.at].p&&full(IX[SH.at].p)&&!SH.newP), w0=allLt().find(x=>x.n===SH.sel).w;
+function drawPk(by){ const e=$('pk'), l=selL(); if(!e)return; $('sheet').classList.toggle('picked',!!l); e.hidden=!l; if(!l)return e.innerHTML=''; const g2=is2(l,SH), t2=g2?spot2(from2(SH),l):null, s2=g2?say2(t2):''; if(g2!==!!SH.g2){const f=SH.ft; SH.ft=g2&&SH.fx==null?50:SH.fx; SH.fx=f; SH.g2=g2}   /* its Bates is another one, with its own length */
+  const {Y,ks,dimP}=pickCtx(), t=target(), bt=g2?!!t2&&!t2.sw&&(!t2.p||!!BCM[t2.p.k]):!!BCM[t.k]&&!IX[SH.at].b&&!(IX[SH.at].p&&full(IX[SH.at].p)&&!SH.newP), w0=allLt().find(x=>x.n===SH.sel).w;
   const dm=l.c==='tung'&&!dimP?Object.keys(DIMS).filter(d=>DIMS[d].w>=l.w&&ks.some(k=>canV(l,k,Y)&&(k==='b100d'?DIMS[d].k===k:!two(k)&&DIMS[d].k!=='b100d'&&(DIMS[d].k===k||VIA[k+'>'+DIMS[d].k])))).sort((a,b)=>DIMS[a].w-DIMS[b].w):[];
-  const rm=room(SH,l); if(by)SH.q-=pkOver(l,SH.q); else SH.q=Math.max(1,Math.min(SH.q,rm)); SH.q=Math.max(1,SH.q); e.innerHTML=`<b class="pn">${esc(l.n)}</b><div class="stp r"><span>${l.f?'How many plugs':'How many'}<small id="pr" style="display:block">${rmT(rm,l)}</small></span><button data-a="pq:-1" ${SH.q<=1?'disabled':''} aria-label="Fewer">\u2212</button><b id="pq">${SH.q}</b><button data-a="pq:1" id="pm" ${SH.q>=99||SH.q>=rm&&pkOver(l,SH.q+1)?'disabled':''} aria-label="More">+</button></div>`
+  if(g2&&!t2)return e.innerHTML=`<b class="pn">${esc(l.n)}</b><span class="to2">${esc(s2)}</span><div class="row pb"><button class="pill" data-a="close">Cancel</button><button class="pill go2" id="pa" disabled>Add</button></div>`;
+  const rm=room(SH,l); if(by)SH.q-=pkOver(l,SH.q); else SH.q=Math.max(1,Math.min(SH.q,rm)); SH.q=Math.max(1,SH.q); e.innerHTML=`<b class="pn">${esc(l.n)}</b>${g2?`<span class="to2">${esc(s2)}</span>`:''}<div class="stp r"><span>${l.f?'How many plugs':'How many'}<small id="pr" style="display:block">${rmT(rm,l)}</small></span><button data-a="pq:-1" ${SH.q<=1?'disabled':''} aria-label="Fewer">\u2212</button><b id="pq">${SH.q}</b><button data-a="pq:1" id="pm" ${SH.q>=99||SH.q>=rm&&pkOver(l,SH.q+1)?'disabled':''} aria-label="More">+</button></div>`
    +(w0?'':`<div class="stp r"><span>Watts each</span><input class="in" style="width:148px" inputmode="numeric" data-in="pw" value="${SH.w||''}" placeholder="From its label"></div>`)+(bt?`<div class="stp r ftr"><span id="bto">${batesTo(l)}</span>${ftS('sf',SH.ft,'None')}</div>`:'')+(bt&&dT(SH.dm)?`<div class="stp r ftr"><span>Bates from dimmer to light</span>${ftS('sl',SH.lf||0,'None')}</div>`:'')
    +(dm.length?`<div class="dms">${['',...dm].map(d=>`<button class="pill ${(SH.dm||'')===d?'on':''}" data-a="pdm:${d}">${d?DIMS[d].n:'No dimmer'}</button>`).join('')}</div>`:'')+`<div id="pv">${preview()}</div><div class="row pb"><button class="pill" data-a="close">Cancel</button><button class="pill go2" id="pa" data-a="addit" ${rm||!pkOver(l,1)?'':'disabled'}>${SH.q>rm?'Add anyway':'Add'}</button></div>`}
 /* the Bates runs to what plugs into it: a lunch box or a splitter when the light needs one, not the light */
-const batesTo=l=>{const k=target().k, p=SH.newP?null:IX[SH.at].p, nd=need(l,k,SH.dm), v=k===nd||p&&p.dim?'':VIA[k+'>'+nd]; return 'Bates to '+(v?kindB(BOXES[v].n):dT(SH.dm)?'dimmer':'light')};
+const batesTo=l=>{if(is2(l,SH))return 'Bates to light'; const k=target().k, p=SH.newP?null:IX[SH.at].p, nd=need(l,k,SH.dm), v=k===nd||p&&p.dim?'':VIA[k+'>'+nd]; return 'Bates to '+(v?kindB(BOXES[v].n):dT(SH.dm)?'dimmer':'light')};
+/* A 220V light picked on a 120V outlet (the user, Jan 2, 2027: "show 220v lights on every outlet"). It's in the list with 220V beside it, and it goes where there is 220V, which the sheet says before it's added:
+   the open 220V outlet nearest to where it was picked; none on that power, then a 220V snakebite, on the open end of that run or on the power itself, or the Honda switched over; then the other power in the plan */
+const is2=(l,s)=>{ if(l.vo&1||!(l.vo&6)||s.dp)return false; if(s.newP)return !two(s.newP.k); const X=IX[s.at]; return !!X&&(X.b?X.b.in!=='cam'&&!X.b.outs.some(o=>o.dim):!two(X.p.k)&&X.p.k!=='cam'&&!X.p.dim)};
+const setMode=(S,v)=>{ S.mode=v; const E=S.outs.filter(p=>p.k==='ed'), n=puttOuts(S); E.forEach((p,i)=>{p.l=v===240?i:0}); S.outs=[n[0],...E]; return n[0]};
+function from2(s){ const X=IX[s.at], up=[]; let b=s.newP?null:X.b||X.par; while(b&&b.in){up.push(b.id); b=IX[IX[b.id].p.id].par} return {S:X.S.id,up}}
+function spot2(f,l){ calc(); const C=[], ld=(S,lg)=>Math.max(...[...lg].map(k=>Q[S.id].L[k]||0)), far=S=>S.id===f.S?0:100, weak=w=>w/240>LIM.tl?200:0;
+  for(const k in IX){ const x=IX[k], p=x.p, Y=sys(x.S); if(!p||x.b||x.i||!two(p.k)||p.dim||full(p)||!canV(l,p.k,Y))continue; const n=f.up.indexOf(x.par.id); C.push({c:far(x.S)+(n<0?9:n)+ld(x.S,x.lg)/1e4+(p.k==='tl'?weak(l.w):0),S:x.S,p,lg:x.lg,b:x.par.in?x.par:null,go:()=>p}) }
+  D.src.forEach(S=>{ const Y=sys(S), end=b=>b.outs.find(o=>o.k==='cam'&&!full(o));
+    if(S.t==='cam'&&canV(l,'b100d',Y)){ const x=f.up.map(i=>IX[i]).find(x=>x&&x.S===S&&x.b.in==='cam'&&end(x.b)), pr=(x?x.Y:Y).pr; C.push({c:far(S)+20,S,box:1,b:x&&x.b,go:()=>{ let p=x&&end(x.b); if(!p)S.outs.push(p=mkP('cam')); p.segs=[]; p.to=mkBox('s220'); const o=p.to.outs[0], a=pr.map(g=>ld(S,g)); o.l=a.indexOf(Math.min(...a)); return o}}) }
+    if(S.t==='putt'&&PUTTS[S.m].v2&&S.mode!==240&&l.vo&4&&!S.outs.some(p=>p.k!=='ed'&&full(p)))C.push({c:far(S)+20+weak(l.w),S,sw:1,go:()=>setMode(S,240)}) });
+  return C.sort((a,b)=>a.c-b.c)[0]||null}
+function add2(s,l){ const f=from2(s), on={}; let left=s.q||1, at=null; while(left){ const t=spot2(f,l); if(!t)break; const p=t.go(); calc(); if(!putOne(p,l,''))break; if(BCM[p.k])p.ft=s.ft!=null?s.ft:50; on[p.id]=1; at=at||p.id; left-- } calc(); return {left,id:at,at:at||s.at,on} }
+const say2=t=>{ if(!t)return 'No open 220V outlet in this plan'; const w=t.b?t.b.at||t.b.n:t.S.n; return t.sw?`Switches the ${w} to 120/240 V`:t.box?`Goes on a 220V snakebite, on the ${w}`:`Goes on the ${KN[t.p.k]}${BCM[t.p.k]?' Bates':''}${lgName(t.lg)?', '+lgName(t.lg):''} \u00b7 ${w}`};
 /* put them on for real, see what it does, take them off again */
-function doAdd(s,l){ let at=s.at; if(s.newP){const p=mkP(s.newP.k,s.newP.l||0); IX[s.at].S.outs.push(p); calc(); at=p.id} const X=IX[at], was=X.p&&!X.b&&full(X.p), r=addLights(at,s.lf?{...l,lf:s.lf}:l,s.q||1,s.dm,0,s.over); if(s.ft!=null&&!X.b&&!was)for(const id in r.on){const o=IX[id].p; if(BCM[o.k])o.ft=s.ft} tidy(IX[at].S); r.at=at; return r}
+function doAdd(s,l){ if(is2(l,s))return add2(s,l); let at=s.at; if(s.newP){const p=mkP(s.newP.k,s.newP.l||0); IX[s.at].S.outs.push(p); calc(); at=p.id} const X=IX[at], was=X.p&&!X.b&&full(X.p), r=addLights(at,s.lf?{...l,lf:s.lf}:l,s.q||1,s.dm,0,s.over); if(s.ft!=null&&!X.b&&!was)for(const id in r.on){const o=IX[id].p; if(BCM[o.k])o.ft=s.ft} tidy(IX[at].S); r.at=at; return r}
 const dT=d=>d&&BCM[DIMS[d].k];   /* a dimmer on Bates has a second length, on to the light */
-const room=(s,l)=>{const was=JSON.stringify(D), r=doAdd({...s,q:99},l); D=JSON.parse(was); calc(); return 99-r.left}, pkOver=(l,q)=>{const was=JSON.stringify(D), r=doAdd({...SH,q,over:1},l); D=JSON.parse(was); calc(); return r.left} /* how many have nowhere to plug in at all, amps or not */, rmT=(n,l)=>[l.f?`${l.f} to a light`:'',SH.dm&&SH.q>1?'a dimmer each':'',l.w&&n<99?n?`room for ${n}`:'no room left':''].filter(Boolean).join(' \u00b7 ');
+const room=(s,l)=>{const was=JSON.stringify(D), n=is2(l,s)?12:99, r=doAdd({...s,q:n},l); D=JSON.parse(was); calc(); return r.left?n-r.left:99}, pkOver=(l,q)=>{const was=JSON.stringify(D), r=doAdd({...SH,q,over:1},l); D=JSON.parse(was); calc(); return r.left} /* how many have nowhere to plug in at all, amps or not */, rmT=(n,l)=>[l.f?`${l.f} to a light`:'',SH.dm&&SH.q>1?'a dimmer each':'',l.w&&n<99?n?`room for ${n}`:'no room left':''].filter(Boolean).join(' \u00b7 ');
 /* the watts were typed: how many fit has changed, without drawing the box they're typing in again */
 const pkRoom=()=>{const l=selL(), rm=room(SH,l); SH.q=Math.max(1,Math.min(SH.q,rm)); if($('bto'))$('bto').textContent=batesTo(l); $('pq').textContent=SH.q; $('pr').textContent=rmT(rm,l); $('pm').disabled=SH.q>=99||SH.q>=rm&&!!pkOver(l,SH.q+1); $('pa').disabled=!rm&&!!pkOver(l,1); $('pa').textContent=SH.q>rm?'Add anyway':'Add'};
 const boxes=()=>{const c={}, go=o=>{if(o.to){c[o.to.n]=(c[o.to.n]||0)+1; o.to.outs.forEach(go)}}; D.src.forEach(S=>S.outs.forEach(go)); return c};
@@ -11117,10 +11180,11 @@ function upNow(at,st0){ const o=[]; let x=IX[IX[at].p?IX[at].p.id:at]; for(;x&&x
   const S=IX[at].S, q=Q[S.id]; if(worse(q.st,st0[S.id]))o.push([q.st,`${S.n}: ${fa(q.top)} of ${fa(q.cap)} A`]); return o.sort((a,b)=>RANK[b[0]]-RANK[a[0]]).slice(0,2).map(([s,t])=>`<br><b class="${s}">${esc(t)}</b>`).join('')}
 /* and what it turns red further down: a circuit in the lunch box, the Bates on a splitter. The worst one */
 function downNow(r,st0){ let w=null; const go=(p,top)=>{const q=Q[p.id]; if(!top&&p.k!=='cam'&&full(p)&&q.st==='bad'&&st0[p.id]!=='bad'&&(p.to?r.on[p.id]:(p.items||[]).reduce((t,i)=>t+i.q,0)>1)&&(!w||q.a/q.lim>w.q.a/w.q.lim))w={p,q}; if(p.to)p.to.outs.forEach(o=>go(o))}; go(IX[r.at].p,!IX[r.at].b); for(const id in r.on)if(id!==r.at&&!IX[r.at].b)go(IX[id].p); if(!w)return ''; const b=IX[w.p.id].par, n=b.outs?b.outs.filter(o=>o.k==='ed').indexOf(w.p)+1:0; return `<br><b class="bad">${n?'Circuit '+n:lab(w.p)}: ${fa(w.q.a)} of ${fa(w.q.lim)} A</b>`}
-function preview(){ const l=selL(), n=SH.q||1, was=JSON.stringify(D), num=id=>{const x=IX[id]; let t=0; const go=p=>{(p.items||[]).forEach(i=>{if(i.n===l.n)t+=i.q}); if(p.to)p.to.outs.forEach(go)}; if(x&&x.p)go(x.p); return t}; if(!l.w)return ''; const b0=SH.newP?0:num(SH.at), g0=boxes(), st0=Object.fromEntries(Object.keys(Q).map(k=>[k,Q[k].st])), r=doAdd({...SH,over:1},l); let h='';
-  if(r.left===n){ const p=IX[r.at].p, u=IX[r.at].b?null:above(p), own=u?plim(p,D.paper)-loadP(p,sys(IX[r.at].S)):0; h=`<b class="bad">No room for one.</b> ${u?`${fa(Math.max(0,Math.min(own,u.spare)))} A left on the ${lab(u.spare<own?u.by:p)}`:'No circuit in it has enough left'}`}
+function preview(){ const l=selL(), n=SH.q||1, was=JSON.stringify(D), num=id=>{const x=IX[id]; let t=0; const go=p=>{(p.items||[]).forEach(i=>{if(i.n===l.n)t+=i.q}); if(p.to)p.to.outs.forEach(go)}; if(x&&x.p)go(x.p); return t}; if(!l.w)return ''; const g2=is2(l,SH), b0=SH.newP||g2?0:num(SH.at), g0=boxes(), st0=Object.fromEntries(Object.keys(Q).map(k=>[k,Q[k].st])), r=doAdd({...SH,over:1},l); let h='';
+  if(r.left===n&&g2)h='';
+  else if(r.left===n){ const p=IX[r.at].p, u=IX[r.at].b?null:above(p), own=u?plim(p,D.paper)-loadP(p,sys(IX[r.at].S)):0; h=`<b class="bad">No room for one.</b> ${u?`${fa(Math.max(0,Math.min(own,u.spare)))} A left on the ${lab(u.spare<own?u.by:p)}`:'No circuit in it has enough left'}`}
   else{ const X=IX[r.at], p=X.p, q=Q[p.id], v=two(p.k)?sys(X.S).v2:120, a=amp1(l,p.k,sys(X.S),D.paper), here=num(r.at)-b0, more=n-here, g=boxes(), br=Object.keys(g).filter(k=>g[k]>(g0[k]||0)).map(k=>[g[k]-(g0[k]||0),k]), others=Object.keys(r.on).filter(id=>id!==r.at).length;
-    h=`${here} × ${fl(a)} A${v>120?' on each leg':''} \u2192<b class="${q.st||'okc'}">${fa(q.a)} of ${fa(q.lim)} A</b>`+(more&&!X.b?`<br>${more} on ${p.dim?others>1?others+' other channels':'another channel':'the '+(others>1?others+' other '+lab(p)+' outlets':'other '+lab(p))}${lgName(X.lg)?' on '+lgName(X.lg):''}`:'')+downNow(r,st0)+upNow(r.at,st0)+(br.length?`<br>Brings ${br.length===1&&br[0][0]===1?'a '+esc(br[0][1]):br.map(([c,k])=>c+' × '+esc(k)).join(', ')}`:'')}
+    h=`${here} × ${fl(a)} A${v>120?' on each leg':''} \u2192<b class="${q.st||'okc'}">${fa(q.a)} of ${fa(q.lim)} A</b>`+(more&&!X.b?`<br>${more} on ${p.dim?others>1?others+' other channels':'another channel':'the '+(others>1?others+' other '+lab(p)+' outlets':'other '+lab(p))}${g2?'':lgName(X.lg)?' on '+lgName(X.lg):''}`:'')+downNow(r,st0)+upNow(r.at,st0)+(br.length?`<br>Brings ${br.length===1&&br[0][0]===1?'a '+esc(br[0][1]):br.map(([c,k])=>c+' × '+esc(k)).join(', ')}`:'')}
   D=JSON.parse(was); calc(); return h}
 /* --- the PDF: the map, the runs written out, the gear. In the app this page will use the app's own PDF maker (PDFDoc) --- */
 const HW=[278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584];
@@ -11185,8 +11249,8 @@ function doPlace(p){ const X=IX[PL.i||PL.p], o=X.p, T=IX[p.id], nm=PL.n, cpy=PL.
 /* --- what each tap does --- */
 const find=id=>IX[id]||{}, setV=(S,v)=>{v=Math.round(v*10)/10; if(v===120)delete S.v; else S.v=v};
 function commitBox(b){ if(b==='sp'&&!SH.sp)return open('spn',{nx:{...SH},go:'putbox'}); const s=SH; chg(()=>{ let p; const x=!BOXES[b]&&!D.mine.some(m=>m.id===b)&&XB.find(m=>m.id===b); if(x)D.mine.push(JSON.parse(JSON.stringify(x))); if(s.p)p=IX[s.p].p; else{p=mkP(s.k,s.l||0); IX[s.S].S.outs.push(p)} p.to=mkBox(b,s.sp); if(p.k==='cam'){p.segs=s.c?[sgA({c:s.c,ft:s.ft||50},s.a||rNew(s.c))]:[]; if(s.c)D.last={...D.last,c:s.c,ft:s.ft||50}; aim((IX[s.p]||IX[s.S]).S,p)} else p.ft=s.ft; if(b==='sp')D.last={...D.last,sp:s.sp}; s.nb=p.to.id},'Added '+defOf(b).n); close(); jump(s.nb)}
-function putLight(){ const s=SH, l=selL(); if(!l)return; let r; chg(()=>{ r=doAdd({...s,over:1},l); if(r.left===s.q)return false });
-  if(r.left===s.q){calc(); return toast('No room for it there')} close(); const q=s.q-r.left; if(r.id)jump(r.id,1); toast(`Added ${l.f?`${sn(l.n)}, ${cntT(l,q)}`:(q>1?q+' × ':'')+sn(l.n)}`+(r.left?`. ${r.left} didn't fit`:''),1)}
+function putLight(){ const s=SH, l=selL(); if(!l)return; const g2=is2(l,s), t2=g2?spot2(from2(s),l):null, w2=t2?t2.sw?`. ${t2.S.n} is on 120/240 V now`:t2.box?' and a 220V snakebite':' to the '+(t2.b?t2.b.at||t2.b.n:t2.S.n):''; let r; chg(()=>{ r=doAdd({...s,over:1},l); if(r.left===s.q)return false });
+  if(r.left===s.q){calc(); return toast('No room for it there')} close(); const q=s.q-r.left; if(r.id)jump(r.id,1); toast(`Added ${l.f?`${sn(l.n)}, ${cntT(l,q)}`:(q>1?q+' × ':'')+sn(l.n)}`+(q>1&&!(t2&&t2.sw)?'':w2)+(r.left?`. ${r.left} didn't fit`:''),1)}
 const A={
  opn:openRun,
  tab:t=>{TAB=t; toast(''); $('view').scrollTop=0; if(t==='map')MV=null; draw()}, zoom:f=>{if(+f){const r=$('map').getBoundingClientRect(); zoom(+f,r.width/2,r.height/2)} else fit(1)},
@@ -11197,7 +11261,7 @@ const A={
  gph:v=>{SH.ph=+v; drawSheet()}, gsize:i=>{ let id, g=GENS[i], per=g&&(SH.ph===3?g[2]:g[3])||0, ph=SH.ph; chg(()=>{const S={id:nid(),t:'cam',k:'gen',n:g?g[0]+'A generator':'Generator',ph,per,sz:g?g[0]:0,outs:[]}; D.src.push(S); id=S.id}); close(); jump(id); if(!per)open('src',{id})},
  mkputt:m=>{ let id; chg(()=>{const S={id:nid(),t:'putt',m,mode:120,big:0,n:PUTTS[m].n,outs:[]}; S.outs=puttOuts(S); D.src.push(S); id=S.id}); close(); jump(id); if(PUTTS[m].v2)open('src',{id})},
  src:id=>open('src',{id}), ph:(id,v)=>{const w=+v===1&&IX[id].S.outs.map(p=>wrongPh(p,2)).find(Boolean); if(w)return toast(`The ${defOf(w.b).n} is three phase only. Take it off first`); if(!IX[id].S.outs.every(p=>voltOk(p,SYS[v])))return toast(`A 220V light here doesn't run on ${SYS[v].v2} V. Take it off first`); chg(()=>{const S=IX[id].S; if(S.ph===+v)return false; S.ph=+v; const g=GENS.find(g=>g[0]===S.sz); if(g)S.per=(S.ph===3?g[2]:g[3])||0; S.outs.forEach(p=>aim(S,p))}); drawSheet()}, pair:(id,i)=>{chg(()=>{IX[id].b.lp=+i}); drawSheet()},
- pmode:(id,v)=>{ const S=IX[id].S; if(S.mode===+v)return; const keepEd=S.outs.filter(p=>p.k==='ed'), big=S.outs.find(p=>p.k!=='ed'); if(big&&full(big))return toast(`Take the ${big.to?big.to.n:sn(big.items[0].n)} off first. It's set up for ${two(big.k)?240:120} V`); chg(()=>{S.mode=+v; const n=puttOuts(S); keepEd.forEach((p,i)=>{p.l=+v===240?i:0}); S.outs=[n[0],...keepEd]}); drawSheet()},
+ pmode:(id,v)=>{ const S=IX[id].S; if(S.mode===+v)return; const big=S.outs.find(p=>p.k!=='ed'); if(big&&full(big))return toast(`Take the ${big.to?big.to.n:sn(big.items[0].n)} off first. It's set up for ${two(big.k)?240:120} V`); chg(()=>{setMode(S,+v)}); drawSheet()},
  pbig:(id,v)=>{ const S=IX[id].S, p=S.outs[0]; if(!!S.big===!!+v)return; if(full(p))return toast('Take what\'s on the Bates off first'); chg(()=>{S.big=+v; p.k=S.big?'b100':'b60'}); drawSheet()},
  volt:(id,d)=>{chg(()=>setV(IX[id].S,Math.max(100,Math.min(140,Math.round(srcV(IX[id].S))+ +d))),'','volt'+id); drawSheet()},
  rmsrc:id=>{const n=IX[id].S.n; close(); chg(()=>{D.src=D.src.filter(s=>s.id!==id)},'Removed '+n)},
@@ -11211,7 +11275,7 @@ const A={
  pick:id=>{const p=IX[id].b?null:IX[id].p; open('pick',{at:id,...(p&&BCM[p.k]&&!full(p)?{ft:defFt(p)}:{})})}, pq:d=>{SH.q=Math.max(1,Math.min(99,SH.q+ +d)); drawPk(1)}, pdm:d=>{SH.dm=d; drawPk()}, pc:c=>{SH.cat=SH.cat===c?'':c; pickList(); $('pl2').scrollTop=0}, addit:putLight,
  take:(...n)=>{const was=selL(); SH.sel=n.join(':'); SH.dm=SH.dp||''; SH.w=0; const lt=selL(); if(lt&&lt.f)SH.q=lt.f*(SH.cnt||1); else if(SH.cnt)SH.q=SH.cnt; else if(was&&was.f)SH.q=1; const a=root.activeElement; if(a&&a.blur)a.blur(); $('pl2').querySelectorAll('.lr').forEach(b=>b.classList.toggle('on',b.dataset.a==='take:'+SH.sel)); drawPk(SH.cnt); const o=$('pl2').querySelector('.on'); if(o)o.scrollIntoView({block:'nearest'})},
  plat:id=>{const p=APP.plot().plots.find(p=>p.id===id); if(p){APP.plotAt(id,!p.on); pickList()}},
- own:()=>open('own',{n:SH.nm||'',w:0,c:pickCtx().dimP?'tung':SH.cat||'led',dim:!!pickCtx().dimP,vo:7,nx:{...SH,q:SH.cnt||SH.q}}), oc:c=>{SH.c=c; drawSheet()}, ov:v=>{SH.vo=+v; drawSheet()}, ownadd:()=>{ const n=SH.n.trim(); if(!n)return toast('Give it a name'); if(!SH.w)return toast('It needs its watts'); const l={n,w:SH.w,c:SH.c,vo:SH.vo,su:SH.vo&1?1:6,w1:0,al:n.toLowerCase(),...(SH.c==='oth'?{x:1}:{})}; if(APP){XT=XT.filter(x=>x.n!==n); if(l.x)XT.push(l); else APP.own(l); lts()} else D.own=[l,...D.own.filter(x=>x.n!==n)]; open('pick',{...SH.nx,sel:n,s:'',cat:'',dm:SH.nx.dp||''}) },
+ own:()=>open('own',{n:SH.nm||'',w:0,c:pickCtx().dimP?'tung':SH.cat==='v2'?'hmi':SH.cat||'led',dim:!!pickCtx().dimP,vo:SH.cat==='v2'?6:7,nx:{...SH,q:SH.cnt||SH.q}}), oc:c=>{SH.c=c; drawSheet()}, ov:v=>{SH.vo=+v; drawSheet()}, ownadd:()=>{ const n=SH.n.trim(); if(!n)return toast('Give it a name'); if(!SH.w)return toast('It needs its watts'); const l={n,w:SH.w,c:SH.c,vo:SH.vo,su:SH.vo&1?1:6,w1:0,al:n.toLowerCase(),...(SH.c==='oth'?{x:1}:{})}; if(APP){XT=XT.filter(x=>x.n!==n); if(l.x)XT.push(l); else APP.own(l); lts()} else D.own=[l,...D.own.filter(x=>x.n!==n)]; open('pick',{...SH.nx,sel:n,s:'',cat:'',dm:SH.nx.dp||''}) },
  cable:id=>{if(!PL)open('cable',{id})}, segc:(id,i,c)=>{chg(()=>{const p=IX[id].p; if(c==='none')p.segs=[]; else if(!p.segs.length)p.segs=[mkS(c,D.last.ft||50)]; else{const s=p.segs[i]; if(s.c!==c){s.c=c; sgA(s,rNew(c))}}}); drawSheet()}, segf:(id,i,d)=>{chg(()=>{const s=IX[id].p.segs[i]; s.ft=nxt(s.ft,+d)},'','ft'+id+i); drawSheet()},
  part:id=>{chg(()=>{const p=IX[id].p, s=p.segs[0], h=s.ft>=50?Math.round(s.ft/50)*25:s.ft, r=Math.max(10,s.ft-h); p.segs=s.c==='band'?[mkS('t20',h),{...s,ft:r}]:[{...s,ft:h},mkS('band',r)]}); drawSheet()}, join:id=>{chg(()=>{const p=IX[id].p; p.segs=[{...p.segs[0],ft:p.segs.reduce((t,s)=>t+s.ft,0)}]}); drawSheet()},
  insp:id=>open('ins',{id}), insbox:b=>{ if(b==='sp'&&!SH.sp)return open('spn',{nx:{...SH},go:'insbox'}); const id=SH.id, sp=SH.sp; let nb; chg(()=>{const p=IX[id].p, n=mkBox(b,sp), o=n.outs.find(x=>x.thru)||n.outs.find(x=>x.k===p.k); o.to=p.to; if(p.k==='cam')o.segs=[p.segs.length?{...p.segs[p.segs.length-1],ft:50}:mkS(D.last.c,50)]; else o.ft=0; if(p.k==='cam'&&!p.segs.length&&!NOCAB.includes(b))p.segs=[mkS(D.last.c,D.last.ft||50)]; if(p.items){o.items=p.items; delete p.items} p.to=n; nb=n.id; aim(IX[id].S,p)},'Added '+defOf(b).n); close(); jump(nb)},
@@ -11861,7 +11925,7 @@ function up(e){ if(!F.has(e.pointerId))return; F.delete(e.pointerId); unhold(); 
   if(!a.moved&&a.kind!=='room'){ /* a tap: what's in this group first, then the other gear, which brings its group with it */ const O=grp==='set'?['light','grip','rig','cam']:[grp,...['light','grip','rig','cam'].filter(x=>x!==grp)], own=grp==='set'&&hit(a.s), h=own?null:tapOver(a.s,O.map(x=>hitGear(a.s,x,true)).find(Boolean)); if(h){grp=GR[h.g];pick({t:'gear',id:h.id});return} if(grp!=='set'){off();ui();return} }
   guides=[]; if(!a.moved){ if(a.kind==='room')return ui(); const h=hit(a.s); if(h)pick(h); else{off();ui()} return }
   if(a.onto&&P(a.k)&&wall(a.onto.w)){P(a.k).on=a.onto;settle()} if(a.weld){const n=Object.keys(D.pts).length,w=a.kind==='wall'&&get(sel); weld(new Set(w?[w.a,w.b]:[a.k])); if(w&&Object.keys(D.pts).length<n)say('Joined')} if(a.kind==='pan')ui(); else if(a.kind!=='room')done(); else ui() }
-cv.addEventListener('pointerup',up); cv.addEventListener('pointercancel',up);
+cv.addEventListener('pointerup',e=>{const f=act&&!act.moved&&menu!=='photo'&&typed(); up(e); if(f&&!(pad&&pad.t))f()}); cv.addEventListener('pointercancel',up);   /* a tap on the drawing: what was tapped is found first, the number changes the walls after */
 cv.addEventListener('wheel',e=>{e.preventDefault(); const s=pos(e),k=clamp(V.s*Math.exp(-e.deltaY*.0015),.8,70),f=k/V.s; V={s:k,x:s.x-(s.x-V.x)*f,y:s.y-(s.y-V.y)*f}; draw()},{passive:false});
 cv.addEventListener('touchmove',e=>e.preventDefault(),{passive:false}); DOC.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});
 let back=false; const off=()=>{sel=null;pad=null;menu=''; if(back&&Object.keys(D.pts).some(loose))tool='draw'; back=false};
@@ -13952,6 +14016,8 @@ function fields(){ const c=get(sel); if(menu==='room')return [['Across',()=>rm.w
 let rm={w:14,h:12};
 const openPad=(i=0)=>{pad={i,t:''}};
 const read=t=>{if(!t)return NaN;const [a,b]=t.split('′');return (+a||0)+(+b||0)/12};
+/* A number that's been typed counts however you leave its box, not only with Next or Set (the user, Jan 2, 2027: 60, a tap on Deep, 40 made a room 14 x 40). Gives back what puts it in, or nothing. Only Cancel, Delete and Escape drop it */
+const typed=()=>{ if(!pad||!pad.t)return null; const v=read(pad.t), f=fields()[pad.i], ph=menu==='photo'; return f&&v>0?()=>{f[2](clamp(v,.5,ph?2000:400)); done(); if(ph)fit()}:null}, keepT=()=>{const f=typed(); if(f){pad.t='';f()}};
 function ui(){ if(RO()){sel=pad=null;menu='';tool='move'} const c=get(sel), f=fields(), val=(x,i)=>`<button class="val${pad&&pad.i===i?' on':''}" data-v="${i}"><small>${x[0]}</small><span>${pad&&pad.i===i&&pad.t?esc(pad.t)+(pad.t.includes('′')&&!pad.t.endsWith('′')?'″':''):ft(x[1]())}</span></button>`;
   const keys=!pad?'':`<div class="pad">${['1','2','3','⌫','4','5','6','′','7','8','9','SET','.','0','½'].map(k=>k==='SET'?`<button class="go" data-k="SET">${menu==='room'?pad.i===0?'Next':'Add room':'Set'}</button>`:`<button data-k="${k}"${k==='′'?' class="sm" aria-label="feet"':k==='⌫'?' aria-label="Delete a digit"':''}>${k==='′'?'ft ′':k}</button>`).join('')}</div>`;
   let h=''; const bar=()=>`<div class="bar">${[['move','Move'],['draw','Walls'],['room','Room'],['door','Door'],['window','Window'],['block','Block']].map(([k,n])=>`<button data-tool="${k}"${tool===k||menu===k?' class="on"':''}><svg viewBox="0 0 24 24">${I[k]}</svg>${n}</button>`).join('')}</div>`;
@@ -13980,7 +14046,7 @@ function example(){ D=fresh(); const p=[[0,0],[16,0],[16,14],[26,14],[26,30],[0,
   const G=(x,y,r,q)=>D.gear.push({id:nid('g'),x,y,r,...q}); G(5,24,180,{g:'person',n:'Subject'}); D.blocks[0].name='Couch'; G(12,20,0,{g:'cam',n:'A Cam'}); D.gear[1].r=Math.round(face(D.gear[1],D.gear[0])); G(35,22,270,{g:'light',n:'ARRI M18'}); G(30,22,270,{g:'frame',n:'1/2 Grid Cloth',sz:'8x8',w:8,h:8,tilt:0}); G(1.8,17,150,{g:'light',n:'ARRI SkyPanel S60-C',acc:['S60 Medium Chimera (36" x 48")']}); G(11,27.5,300,{g:'frame',n:'Ultra Bounce',sz:'4x4',w:4,h:4,tilt:0}); done();fit() }
 $('foot').onclick=e=>{ const b=e.target.closest('button'); if(b)footDo(b) };
 /* what a button does, on the bottom panel and in a light's own menu */
-function footDo(b){ const d=b.dataset, c=get(sel);
+function footDo(b){ const d=b.dataset, c=get(sel); if(!d.k&&!d.k2&&d.a!=='close'&&d.a!=='del')keepT();
   if(d.g){ grp=d.g;sel=null;pad=null;menu='';tool='move';back=false;ui();return}
   if(d.rg){put(rigNew(d.rg));return}
   if(d.eq){const x=(grp==='grip'?eqGrip():grp==='rig'?eqRig():eqLights())[+d.eq]; if(!x)return; if(x.q)put(x.q); else if(x.o)put({g:'light',n:x.n}); else ownEq(x.n,x.src); return}
@@ -14003,7 +14069,7 @@ $('foot').addEventListener('keydown',e=>{if(e.target.id==='nameIn'&&e.key==='Ent
 $('undo').onclick=()=>step(past,next); $('redo').onclick=()=>step(next,past); $('fit').onclick=()=>fit(); $('more').onclick=()=>{if(APP){sel=null;pad=null;menu='';tool='move';openOver({m:'plots'});return} grp='set';back=false;menu='over';sel=null;pad=null;tool='move';ui()};
 $('lstB').onclick=()=>{sel=null;pad=null;menu='';openOver({m:'list'})};
 $('sDraw').onclick=()=>{grp='set';tool='draw';ui();fit()}; $('sPhoto').onclick=photoGo; $('sRoom').onclick=()=>{menu='room';openPad(0);ui()}; $('sEx').onclick=example;
-document.addEventListener('keydown',e=>{ if(APP&&!APP.on())return; const el=e.composedPath()[0]; if(over&&e.key==='Escape'){closeOver();return} if(RO())return; if(el.matches&&el.matches('input')||over)return; if((e.metaKey||e.ctrlKey)&&e.key==='z'){e.preventDefault();e.shiftKey?step(next,past):step(past,next)} else if(pad&&/^[0-9.]$/.test(e.key))key(e.key); else if(pad&&e.key==='Backspace')key('⌫'); else if(pad&&e.key==="'")key('′'); else if(pad&&e.key==='Enter')key('SET'); else if(e.key==='Escape'){sel=null;pad=null;menu='';tool='move';ui()} });
+document.addEventListener('keydown',e=>{ if(APP&&!APP.on())return; const el=e.composedPath()[0]; if(over&&e.key==='Escape'){closeOver();return} if(RO())return; if(el.matches&&el.matches('input')||over)return; if((e.metaKey||e.ctrlKey)&&e.key==='z'){e.preventDefault();e.shiftKey?step(next,past):step(past,next)} else if(pad&&/^[0-9.]$/.test(e.key))key(e.key); else if(pad&&e.key==='Backspace')key('⌫'); else if(pad&&e.key==="'")key('′'); else if(pad&&e.key==='Enter')key('SET'); else if(pad&&(e.key==='Tab'||/^[x\u00d7*]$/i.test(e.key)&&pad.t&&!pad.i)&&fields()[1]){e.preventDefault(); keepT(); openPad(pad.i?0:1); ui()} /* 60x40, or Tab to the other box */ else if(e.key==='Escape'){sel=null;pad=null;menu='';tool='move';ui()} });
 const size=()=>{const r=cv.getBoundingClientRect(),d=Math.min(3,devicePixelRatio||1),first=!W;W=r.width;H=r.height;cv.width=W*d;cv.height=H*d; if(first)fit(); draw()}; const ro=new ResizeObserver(size); ro.observe(cv);
 /* another drawing in: whatever doesn't hold together (a wall with no end) is left out rather than breaking the page */
 function load(s,fresh2){ const old=photos(); loads++; if(IM.no)IM={}; F.clear(); act=pinch=stroke=ghost=null; unhold(); finger=null; guides=[]; D=Object.assign(fresh(),s||{}); D.walls=D.walls.filter(w=>w&&P(w.a)&&P(w.b)); D.blocks=D.blocks.filter(b=>b&&isFinite(b.x+b.y+b.w+b.h)); D.gear=(D.gear||[]).filter(q=>q&&GR[q.g]&&(q.g!=='rig'||RG[q.k])&&isFinite(q.x+q.y)); {const m=D.img; if(m&&!(m.id&&m.w>0&&m.k>0&&isFinite(m.x+m.y+m.r)&&m.o>0&&[m.a,m.b].every(p=>Array.isArray(p)&&isFinite(p[0]+p[1]))))delete D.img} settle(); hang(); snap=JSON.stringify(D); past=[]; next=[]; PH.gone(old); pad=null; menu=''; over=null; back=false; tool='move'; if(fresh2||sel&&!get(sel))sel=null; if(fresh2)grp='set'; title(); hud(''); ui(); if(fresh2)fit() }
@@ -14329,6 +14395,8 @@ function nextDayOf(d){const n=ymd(d.date); if(!n)return null;   /* the next work
   const off=new Set(Array.isArray(P().off)?P().off:[]); let i=0; do{n.setDate(n.getDate()+1)}while(off.has(dkey(n))&&i++<366);
   const k=dkey(n); return {k,ex:tDays().find(x=>x.date===k)}}
 const hasTimes=d=>!!d&&TF.some(([k])=>d[k]);
+/* the week as it goes out to somebody: a day that's only laid out, nothing on it yet, stays home */
+const logRows=()=>weekRows().filter(({d})=>hasTimes(d)||d.note||d.who);
 /* copy call, meals and wrap onto the next day (made if it isn't there); returns the next day */
 function copyNext(id){
   const d=dayById(id), nx=d&&nextDayOf(d); if(!nx){toast('Set a date on this day first');return null}
@@ -14435,7 +14503,8 @@ function openDay(id){
     /* skip days marked off in CREW (and any day already in TIME) */
     {const off=new Set(Array.isArray(P().off)?P().off:[]), have=new Set(all); let n=0;
      while((off.has(date)||have.has(date))&&n++<366){const x=ymd(date);x.setDate(x.getDate()+1);date=dkey(x)}}
-    const d=Object.assign(newDay(date),{fresh:true}); T.days.push(d); id=d.id;
+    /* it stays, even with nothing on it yet: a week can be laid out first and filled in later (the user, Jan 2, 2027). The week shown follows it */
+    const d=newDay(date), wk=wkOf(date); T.days.push(d); if(wk)T.wk=wk; id=d.id; save();
   }
   dayId=id; const d=dayFind(); if(!d)return; show2=!!(d.m2o||d.m2i);
   $('tdNote').value=d.note||''; if(sdOn('daySheet')){ blurAll(); renderTime(); $('dayBody').scrollTop=0; fitTdNote(); const r=$('tbody').querySelector('.tday.here'); if(r)r.scrollIntoView({block:'nearest'}); return } renderDay();
@@ -14488,7 +14557,7 @@ function paintWho(){
 }
 function setWho(k,v){ const d=dayFind(); if(!d||!whoId)return; if(!d.who||typeof d.who!=='object')d.who={}; const w=d.who[whoId]||(d.who[whoId]={}), m=k.slice(0,2), pair=/^m/.test(k)?[m+'o',m+'i']:[k];
   if(v==='-')pair.forEach(x=>{w[x]='-'}); else{ if(w[pair[0]]==='-')pair.forEach(x=>{delete w[x]}); if(v&&v!==d[k])w[k]=v; else delete w[k] }   /* the same as everyone's is no difference */
-  if(!Object.keys(w).length)delete d.who[whoId]; if(!Object.keys(d.who).length)delete d.who; delete d.fresh; paintWho(); save() }
+  if(!Object.keys(w).length)delete d.who[whoId]; if(!Object.keys(d.who).length)delete d.who; paintWho(); save() }
 const onW=e=>{const i=e.target.closest('input[data-wk]'); if(i)setWho(i.dataset.wk,i.value)};
 $('wsTimes').addEventListener('input',onW); $('wsTimes').addEventListener('change',onW);
 $('wsTimes').addEventListener('click',e=>{const n=e.target.closest('[data-wnow]'), c=e.target.closest('[data-wclr]'), d=dayFind(); if(!d)return;
@@ -14519,35 +14588,34 @@ function paintTime(k){
   renderCalc();
 }
 const onT=e=>{const i=e.target.closest('input[data-k]'),d=dayFind(); if(!i||!d)return; const k=i.dataset.k;
-  if(i.value)d[k]=i.value; else delete d[k]; delete d.fresh; paintTime(k); save(); tmLive()};
+  if(i.value)d[k]=i.value; else delete d[k]; paintTime(k); save(); tmLive()};
 $('tdTimes').addEventListener('input',onT); $('tdTimes').addEventListener('change',onT);
 $('tdTimes').addEventListener('click',e=>{const n=e.target.closest('[data-now]'),c=e.target.closest('[data-tclr]'),d=dayFind(); if(!d)return;
-  if(n){d[n.dataset.now]=nowHM();delete d.fresh;paintTime(n.dataset.now);save()}
+  if(n){d[n.dataset.now]=nowHM();paintTime(n.dataset.now);save()}
   if(c){delete d[c.dataset.tclr];paintTime(c.dataset.tclr);save()} tmLive()});
-$('tdDate').onchange=()=>{const d=dayFind(); if(!d||!$('tdDate').value)return; d.date=$('tdDate').value; delete d.fresh; save(); renderDay(); tmLive()};
+$('tdDate').onchange=()=>{const d=dayFind(); if(!d||!$('tdDate').value)return; d.date=$('tdDate').value; save(); renderDay(); tmLive()};
 $('td2nd').onclick=()=>{show2=true;renderDay()};
 $('tdNote').addEventListener('input',()=>{fitTdNote();const d=dayFind();if(!d)return;const v=$('tdNote').value.trim();if(v)d.note=v;else delete d.note;clearTimeout(fitTdNote.t);fitTdNote.t=setTimeout(()=>{save();tmLive()},600)});
 function closeDay(){
   if(!dayId)return;
   const T=td(), d=dayFind();
-  if(d){ if(d.fresh&&!TF.some(([k])=>d[k])&&!d.note)T.days=T.days.filter(x=>x!==d); else if(!sdOn('daySheet')){const w=wkOf(d.date); if(w)T.wk=w}   /* follow the day to its week */
-    delete d.fresh }
+  if(d&&!sdOn('daySheet')){const w=wkOf(d.date); if(w)T.wk=w}   /* follow the day to its week */
   blurAll(); document.body.classList.remove('dsh'); dayId=null; save(); renderTime(); if(d&&T.days.includes(d))coinDay(d);
 }
 $('tdDone').onclick=closeDay;
 $('tdCopy').onclick=()=>{const id=dayId, b=$('tdCopy');
   copyTap(b,id,'Copy times to the next day',()=>{const d=dayById(id); if(!hasTimes(d)){toast('No times on this day to copy yet');return}
-    delete d.fresh; closeDay(); copyNext(id)},true)};
+    closeDay(); copyNext(id)},true)};
 /* departments split: put this day's times on the other department's card for the same date (made if it isn't there) */
 const otherDept=()=>curDept()==='grip'?'electric':'grip';
 $('tdDeptCopy').onclick=()=>{const d=dayFind(), b=$('tdDeptCopy'); if(!d||!isSplit())return;
   if(!hasTimes(d)){toast('No times on this day to copy yet');return}
   const od=otherDept(), T=td(), ex=T.days.find(x=>dayDept(x)===od&&x.date===d.date&&x!==d), lbl='Copy times to '+DEPT_N[od];
   const doIt=()=>{let n=ex; if(!n){n=Object.assign({id:nid(),date:d.date},od==='grip'?{dept:'grip'}:{}); T.days.push(n)}
-    TF.forEach(([k])=>{if(d[k])n[k]=d[k]; else delete n[k]}); delete d.fresh; save(); b.textContent=lbl;
+    TF.forEach(([k])=>{if(d[k])n[k]=d[k]; else delete n[k]}); save(); b.textContent=lbl;
     toast(`Times copied to ${DEPT_N[od]}${d.date?' · '+fmtDay(d.date):''}`)};
   if(ex&&hasTimes(ex))arm(b,lbl,doIt); else doIt()};
-$('tdDel').onclick=()=>arm($('tdDel'),'Delete day',()=>{const id=dayId, d=dayFind(); if(d)delete d.fresh;
+$('tdDel').onclick=()=>arm($('tdDel'),'Delete day',()=>{const id=dayId;
   blurAll(); document.body.classList.remove('dsh'); dayId=null; removeDay(id)});
 
 /* the project's overtime rules */
@@ -14590,7 +14658,7 @@ Object.keys(RU).forEach(id=>{
 $('tRules').onclick=()=>openRules(); $('rulesDone').onclick=closeRules;
 
 function timeText(){
-  const p=P(), R=td().rules, rows=weekRows(), wi=tWeeks().indexOf(td().wk)+1, out=[p.name+' – Hours'+(isSplit()?' – '+DEPT_N[curDept()]:'')+' – Week '+wi+' ('+wkLbl(td().wk)+')'];
+  const p=P(), R=td().rules, rows=logRows(), wi=tWeeks().indexOf(td().wk)+1, out=[p.name+' – Hours'+(isSplit()?' – '+DEPT_N[curDept()]:'')+' – Week '+wi+' ('+wkLbl(td().wk)+')'];
   rows.forEach(r=>{const d=r.d, c=r.c, dt=ymd(d.date);
     const parts=[];
     if(d.call)parts.push('Call '+fmtT(d.call));
@@ -14612,7 +14680,7 @@ function timeText(){
   return out.join('\n');
 }
 function timePDF(){
-  const PW=612,PH=792,M=40,TOP=PH-54,BOT=62,TW=PW-2*M, doc=new PDFDoc(PW,PH), p=P(), R=td().rules, rows=weekRows(), wi=tWeeks().indexOf(td().wk)+1;
+  const PW=612,PH=792,M=40,TOP=PH-54,BOT=62,TW=PW-2*M, doc=new PDFDoc(PW,PH), p=P(), R=td().rules, rows=logRows(), wi=tWeeks().indexOf(td().wk)+1;
   const GREY='0.38 0.38 0.42', DARK='0.07 0.07 0.1'; let y;
   const cols=[['Date',80,'l'],['Call',52,'l'],['Meal 1',94,'l'],['Meal 2',94,'l'],['Wrap',52,'l'],['Hours',38,'r'],['Str.',34,'r'],['1.5x',32,'r'],['2x',30,'r'],['MP',24,'r']];
   const xs=[]; {let x=M; cols.forEach(c=>{xs.push(x);x+=c[1]})}
@@ -14666,8 +14734,8 @@ function timePDF(){
     const g=`Page ${i+1} of ${doc.pages.length}`; doc.txt(PW-M-strW(g,8,false),34,g,8,false,'0.55 0.55 0.6')});
   return doc.finish(p.name+' - Hours - Week '+wi+(isSplit()?' - '+DEPT_N[curDept()]:''));
 }
-$('tCopy').onclick=()=>{if(timeTab==='i')return ivCopy(); if(!weekRows().length){toast('No days logged this week');return} copyOut($('tCopy'),timeText(),'Copied hours')};
-$('tPdf').onclick=()=>{if(timeTab==='i')return ivPdf(); if(!weekRows().length){toast('No days logged this week');return}
+$('tCopy').onclick=()=>{if(timeTab==='i')return ivCopy(); if(!logRows().length){toast('No days logged this week');return} copyOut($('tCopy'),timeText(),'Copied hours')};
+$('tPdf').onclick=()=>{if(timeTab==='i')return ivPdf(); if(!logRows().length){toast('No days logged this week');return}
   let b; try{b=timePDF()}catch(err){console.error(err);toast('Could not build the PDF');return}
   deliverPDF(b,projFile('Hours'+(isSplit()?' - '+DEPT_N[curDept()]:'')+' - Week '+(tWeeks().indexOf(td().wk)+1)))};
 
@@ -14728,7 +14796,7 @@ function ivWho(v){const R=td().rules, m=ivM(), a=m.n?viewCrew().find(x=>slug(per
   const dRole=a?a.role:m.role||(isSplit()&&curDept()==='grip'?'Key Grip':'Gaffer'), dDay=a?rateOf(a):tNum(R.day), dG=a?gOfA(a):projG(R);
   return {a,R,dRole,dDay,dG,role:v.role||dRole,day:tNum(v.day)||dDay,g:v.guar?gOf(v.guar):dG} }
 function ivLabor(v){ return ivDept(v,()=>{ const W=ivWho(v), rows=W.a?[...personRows(whoKey(W.a)).values()]:timeRows();
-  return {W,rows:rows.map(({d,c})=>{const L=ivParts(c,W.R,W.day,W.g); return {id:d.id,date:d.date||'',done:c.state==='done',c,L,a:L?c2(L.reduce((s,x)=>s+x.a,0)):0,sub:c.state==='done'?`${fmtT(d.call)} to ${fmtT(d.wrap)}, ${+h2(c.worked)} hrs worked`:'',chk:[...tCheck(d,c).map(w=>w[0]),...(dupDay(d)?['Same date twice']:[])]}})} }) }
+  return {W,rows:rows.filter(r=>hasTimes(r.d)).map(({d,c})=>{const L=ivParts(c,W.R,W.day,W.g); return {id:d.id,date:d.date||'',done:c.state==='done',c,L,a:L?c2(L.reduce((s,x)=>s+x.a,0)):0,sub:c.state==='done'?`${fmtT(d.call)} to ${fmtT(d.wrap)}, ${+h2(c.worked)} hrs worked`:'',chk:[...tCheck(d,c).map(w=>w[0]),...(dupDay(d)?['Same date twice']:[])]}})} }) }
 /* hours or days. Nobody has to keep time cards: a job without any bills by the day until it's told otherwise. A draft from before that could be only kit, so it's left as it was */
 const ivLm=v=>v.lm||(ivLabor(v).rows.length||(v.id!=='new'&&!v.fd&&(v.add||[]).length)?'hours':'days');
 /* the job's dates without the days off, and only yours if CREW has you on some of them */
@@ -16644,7 +16712,11 @@ setTimeout(()=>{for(const p of projects)for(const r of ldAll(p))if(r.ph)phGet(r.
 
 /* ---------- size the app to the REAL visible area (phones: viewer frame, keyboard, toolbars) ---------- */
 const kbTyping=()=>{let a=document.activeElement; while(a&&a.shadowRoot&&a.shadowRoot.activeElement)a=a.shadowRoot.activeElement; return !!a&&(a.isContentEditable||a.matches('textarea,input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=date]):not([type=time]):not([type=range])'))};
+/* an iPad or any tablet on the website: the browser says when a keyboard is on the screen, so with one of its own (Bluetooth, a keyboard case) nothing has to move (the user, Jan 1, 2027). The app inside Claude is told nothing, there or here */
+const kbTold=!!window.GT_WEB&&!!window.visualViewport&&Math.min(screen.width,screen.height)>=600, KBAR=120;   /* KBAR: less than this is only the strip of shortcuts an iPad shows with its own keyboard */
 const clPhone=!window.GT_WEB&&/iPhone/.test(navigator.userAgent); document.documentElement.classList.toggle('clp',clPhone);
+/* the pop-up being typed in goes up, or back to its place, in one go */
+function kbLift(sh,up){ if(sh.classList.contains('kbtop')===up)return; sh.style.transition='none'; sh.classList.toggle('kbtop',up); void sh.offsetHeight; sh.style.transition='' }
 function fitH(){
   const D=document.documentElement, set=(k,v)=>D.style.setProperty(k,v+'px'), ch=D.clientHeight||innerHeight, w=D.clientWidth, typing=kbTyping(); let vv=window.visualViewport;
   if(fitH.w!==w){ fitH.w=w; fitH.h=0; const [a,b]=(store.get('gt.kb')||'').split(','); fitH.k=+a===w?+b||0:0 } if(!typing)fitH.h=ch;
@@ -16652,14 +16724,15 @@ function fitH(){
   if(vv&&ch-vv.height-vv.offsetTop>150&&!typing)vv=null;
   /* the keyboard: iOS lays it over the page and says how tall it is (over), Android may shrink the page (shrunk), Claude's own app says nothing.
      It takes a moment to come up, so a sheet leaves room for the last one right away (wait), and stops doing that when none came: an iPad with its own keyboard */
-  let kb=vv?Math.max(0,Math.round(ch-vv.height-vv.offsetTop)):0; const over=kb>60, shrunk=typing&&fitH.h-ch>150, due=typing&&!over&&!shrunk&&fitH.k>0, wait=due&&Date.now()<(fitH.t||0);
+  let kb=vv?Math.max(0,Math.round(ch-vv.height-vv.offsetTop)):0; const over=kb>(kbTold?KBAR:60), strip=kbTold&&typing&&!over&&kb>30, shrunk=typing&&fitH.h-ch>150, due=typing&&!over&&!shrunk&&fitH.k>0, wait=due&&Date.now()<(fitH.t||0);
   if(typing&&over&&kb!==fitH.k){ fitH.k=kb; store.set('gt.kb',w+','+kb) } else if(due&&!wait&&fitH.t){ fitH.k=0; store.set('gt.kb','') }
-  if(wait)kb=fitH.k; else if(!over)kb=0;
+  if(wait)kb=fitH.k; else if(!over&&!strip)kb=0;
   const h=wait?ch-kb:Math.round(vv&&vv.height?Math.min(vv.height,ch):ch), known=over||shrunk||wait;
   if(h>200)set('--appH',h);
   set('--kb',kb);
   /* typing in a sheet: it sits right on top of the keyboard and may use most of what's left. Nobody says where the keyboard is: the top half */
-  set('--kbtopH',Math.round(known?h*.92:h*.52)); D.classList.toggle('kbk',known);
+  set('--kbtopH',Math.round(known?h*.92:h*.52)); D.classList.toggle('kbk',known); D.classList.toggle('kbar',strip&&!wait);
+  if(fitH.sh&&typing)kbLift(fitH.sh,known||!kbTold);
   set('--vvTop',vv?Math.max(0,Math.round(vv.offsetTop)):0);
   /* the toolbar steps aside for the keyboard */
   {const C=D.classList, up=typing&&known; C.toggle('kbup',up); C.toggle('nobar',up||C.contains('onplot'))}
@@ -16672,10 +16745,10 @@ fitH(); const fitSoon=()=>{fitH(); clearTimeout(fitSoon.a); clearTimeout(fitSoon
  const showField=el=>{const box=el.closest('.rform,.sbody'); if(!box||document.activeElement!==el)return;
    const b=box.getBoundingClientRect(), r=el.getBoundingClientRect();
    if(r.top<b.top+8||r.bottom>b.bottom-8)box.scrollTop+=r.top-b.top-Math.max(8,(b.height-r.height)/3)};
- document.addEventListener('focusin',e=>{if(!coarse||!typing(e.target))return; const sh=e.target.closest('.sheet'); if(sh){sh.classList.add('kbtop'); fitH.t=Date.now()+1000; fitH();
+ document.addEventListener('focusin',e=>{if(!coarse||!typing(e.target))return; const sh=e.target.closest('.sheet'); if(sh){fitH.sh=sh; fitH.t=Date.now()+(kbTold?800:1000); fitH();
    const el=e.target; [60,320,650,1050].forEach(t=>setTimeout(()=>{fitH(); showField(el)},t))}});
- document.addEventListener('focusout',()=>setTimeout(()=>{fitH(); const a=document.activeElement;
-   document.querySelectorAll('.sheet.kbtop').forEach(sh=>{if(sh.contains(a)&&typing(a))return; sh.style.transition='none'; sh.classList.remove('kbtop'); void sh.offsetHeight; sh.style.transition=''})},80));}
+ document.addEventListener('focusout',()=>setTimeout(()=>{ const a=document.activeElement, on=sh=>sh.contains(a)&&typing(a); if(fitH.sh&&!on(fitH.sh))fitH.sh=null; fitH();
+   document.querySelectorAll('.sheet.kbtop').forEach(sh=>{if(!on(sh))kbLift(sh,false)})},80));}
 if(window.visualViewport){visualViewport.addEventListener('resize',fitH);visualViewport.addEventListener('scroll',fitH)}
 /* start scrolling the list -> drop the keyboard so the whole list is reachable */
 {let sy=null;const lb=$('lbody');
@@ -17891,7 +17964,7 @@ function showP(){ panel=true; opts=false; box.hidden=false; dim.hidden=eqMq.matc
 /* a computer has its own keyboard, a touch screen or not. An iPad says it's a Mac, but a Mac has no touch */
 const UA=navigator.userAgent, computer=!/Android|iPhone|iPad|Mobile/.test(UA)&&/Windows NT|CrOS|X11|Macintosh/.test(UA)&&!(/Macintosh/.test(UA)&&navigator.maxTouchPoints>1), touch=!computer&&matchMedia('(pointer:coarse)').matches; let tall={w:0,h:0}, told=false, full=false;
 function kbFit(){ const h=document.documentElement.clientHeight||innerHeight, v=window.visualViewport, on=panel&&!opts&&document.activeElement===TX; if(!kbTyping()||tall.w!==innerWidth)tall={w:innerWidth,h};
-  if(on&&(h<tall.h-120||(v&&h-v.height-v.offsetTop>60)))told=true; const up=touch&&on&&!told&&!full, was=box.classList.contains('kbu'); if(up!==was){const end=LL.scrollHeight-LL.scrollTop-LL.clientHeight<140; box.classList.toggle('kbu',up); if(end)LL.scrollTop=LL.scrollHeight} }
+  if(on&&(h<tall.h-120||(v&&h-v.height-v.offsetTop>60)))told=true; const up=touch&&on&&!told&&!full&&!kbTold, was=box.classList.contains('kbu'); if(up!==was){const end=LL.scrollHeight-LL.scrollTop-LL.clientHeight<140; box.classList.toggle('kbu',up); if(end)LL.scrollTop=LL.scrollHeight} }
 TX.addEventListener('focus',()=>{kbFit(); [120,350,700].forEach(t=>setTimeout(kbFit,t))}); TX.addEventListener('blur',()=>setTimeout(kbFit,80)); addEventListener('resize',kbFit); if(window.visualViewport)visualViewport.addEventListener('resize',kbFit);
 const tab=el('button'); tab.id='vbT'; tab.type='button'; tab.setAttribute('aria-label','Pull the window all the way down'); tab.innerHTML='<i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5l6 6 6-6"/></svg></i>'; if(Math.min(screen.width,screen.height)>=600)box.after(tab);   /* not on a phone: there's always a keyboard on the screen there (the user) */
 const pull=()=>{full=true; kbFit()}; tab.addEventListener('pointerdown',e=>{e.preventDefault(); try{tab.setPointerCapture(e.pointerId)}catch(z){}}); tab.addEventListener('mousedown',e=>e.preventDefault()); tab.addEventListener('pointerup',pull); tab.addEventListener('click',pull);   /* tapped or dragged. It stays down until the window is closed */
