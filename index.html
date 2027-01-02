@@ -444,8 +444,8 @@ try{if(localStorage.getItem('gt.look')==='low'){document.documentElement.dataset
   #lstFrom[hidden]{display:none} #lstFrom h2{margin-top:18px} #lstFrom .trow span:last-child{min-width:0;overflow:hidden}
   /* EQ and EXPNDBLS: paste or type a list */
   #plSheet{--k:var(--c-lighting)} #plSheet h2{margin-bottom:8px} #plT{display:block;width:100%;height:min(300px,34vh);border-radius:18px;border:1.5px solid var(--line);background:var(--card);color:var(--text);font:inherit;font-size:16px;line-height:1.4;padding:14px 16px;outline:none;resize:none;touch-action:pan-y} #plT:focus{border-color:var(--k)}
-  .kbtop #plT{height:max(110px,calc(var(--kbtopH,52vh) - 236px))} .plnote{margin:0 6px 10px;font-size:15px;line-height:1.4;color:var(--lbl)} #plIn[hidden],#plB[hidden],#plBack[hidden]{display:none}
-  .plf{display:flex;gap:10px} #plBack{flex:0 0 auto;width:auto;padding:0 24px;background:var(--card);border:1.5px solid var(--line);color:var(--text);box-shadow:none} #plAdd{flex:1 1 0;min-width:0;line-height:1.15} #plAdd small{display:block;font-size:13px;font-weight:600;margin-top:2px} #plAdd:disabled{opacity:.45}
+  .kbtop #plT{height:max(110px,calc(var(--kbtopH,52vh) - 236px))} .plnote{margin:0 6px 10px;font-size:15px;line-height:1.4;color:var(--lbl)} #plIn[hidden],#plB[hidden],#plBack[hidden],#plPick[hidden]{display:none}
+  .plf{display:flex;gap:10px} #plBack,#plPick{flex:0 0 auto;width:auto;padding:0 24px;background:var(--card);border:1.5px solid var(--line);color:var(--text);box-shadow:none} #plAdd{flex:1 1 0;min-width:0;line-height:1.15} #plAdd small{display:block;font-size:13px;font-weight:600;margin-top:2px} #plAdd:disabled{opacity:.45}
   .plh{margin:16px 6px 10px;font-size:16px;font-weight:700;color:var(--text)} .plh:first-child{margin-top:2px} .plh .mxtag{margin:0 8px 0 0}
   .plr{background:var(--card);border-radius:18px;margin-bottom:8px;border:1.5px solid transparent} .plr.un{border-color:#ffd84d} .plr:not(.on):not(.un) .pln{opacity:.6}
   .plm{display:flex;align-items:stretch} .plt{flex:1;min-width:0;display:flex;align-items:center;gap:12px;text-align:left;padding:10px 6px 10px 14px;min-height:56px;color:var(--text)} .plr.on .chk{background:var(--btn);border-color:var(--bte)}
@@ -800,7 +800,7 @@ try{if(localStorage.getItem('gt.look')==='low'){document.documentElement.dataset
   .rlist{overflow-y:auto;display:flex;flex-direction:column;min-height:0;margin-top:14px;max-height:calc(var(--appH,100vh)*.86 - 250px);-webkit-overflow-scrolling:touch;touch-action:none;overscroll-behavior-y:contain}
   /* typing a search (keyboard up): the buttons below step aside so the results get the room */
   .rbox{flex:none;border:1px solid var(--line);border-radius:18px;background:var(--panel);overflow:hidden} .rft{flex:none} .rft .big{margin:0} #rdxSheet .shhd,#rdxSheet .smn{flex:none} .rft.solo{grid-template-columns:1fr} .rft.solo #rNew,body.rdxq .rft,body.rdxq #rMn{display:none} .remp .big{margin:0 0 10px}
-  .mrow[hidden]{display:none}
+  .mrow[hidden]{display:none} a.mrow{color:inherit;text-decoration:none}
   body.rdxq .rlist{max-height:calc(var(--appH,100vh)*.86 - 140px)}
   .rqrow{display:flex;gap:8px;align-items:center;flex:none}
   .rsort{flex:none;height:38px;padding:0 14px;border-radius:999px;background:var(--tint);border:1px solid var(--line);display:flex;align-items:center;gap:7px;
@@ -1349,7 +1349,7 @@ window.GT_WEB=true;
    through /v1 on the same address, following server/server-handoff.md. It answers the app's own sync the way Firestore does (doc, get, runTransaction),
    with three extras: versions() lists every record's version, at() is the version last seen, live() listens for changes. */
 window.GT_V1=/(^|\.)gafferstoolkit\.app$/i.test(location.hostname); if(window.GT_V1)window.GT_SHARE=true;   /* sharing a job needs the new server */
-if(/^test\.gafferstoolkit\.app$/i.test(location.hostname))window.GT_SETTINGS=true;   /* the look goes along to your other devices. Only the test server takes it so far: on the live address too once the server side says it's installed there */
+window.GT_SETTINGS=window.GT_V1;   /* the look goes along to your other devices: both servers take it (the live one since Jan 1, 2027) */
 if(window.GT_V1)(function(){
   const $=id=>document.getElementById(id), LS=localStorage, trouble=m=>Object.assign(new Error(m||'unavailable'),{code:'unavailable'});
   const seen=new Map(), held=new Map(); let me=null, signedIn=null, es=null, esT=0; const userP=new Promise(r=>{signedIn=r});
@@ -1802,14 +1802,13 @@ if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('
     <h2>Your privacy</h2>
     <p>Gaffer's Toolkit is free of ads and trackers. We don't sell your information.</p>
     <h3>Without an account</h3>
-    <p>Everything you enter stays on your device. It isn't sent to our server.</p>
+    <p>Everything you enter is saved only on your device, not on our server. The only things that leave it are a weather request and any note you send us, both explained below. If you tap Google Calendar or an address, that app gets the job's name and dates, or the address.</p>
     <h3>With an account</h3>
     <p>We store these on our server, so they're backed up and the same on all your devices:</p>
     <ul><li>Your email address and the name you choose</li><li>Your jobs: gear, crew names, phone numbers, emails and pay rates, hours, notes, power plans, drawings, photos and call sheets</li><li>Your invoices, rolodex, gear lists, billing name and address, coins, and the look you picked</li></ul>
     <p><b>Payment details for your invoices stay on your device.</b> They're never sent to our server. They do print on the invoices you make.</p>
     <h3>Who sees a job</h3>
     <p>Other users can't see your jobs unless you share one. Everyone you share a job with sees all of it, including crew phone numbers, pay rates and call sheets. They never see your invoices, or your full rolodex.</p>
-    <p>The few people who run the server could technically open what's stored there.</p>
     <p>You can remove someone at any time. The job then disappears from their app.</p>
     <h3>Other people's details</h3>
     <p>You may add crew phone numbers, emails and rates. Please only add what you need for the job, and share it with care.</p>
@@ -1851,6 +1850,7 @@ if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('
         <button type="button" class="mrow" id="expBtn">Save a backup file</button>
         <button type="button" class="mrow" id="impBtn">Open a backup file</button>
         <button type="button" class="mrow" data-abt="tour">Show me around</button>
+        <a class="mrow" id="vidBtn" target="_blank" rel="noopener" hidden>How-to videos</a>
         <button type="button" class="mrow" data-abt="bug">Report a bug or send feedback</button>
         <button type="button" class="mrow" data-abt="about">About</button>
       </div>
@@ -1863,11 +1863,11 @@ if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('
     <div data-more="invs" data-title="Invoices" hidden><div class="locbar" id="ivBar"></div></div>
     <div data-more="eq" hidden>
       <div class="mbox mlist"><button type="button" class="mrow" id="eqCopy"><span id="eqCopyT">Copy list</span></button><button type="button" class="mrow" id="pdfBtn">PDF</button></div>
-      <div class="mbox mlist"><button type="button" class="mrow med" id="eqPaste">Paste or type a list</button><button type="button" class="mrow red med" id="eqClr" data-clr="eq">Clear list</button><button type="button" class="mrow red med" id="ckClr">Start this count over</button></div>
+      <div class="mbox mlist"><button type="button" class="mrow med" id="eqPaste">Paste, type or import a list</button><button type="button" class="mrow red med" id="eqClr" data-clr="eq">Clear list</button><button type="button" class="mrow red med" id="ckClr">Start this count over</button></div>
     </div>
     <div data-more="exp" hidden>
       <div class="mbox mlist"><button type="button" class="mrow" id="xCopy">Copy</button><button type="button" class="mrow" id="xPdf">PDF</button></div>
-      <div class="mbox mlist"><button type="button" class="mrow" id="xGel">LEE gel book</button><button type="button" class="mrow med" id="xPaste">Paste or type a list</button><button type="button" class="mrow red med" id="xClr" data-clr="tab">Clear Tab</button></div>
+      <div class="mbox mlist"><button type="button" class="mrow" id="xGel">LEE gel book</button><button type="button" class="mrow med" id="xPaste">Paste, type or import a list</button><button type="button" class="mrow red med" id="xClr" data-clr="tab">Clear Tab</button></div>
     </div>
     <div data-more="eqls" data-title="EQ lists" hidden><div class="locbar" id="eqLists"></div></div>
     <div data-more="xls" data-title="Expendables lists" hidden><div class="locbar" id="xLists"></div></div>
@@ -2141,13 +2141,13 @@ if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('
 <!-- EQ and EXPNDBLS: paste or type a list -->
 <div class="sheet" id="plSheet">
   <div class="grab"></div>
-  <h2 id="plT1">Paste or type a list</h2>
+  <h2 id="plT1">Paste, type or import a list</h2>
   <div class="sbody" id="plIn">
     <div class="plnote" id="plNote"></div>
     <textarea id="plT" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" aria-label="The list to read"></textarea>
   </div>
   <div class="sbody" id="plB" hidden></div>
-  <div class="idone plf"><button type="button" class="big" id="plBack" hidden>Back</button><button type="button" class="big save" id="plAdd">Find the gear</button></div>
+  <div class="idone plf"><button type="button" class="big" id="plBack" hidden>Back</button><button type="button" class="big" id="plPick">Pick a PDF</button><input type="file" id="plFile" accept="application/pdf,.pdf" hidden><button type="button" class="big save" id="plAdd">Find the gear</button></div>
 </div>
 
 <!-- EQ / EXPNDBLS: name, rename or delete a list -->
@@ -6944,7 +6944,11 @@ function moreFit(){ $('moreB').querySelectorAll('[data-more]:not([hidden]) .mlis
 function moreClose(){ if(!moreK)return; moreK=null; $('calPick').hidden=true; document.body.classList.remove('moresh') }
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-dots]'); if(b)moreOpen(b.dataset.dots)});
 $('moreX').onclick=moreClose;
-$('moreB').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b||b.classList.contains('armed')||b.closest('.seg3')||b.id==='gcBtn'&&window.GT_WEB)return; moreClose() });
+$('moreB').addEventListener('click',e=>{ const b=e.target.closest('button,a'); if(!b||b.classList.contains('armed')||b.closest('.seg3')||b.id==='gcBtn'&&window.GT_WEB)return; moreClose() });
+/* the tutorials live on the Instagram page (the user, Jan 1, 2027); the line shows once the page's name is filled in here. Later they play in the app itself */
+const IG_PAGE='gafferstoolkit';
+function vidSet(n){ $('vidBtn').hidden=!n; if(n)$('vidBtn').href='https://www.instagram.com/'+encodeURIComponent(n)+'/' }
+vidSet(IG_PAGE);
 $('moreB').querySelectorAll('[data-abt]').forEach(b=>{b.onclick=()=>{ const k=b.dataset.abt; if(k==='tour'){go('home'); setTimeout(trOpen,350); return} go('about'); if(k==='bug'){$('abBody').scrollTop=0} else $('abAboutWrap').scrollIntoView() }});
 const CHD='<svg class="cv" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>', pill=(b,t,open)=>{b.innerHTML='<span>'+t+'</span>'+CHD; if(open!=null)b.setAttribute('aria-expanded',!!open)};
 /* what's folded and what's open, for as long as the app is open. fb = a folding box: its name, a line under it, what's on the right, the lines inside */
@@ -7087,7 +7091,7 @@ function renderLighting(){
   }
   if(!L.length){
     B.innerHTML=`<div class="note empty"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.100A6 6 0 0 0 12 3z"/></svg><br>`+
-      `Nothing on the list yet.<br>Type above — shorthand works:<br><span class="eg">s60</span><span class="eg">baby</span><span class="eg">10 c stand</span>${eqSrc().length?'<br><button type="button" class="cpfrom" data-cpl="1">Copy a list from another job</button>':''}${PL_ON?'<button type="button" class="cpfrom" data-paste="1">Paste or type a list</button>':''}</div>`;
+      `Nothing on the list yet.<br>Type above — shorthand works:<br><span class="eg">s60</span><span class="eg">baby</span><span class="eg">10 c stand</span>${eqSrc().length?'<br><button type="button" class="cpfrom" data-cpl="1">Copy a list from another job</button>':''}${PL_ON?'<button type="button" class="cpfrom" data-paste="1">Paste, type or import a list</button>':''}</div>`;
     return;
   }
   let h='';
@@ -7403,7 +7407,7 @@ function aaStep(id,d){ const e=cur_e(); if(!e||!aa||!BYID[id])return; const was=
   if(!was)toast('Added '+BYID[id].name); e.acc[id]=now; accFollow(e,id,was); Object.keys(e.acc).forEach(k=>{if(!e.acc[k])delete e.acc[k]});
   if(!now&&aa.mine.has(id)){e.xacc=(e.xacc||[]).filter(x=>x!==id); aa.mine.delete(id)}   /* added by mistake and taken off again: no trace */
   save(); paintAA() }
-$('aaGrp').onclick=ev=>{const b=ev.target.closest('[data-g]'); if(b){aa.grp=aaLast=+b.dataset.g; renderAA()}};
+$('aaGrp').onclick=ev=>{const b=ev.target.closest('[data-g]'); if(b&&aa){aa.grp=aaLast=+b.dataset.g; renderAA()}};
 gWire($('aaq'),$('aaList'),renderAA,aaStep,aaQty,ev=>{const c=ev.target.closest('[data-new]'); if(c)openAccForm(c.dataset.new); return !!c});
 $('aaDone').onclick=closeAA;
 /* the form for an accessory that's in no catalog: name, category, catalogs to keep it in */
@@ -8593,8 +8597,10 @@ $('rPhone').addEventListener('input',()=>{const el=$('rPhone'),f=/^\s*\+1(\D*\d)
    4. a file of contact cards (.vcf); on an iPhone the steps to make one come first
    Then everybody is shown with a tick and a role before anything is saved. New people start as Electric, unless their line, name or job title says a role.
    Undo takes the whole batch back out. */
+/* electric, and the ways it gets mistyped: elctric, eletric, elecric, electirc, electic */
+const RIMP_EL='el(?:(?:ec?t?|ct)ric|ect?(?:irc|ic|rc))', RIMP_RE=s=>new RegExp(s.replace(/EL/g,RIMP_EL),'i');
 const RIMP_ROLES=[['Key Grip',/\bkey ?grip\b|^kg$/i],['Dolly Grip',/\bdolly ?grip\b/i],['ACLT',/\baclt\b|\bassistant chief lighting tech(nician)?\b/i],['CLT',/\bclt\b|\bchief lighting tech(nician)?\b/i],['SLT',/\bslt\b|\b(set )?lighting tech(nician)?s?\b|\blamp ?op(erator)?\b/i],['LCP',/\blcp\b|\blighting (console )?programmer\b|\b(dimmer )?board op(erator)?\b/i],
-  ['Gaffer',/\bgaffer\b/i],['BBG',/\bbbg\b|\b(best ?boy|bb|best|2nd) ?grip\b/i],['BBE',/\bbbe\b|\bbest ?boy( ?(electric(ian)?|lighting))?\b|\b(bb|best) ?electric(ian)?\b/i],['Grip',/\bgrips?\b/i],['Electric',/\belectric(ian|ian?s|s)?\b|\bjuicers?\b|\b(genny|generator) ?op(erator)?\b/i],['Swing',/\bswing\b/i]];
+  ['Gaffer',/\bgaffer\b/i],['BBG',/\bbbg\b|\b(best ?boy|bb|best|2nd) ?grip\b/i],['BBE',RIMP_RE('\\bbbe\\b|\\bbest ?boy( ?(EL(ian)?|lighting))?\\b|\\b(bb|best) ?EL(ian)?\\b')],['Grip',/\bgrips?\b/i],['Electric',RIMP_RE('\\bEL(ian|ian?s|s)?\\b|\\bjuicers?\\b|\\b(genny|generator) ?op(erator)?\\b')],['Swing',/\bswing\b/i]];
 /* imported numbers always come in as xxx-xxx-xxxx: +1, spaces, dots and brackets are dropped. Numbers that aren't 10 digits (overseas) stay as they were. */
 const rimpPhone=v=>{let d=String(v||'').replace(/\D/g,''); if(d.length===11&&d[0]==='1')d=d.slice(1); return d.length===10?d.slice(0,3)+'-'+d.slice(3,6)+'-'+d.slice(6):String(v||'').trim()};
 
@@ -8750,7 +8756,9 @@ function cqCells(items){ const L=[], I=items.map((i,n)=>({...i,n})).filter(i=>i.
 const cqRow=(C,c)=>C.filter(o=>Math.abs(o.y-c.y)<.75*Math.min(o.h,c.h)).sort((a,b)=>a.x-b.x);
 /* two or three lists side by side: where a line of headings starts over (NAME PHONE CALL | NAME PHONE CALL), the page is cut in the clearest gap between them */
 function cqBlocks(C){ const seen=new Set(), H=[]; C.forEach(c=>{ if(seen.has(c))return; const R=cqRow(C,c), K=R.map(o=>cqKind(o.t)); if(K.filter(Boolean).length<2)return;
-    const G=[]; let g=null; R.forEach((o,i)=>{ const k=K[i]||'x'; if(!g||(k==='x'?g.k.has('x')&&(g.k.has('name')||g.k.has('call')):k!=='out'&&k!=='loc'&&g.k.has(k)))G.push(g={k:new Set(),o:[]}); g.k.add(k); g.o.push(o); seen.add(o); if(K[i]||K[i+1])o.hd=true });
+    const G=[]; let g=null; R.forEach((o,i)=>{ const k=K[i]||'x'; if(g&&/^(phone|email|call)$/.test(k)&&g.k.has(k)&&g.k.has('name')){ /* a list never starts with PHONE: it began at the heading before it that isn't one of the crew's (CALL | EQUIPMENT VENDOR PHONE) */ let j=g.o.length; while(j&&!/^(title|name|phone|email|call|num)$/.test(cqKind(g.o[j-1].t)))j--; while(j<g.o.length&&cqKind(g.o[j].t)&&!/^(vendor|contact)s?$/i.test(g.o[j].t))j++;
+        if(j&&j<g.o.length){ const o2=g.o.splice(j); g.k=new Set(g.o.map(q=>cqKind(q.t)||'x')); G.push(g={k:new Set(o2.map(q=>cqKind(q.t)||'x')),o:o2}) } }
+      if(!g||(k==='x'?g.k.has('x')&&(g.k.has('name')||g.k.has('call')):k!=='out'&&k!=='loc'&&g.k.has(k)))G.push(g={k:new Set(),o:[]}); g.k.add(k); g.o.push(o); seen.add(o); if(K[i]||K[i+1])o.hd=true });
     /* a list's headings: two we know, or a department and CALL. Anything else on the line is only on the line */
     const ok=G.filter(g=>[...g.k].filter(k=>k!=='x').length>1||g.k.has('call')&&g.k.has('x')&&g.o.length===2); H.push({y:c.y,cuts:ok.length>1?ok.slice(1).map((g,i)=>[ok[i].o[ok[i].o.length-1],g.o[0]]):[]}) });
   const M=H.filter(h=>h.cuts.length); M.forEach((h,i)=>{ const end=M[i+1]?M[i+1].y:9e9, B=C.filter(c=>c.y>h.y+.5&&c.y<end&&!/@/.test(c.t));
@@ -8763,7 +8771,7 @@ function cqRole(t){ t=t.replace(/\([^)]*\)/g,' ').replace(/\b\d{1,2}\/\d{1,2}\b/
   return RIMP_ROLES.map(r=>r[0]).find(r=>F.includes(r)) }
 const CQ_CO=/\b(llc|inc|ltd|rentals?|lighting|studios?|company|co\.|equipment|productions?|tbd|tba)\b/i, CQ_PH=/(^|[^\d])((?:\+?1[\s.\-]*)?\(?\d{3}\)?[\s.\/\-–]*\d{3}[\s.\-–]*\d{4})(?!\d)/, CQ_EM=/[^\s<>()[\],;:"|]+@[\w-]+(?:\.[a-z]{2,}(?![a-z]))+/i;
 const cqName=t=>{ if(/[@\d]/.test(t)||cqKind(t)||CQ_CO.test(t)||cqRole(t))return ''; const S=imSeg(t.replace(/\*/g,'')), n=S.length===1&&S[0].k==='n'?S[0].v:''; return n&&!n.toLowerCase().split(/\s+/).every(w=>IM_STOP.has(w))?n:'' };
-const cqHead=t=>{ t=t.replace(/\s*[-–]\s*ch(annel)?\.? ?\d.*$/i,'').replace(/\s*(dept\.?|department|crew|team)$/i,'').replace(/:$/,'').trim();
+const cqHead=t=>{ t=t.replace(RIMP_RE('\\bEL(?=(al)?\\b)'),'electric').replace(/\s*[-–]\s*ch(annel)?\.? ?\d.*$/i,'').replace(/\s*(dept\.?|department|crew|team)$/i,'').replace(/:$/,'').trim();
   return /^(vendors?|vendor support|equip(ment)?|rentals?)\b/i.test(t)?'v':/^(set )?(electric(al)?|lighting)$/i.test(t)?'e':/^grips?$/i.test(t)?'g':/\b(electric|lighting|grip)\b|\bg ?(&|and|\+) ?e\b/i.test(t)&&!/\d/.test(t)&&t.length<30?'eg':/^(camera|video|photo(graphy)?|art|sound|wardrobe|hmu|transpo(rtation)?|construction|set dec(oration)?|property|props|stunts|styling)\b/i.test(t)&&t.length<30?'o':'' };
 function cqCrew(C){ const out=[], by=new Map(); C.forEach(c=>{ if(!by.has(c.b))by.set(c.b,[]); by.get(c.b).push(c) });
   by.forEach(B=>{ const hdr=B.filter(c=>c.hd), nm=hdr.find(c=>cqKind(c.t)==='name'), ti=nm&&hdr.find(c=>cqKind(c.t)==='title'&&Math.abs(c.y-nm.y)<nm.h), left=!!(ti&&nm.x<ti.x), P=[];
@@ -8774,9 +8782,10 @@ function cqCrew(C){ const out=[], by=new Map(); C.forEach(c=>{ if(!by.has(c.b))b
     B.forEach(c=>{ if(part.has(c)||cqKind(c.t)||cqName(c.t)&&!cqRole(c.t)&&words(c.t)>1)return; const q=under(c); if(!q||Math.abs(q.x-c.x)>.6*c.h&&Math.abs(q.m-c.m)>.6*c.h||whole(q))return; const r=cqRole(c.t+' '+q.t), own=cqRole(c.t); if(!r&&!own||own&&own!==r&&!(r&&r!==own))return;
       if(r&&r!==own)full.set(c,r); else if(lone(q)||whole(c)&&cqRow(B,q).some(o=>o!==q&&cqName(o.t)))return; for(let o=q;o&&!whole(o)&&(o===q||!cqRole(o.t));o=under(o))part.add(o) });
     const near=c=>{ const R=cqRow(B,c), i=R.indexOf(c), a=R[i-1], b=R[i+1], A=a&&cqName(a.t)&&a, Z=b&&cqName(b.t)&&b; if(left?A||Z:Z||A)return left?A||Z:Z||A;
-      const up=B.filter(o=>o.y<c.y-.5*c.h&&c.y-o.y<2.2*Math.max(o.h,c.h)&&Math.abs(o.x-c.x)<1.5*c.h).pop(); return up&&!cqHead(up.t)&&cqName(up.t)?(c.up=true,up):null };
+      const up=B.filter(o=>o.y<c.y-.5*c.h&&c.y-o.y<2.2*Math.max(o.h,c.h)&&Math.abs(o.x-c.x)<1.5*c.h).pop(); if(up&&cqHead(c.t)){ /* ELECTRIC right under "Stills Photographer | a name | a number" is the next department, not that title's job */ const U=cqRow(B,up), z=U[U.indexOf(up)+1]; if(z&&cqName(z.t)&&U.some(o=>CQ_PH.test(o.t)||CQ_EM.test(o.t)))return null }
+      return up&&!cqHead(up.t)&&cqName(up.t)?(c.up=true,up):null };
     B.forEach(c=>{ const role=role_(c); if(!role||c.hd&&cqRow(B,c).some(o=>cqKind(o.t)==='name'))return; const n=near(c); if(!n)return;
-      let hd=''; for(let k=B.length-1;k>=0&&!hd;k--){ const o=B[k]; if(o.y>=c.y-.5*c.h||o===n||part.has(o))continue; const h=cqHead(o.t); if(h&&(o.hd||!cqRow(B,o).some(q=>q!==o&&cqName(q.t))))hd=h }
+      let hd=''; for(let k=B.length-1;k>=0&&!hd;k--){ const o=B[k]; if(o.y>=c.y-.5*c.h||o===n||part.has(o))continue; const h=cqHead(o.t); if(!h)continue; const W=cqRow(B,o).filter(q=>q!==o), by=W.filter(q=>q.x<n.r&&q.r>n.x); if(o.hd||!by.some(q=>CQ_CO.test(q.t))&&(!W.some(q=>cqName(q.t))||!by.length&&Math.abs(o.x-c.x)<1.5*c.h))hd=h }
       if(hd==='v'||role==='Swing'&&hd==='o')return; const g=/Grip|BBG/.test(role)||role==='Swing'&&hd==='g'?'g':'e'; P.push({c,n,more:[],p:{name:cqName(n.t),role,g,phone:'',email:''}}) });
     /* a first name alone: the rest of it is on the line below, or above when the row sits at the bottom of its cell */
     P.forEach(o=>{ if(words(o.n.t)>1)return; const fit=q=>q&&q!==o.c&&!P.some(z=>z!==o&&(z.n===q||z.more.includes(q)))&&!cqKind(q.t)&&!cqHead(q.t)&&/^[\p{L}"“”'’().\s-]+$/u.test(q.t)&&!lone(q)&&!cqRow(B,q).some(z=>z!==o.c&&role_(z)), L=[o.n]; for(let q=under(o.n);fit(q)&&L.length<3;q=under(q))L.push(q);
@@ -8847,6 +8856,32 @@ const cqLib=()=>cqLibP||(cqLibP=(async()=>{ const el=$('pdfZ'); if(!el||typeof D
   const z=Uint8Array.from(atob(el.textContent.trim()),c=>c.charCodeAt(0)), t=await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('deflate'))).text();
   t.split('\n/*~*/\n').forEach(s=>{const e=document.createElement('script'); e.textContent=s; document.head.appendChild(e); e.remove()}); if(!window.pdfjsLib)throw {old:true}; return window.pdfjsLib })().catch(e=>{cqLibP=null; throw e}));
 const CQ_MAX=12;
+const PL_UNITS=/^(?:rental|rent|sales?|days?|weeks?|each|ea)\b/i;
+/* a gear list out of a PDF, as the text Paste a list reads: a line for every row, set in by where it starts. Two or three lists side by side are read one after the other */
+async function plPdfText(f){ const lib=await cqLib(), doc=await lib.getDocument({data:new Uint8Array(await f.arrayBuffer()),isEvalSupported:false,useSystemFonts:true}).promise, n=Math.min(30,doc.numPages), out=[], notes=[]; let some=0, sw=null, tb=null;
+  for(let i=1;i<=n;i++){ const pg=await doc.getPage(i), v=pg.getViewport({scale:1}), I=(await pg.getTextContent()).items.filter(x=>x.transform&&x.str.trim()).map(x=>{const m=lib.Util.transform(v.transform,x.transform); return {s:x.str.trim(),x:m[4],y:m[5],w:x.width,h:Math.hypot(m[2],m[3])||10,r:Math.abs(m[1])>.1}}).filter(t=>!t.r).sort((a,b)=>a.y-b.y||a.x-b.x); pg.cleanup(); some+=I.length; if(!I.length)continue;
+    const rows=[]; I.forEach(t=>{const w=rows[rows.length-1]; if(w&&Math.abs(w.y-t.y)<Math.max(2,t.h*.45))w.c.push(t); else rows.push({y:t.y,c:[t]})});
+    /* a table that says so, Qty then Description: only those two columns are gear. Notes beside them are kept apart, what it costs is left off */
+    const QT=/^(?:qty|quantity|count|#)\.?$/i, DS=/^(?:description|item|product|equipment|gear)s?$/i, th=rows.findIndex(w=>{const q=w.c.filter(t=>QT.test(t.s)), d=w.c.find(t=>DS.test(t.s)); return q.length===1&&d&&d.x>q[0].x});
+    if(th>=0){ const w=rows[th].c.slice().sort((a,b)=>a.x-b.x), k=w.findIndex(t=>DS.test(t.s)), nx=w[k+1], nt=w.findIndex((t,j)=>j>k&&/^(?:notes?|comments?|remarks?)$/i.test(t.s)); tb=nx?{x:nx.x-3,a:nt>0?w[nt].x-3:0,b:nt>0&&w[nt+1]?w[nt+1].x-3:1e9}:null }
+    if(tb){ let cur='', say=null; rows.forEach((w,j)=>{ if(j===th){w.c=w.c.filter(t=>t.x<tb.x); return} if(th>=0&&j<th)return; w.c.sort((a,b)=>a.x-b.x); const all=w.c.map(t=>t.s).join(' ').trim(), C=w.c.filter(t=>t.x<tb.x), m=w.c.filter(t=>t.x>=tb.x); if(!m.length)return; if(PL_NOISE.test(all)&&!/^\d/.test(all)||!C.length&&m.some(t=>/^\$?[\d,]+\.\d\d$/.test(t.s))){w.c=[{...w.c[0],s:all}]; return}
+        const n=tb.a?m.filter(t=>t.x>=tb.a&&t.x<tb.b).map(t=>t.s).join(' ').trim():'';
+        if(C.length&&/^\d/.test(C[0].s)){ cur=C.slice(C.length>1&&/^\d{1,3}$/.test(C[0].s)?1:0).map(t=>t.s).join(' ').trim(); say=null } if(n&&cur){ if(say)say.n+=' '+n; else notes.push(say={f:cur,n}) } w.c=C }) }
+    for(let j=rows.length;j--;)if(!rows[j].c.length)rows.splice(j,1); if(!rows.length)continue;
+    /* cells: words close together are one */
+    rows.forEach(w=>{ w.c.sort((a,b)=>a.x-b.x); const C=[]; w.c.forEach(t=>{const p=C[C.length-1], d=p?t.x-p.e:0; if(p&&d<t.h*1.2&&!(/^\d{1,3}$/.test(p.s)&&d>t.h*.6)){p.s+=(d>t.h*.12?' ':'')+t.s; p.e=t.x+t.w} else C.push({s:t.s,x:t.x,e:t.x+t.w})}); w.c=C });
+    const left=Math.min(...I.map(t=>t.x)), line=C=>out.push(' '.repeat(Math.max(0,Math.round((C[0].x-left)/4)))+C.map(c=>c.s).join('   '));
+    /* where another list starts: again and again a count and a name, with a name of the list before it on the same line */
+    const word=s=>/[a-z]{2}/i.test(s), at=[]; rows.forEach((w,k)=>w.c.forEach((c,j)=>{ if(!j||!w.c.slice(0,j).some(p=>word(p.s))||!(/^\d{1,3}x?$/i.test(c.s)?w.c[j+1]&&word(w.c[j+1].s)&&!PL_UNITS.test(w.c[j+1].s):/^\d{1,3}(?:x| |x )[^\dx].*[a-z]{2}/i.test(c.s)))return;
+      const a=at.find(a=>Math.abs(a.x-c.x)<v.width*.02); a?(a.n++,a.x=Math.min(a.x,c.x),a.b=k):at.push({x:c.x,n:1,a:k,b:k}) }));
+    const cut=tb?[]:at.filter(a=>a.n>3&&a.x>v.width*.25).sort((a,b)=>a.x-b.x).filter((a,k,A)=>!k||a.x-A[k-1].x>v.width*.15).map(a=>a.x-4);
+    /* a spreadsheet with the item first and how many after it, and no prices: turned around */
+    const H=rows.findIndex(w=>{const a=w.c.findIndex(c=>/^(?:item|description|product|equipment|gear)s?$/i.test(c.s)), b=w.c.findIndex(c=>/^(?:qty|quantity|count|how many|#)\.?$/i.test(c.s)); return a>=0&&b>a&&!w.c.some(c=>/rate|price|amount|total|cost/i.test(c.s))});
+    if(H>=0)sw={q:rows[H].c.find(c=>/^(?:qty|quantity|count|how many|#)/i.test(c.s)),k:H}; else if(sw)sw.k=-1;
+    if(sw){ rows.forEach((w,k)=>{ if(k===sw.k)return; const c=k>sw.k&&w.c.find((c,j)=>j&&/^\d{1,3}$/.test(c.s)&&c.x<sw.q.e+20&&c.e>sw.q.x-20); line(c?[{...w.c[0],s:c.s},...w.c.filter(x=>x!==c)]:w.c) }); continue }
+    if(!cut.length){ rows.forEach(w=>line(w.c)); continue }
+    const E=[...cut,1e9]; let from=-1e9; E.forEach(x=>{ rows.forEach(w=>{const C=w.c.filter(c=>c.x>=from&&c.x<x); if(C.length)line(C)}); from=x }) }
+  const more=doc.numPages>n; try{doc.destroy()}catch(e){} return {t:out.join('\n'),notes:notes.map(x=>({f:x.f,n:x.n.replace(/[©®™]/g,'').replace(/\s+/g,' ').trim()})).filter(x=>/[a-z\d]/i.test(x.n)).map(x=>`Note on ${x.f}: ${x.n}`),bare:!some,more} }
 async function cqPdf(f){ const lib=await cqLib(), doc=await lib.getDocument({data:new Uint8Array(await f.arrayBuffer()),isEvalSupported:false,useSystemFonts:true}).promise, n=Math.min(CQ_MAX,doc.numPages), T=[];
   for(let i=1;i<=n;i++){ const pg=await doc.getPage(i), v=pg.getViewport({scale:1}), c=await pg.getTextContent(); T.push({w:v.width,h:v.height,it:c.items.filter(x=>x.transform).map(x=>{const m=lib.Util.transform(v.transform,x.transform); return {s:x.str,x:m[4],y:m[5],w:x.width,h:Math.hypot(m[2],m[3]),r:Math.abs(m[1])>.1?1:0}})}) }
   return {n,all:doc.numPages,R:cqRead(T),bare:!T.some(p=>p.it.some(i=>i.s.trim())),shut:()=>{try{doc.destroy()}catch(e){}},draw:async()=>{ const out=[]; for(let i=1;i<=n;i++){ await new Promise(r=>setTimeout(r)); const pg=await doc.getPage(i), v1=pg.getViewport({scale:1}), k=Math.min(2300/Math.max(v1.width,v1.height),Math.sqrt(36e5/(v1.width*v1.height))), v=pg.getViewport({scale:k}), cv=document.createElement('canvas');
@@ -10022,7 +10057,7 @@ $('lstDel').onclick=()=>lsEd&&lsEd.kind==='wk'?arm($('lstDel'),'Delete week',()=
    PL_ON is the only switch. Off: no button, and the rest is never reached. tools/test/suites/paste.js */
 const PL_ON=true;   /* in v1 (the user, Dec 30, 2026) */
 const plClean=t=>String(t).replace(/\r\n?/g,'\n').replace(/[\u200b-\u200f\ufeff\u00ad]/g,'').replace(/[\u00a0\u2000-\u200a\u202f\u3000]/g,' ').replace(/[‘’′`]/g,"'").replace(/[“”″]/g,'"').replace(/[‐‑‒–—−]/g,'-').replace(/×/g,'x').replace(/ﬁ/g,'fi').replace(/ﬂ/g,'fl').replace(/ﬀ/g,'ff');
-const PL_HEAD=/^(?:qty|quantity|description|product|equipment|items?|types?|rates?|prices?|amount|days?|weeks?|unit|total|cost|surcharge|discount|tax|ext(?:ended)?|#)(?:[\s\/|:.]+(?:qty|quantity|description|product|equipment|items?|types?|rates?|prices?|amount|days?|weeks?|unit|total|cost|surcharge|discount|tax|ext(?:ended)?|#))*[:.]?$/i, PL_ORD=/^(?:item|description|product|equipment)s?\b.*\b(?:qty|quantity)\b/i, PL_TYPE=/\s+(?:rental|rent|sales?|service)$/i,
+const PL_HEAD=/^(?:qty|quantity|description|product|equipment|items?|types?|rates?|prices?|amount|days?|weeks?|unit|total|cost|surcharge|discount|tax|ext(?:ended)?|notes?|time|#)(?:[\s\/|:.]+(?:qty|quantity|description|product|equipment|items?|types?|rates?|prices?|amount|days?|weeks?|unit|total|cost|surcharge|discount|tax|ext(?:ended)?|notes?|time|#))*[:.]?$/i, PL_ORD=/^(?:item|description|product|equipment)s?\b.*\b(?:qty|quantity)\b/i, PL_TYPE=/\s+(?:rental|rent|sales?|service)$/i,
   PL_NOISE=/\b(?:sub-?\s?total|grand total|total due|balance|discount|rental period|estimate|invoice|quote|payments?|c\.?o\.?d\.?|late fee|accepted (?:by|date)|deposit|(?:sales )?tax|insurance|damage waiver|signature|purchase order|credit card|page \d+)\b|^\d*\s*total\b|\S@\S+\.\S|\bwww\.|https?:|(?:^|\D)\(?\d{3}\)?[-. ]\s?\d{3}[-. ]\d{4}\b|^\d{1,2}\/\d{1,2}(?:\/\d{2,4}\b|\s*(?:$|-|to\b))|\b\d{1,2}:\d\d\s*[ap]m\b/i,
   PL_STREET=/^\d*\s*[nsew]?\.?\s*(?:[a-z.]+\s){1,3}(?:blvd|boulevard|ave|avenue|street|st|drive|dr|lane|ln|hwy|highway|pkwy|road|rd|way)\.?(?:\s*(?:,|#|ste|suite|unit|floor|apt)\b.*)?$/i,
   PL_SECT=/^(?:leds?|hmis?|tungsten|fluorescents?|electric(?:al)?|grip|lighting|lights?|stands?|rags|flags|frames|distro|distribution|power|cables?|expendables|misc(?:ellaneous)?|rigging|carts?|generators?|trucks?|packages?|dimmers?|accessories|data|control|and|clamps|hardware|other|tools|[\s&\/,+-])+$/i;
@@ -10037,11 +10072,11 @@ function plRead(text){
   if(split>=0){ const J=[]; L.forEach((x,i)=>{ const p=J[J.length-1]; if(p&&i>split&&!PL_HEAD.test(x.t)&&!PL_HEAD.test(p.t)&&/^(?:rental|rent|sales?|service|\(accessory\)|\$?-?[\d,]+(?:\.\d+)?)$/i.test(x.t))p.t+=' '+x.t; else J.push({...x}) }); L=J }   /* every cell on a line of its own */
   const out=[], items=[], first=L.map(x=>x.t);
   const main=/^(\d{1,3})(?:\.0+)?(?:\s*x\s+|\s+|x(?=[a-z]))(\S.*)$/i, kid=t=>{const m=/^\(\s*(\d{1,3})\s*x?\s*\)\s*(\S.*)$/.exec(t)||/^(\d{1,3})\s*x?\s*-\s*(\S.*)$/i.exec(t); return m&&!(/^\d+-\S/.test(t)&&Q_UNIT.test(m[2]))?[+m[1],m[2]]:/^\+\s?\d/.test(t)?[+/\d+/.exec(t)[0],t.replace(/^\+\s?\d+\s*/,'')]:null};
-  const nMain=first.filter(t=>main.test(t)&&!kid(t)).length, nKid=first.filter(kid).length, ones=first.filter(t=>/^1\s+[^\sx]/.test(t)).length, own=first.some(t=>/^\d+x \S/.test(t))&&L.some(x=>x.ind>=4&&/^\d+x \S/.test(x.t));   /* own: a list copied out of this app */
+  const nMain=first.filter(t=>main.test(t)&&!kid(t)).length, nKid=first.filter(kid).length, ones=first.filter(t=>/^1\s+[^\sx]/.test(t)).length, own=L.some(x=>x.ind<4&&/^\d+x \S/.test(x.t))&&L.some(x=>x.ind>=4&&/^\d+x \S/.test(x.t));   /* own: a list copied out of this app */
   const at=first.findIndex(t=>PL_HEAD.test(t)&&/qty|quantity|description/i.test(t)), est=!own&&(at>=0||ones>1&&nMain>=first.length*.6||nMain>4&&nKid>4), kids=est&&nMain>1;   /* an estimate: every line of gear starts with its count */
   const numbered=first.filter(t=>/^\(?\d/.test(t)||/\bx\s?\d{1,3}$/i.test(t)).length>=first.length*.25;
   let cur=null, hold=null, wrap=0, top=null;
-  const add=(q,name,raw,ind)=>{ name=name.replace(/^[-*•·:]\s*/,'').replace(/\s+/g,' ').replace(/[\s;:-]+$/,'').replace(/^([^(]*),$/,'$1'); if(!/[a-z]/i.test(name)||!(q>0))return out.push(raw); cur={q:Math.min(q,999),name,raw,ind,kids:[]}; items.push(cur); wrap=0 };
+  const add=(q,name,raw,ind)=>{ name=name.replace(/^[-*•·:]\s*/,'').replace(/\s+/g,' ').replace(/[\s;:-]+$/,'').replace(/^([^(]*),$/,'$1'); if(!/[a-z]|\d\/0\b/i.test(name)||!(q>0))return out.push(raw); cur={q:Math.min(q,999),name,raw,ind,kids:[]}; items.push(cur); wrap=0 };
   L.forEach(({r,ind,t},i)=>{
     const open=!tail&&cur&&(cur.kids[cur.kids.length-1]||cur); if(open&&wrap<3&&(open.name.match(/\(/g)||[]).length>(open.name.match(/\)/g)||[]).length&&!PL_HEAD.test(t)){ open.name+=' '+t; open.raw+=' '+t; wrap++; return }   /* a line that ran on: its bracket is still open */
     if(!tail&&(/\t/.test(t)||/\|/.test(t))){ const C=t.split(/\t|\|/).map(s=>s.trim()).filter(Boolean), n=C.find(c=>/^\d{1,3}(?:\.0+)?$/.test(c)), w=C.filter(c=>/[a-z]{2}/i.test(c)&&!PL_HEAD.test(c)).sort((a,b)=>b.length-a.length)[0]; if(w&&(n||C.length>1&&C.some(c=>/^\$?[\d,.]+$/.test(c)))&&!PL_NOISE.test(w)){cur=null; return add(+n||1,w,t,ind)} t=C.join(' ') }   /* pasted out of a spreadsheet */
@@ -10049,12 +10084,12 @@ function plRead(text){
     if(tail){ const m=/^(.*?\S)\s+(\d{1,3})(?:\.0+)?((?:\s+-?\$?-?\d[\d,]*\.\d\d)+)$/.exec(t); if(!m){out.push(t); return} let n=m[1].replace(PL_TYPE,''); const acc=/\s*\(accessory\)$/i.test(n); n=n.replace(/\s*\(accessory\)$/i,''); if(!/[a-z]/i.test(n)){out.push(t); return}
       if(acc&&top){ top.kids.push({q:+m[2],name:n,raw:t}); return } add(+m[2],n,t,ind); top=cur; return }
     /* what it costs, at the end of the line: "2 SkyPanel S60 150.00 300.00". A count after the name goes with it when the sums agree */
-    let after=0; const $=/((?:\s+\$?\d[\d,]*\.\d\d|\s+\$\d[\d,]*)+)\s*$/.exec(t); if($){ const M=$[1].trim().split(/\s+/).map(plMoney), a=M[M.length-2], b=M[M.length-1]; t=t.slice(0,$.index).trim(); const d=/\s(\d{1,3})$/.exec(t), lead=+(main.exec(t)||[])[1]||0;
+    let after=0; const $=/((?:\s+\$?\d[\d,]*\.\d\d|\s+\$\d[\d,]*)+)\s*$/.exec(t); if($){ const M=$[1].trim().split(/\s+/).map(plMoney), a=M[M.length-2], b=M[M.length-1]; t=t.slice(0,$.index).trim().replace(/(\S)\s+(?:\d{1,2}\s+)?(?:each|day|week)$/i,'$1'); const d=/\s(\d{1,3})$/.exec(t), lead=+(main.exec(t)||[])[1]||0;
       if(d&&a>0&&Math.abs(b/a/(lead||1)-d[1])<.01&&(+d[1]>1||!lead)){ if(!lead)after=+d[1]; t=t.slice(0,d.index).trim() } }
     if(/^\d{1,3}$/.test(t)){ hold=+t; return }   /* the count on a line of its own, its name on the next */
     if(own&&/^Note: /.test(t)&&cur){ cur.note=t.slice(6); return }
     const k=kid(t);
-    if(cur&&(own?ind>cur.ind&&main.test(t):kids&&(k||ind>cur.ind+1&&/^\d/.test(t)))){ const m=k||(main.exec(t)||[0,1,t]).slice(1); cur.kids.push({q:+m[0],name:m[1].trim(),raw:t}); wrap=0; return }
+    if(cur&&(own?ind>cur.ind+3&&main.test(t):kids&&(k||ind>cur.ind+1&&/^\d/.test(t)))){ const m=k||(main.exec(t)||[0,1,t]).slice(1); cur.kids.push({q:+m[0],name:m[1].trim(),raw:t}); wrap=0; return }
     const m=main.exec(t);
     if(hold&&!m&&!k){ const q=hold; hold=null; return add(q,t,q+' '+t,ind) } hold=null;
     if(after)return add(after,t,t,ind);
@@ -10065,14 +10100,22 @@ function plRead(text){
     (Z=>Z.length>=P.length?Z:P.every(p=>/^\d/.test(p))?P:[t])(plSplit(t)).forEach(s=>{ const kk=kid(s); if(kk)return add(kk[0],kk[1],s,ind);
       let E=null; try{E=eqAll(s,undefined,3)}catch(e){} const n=E&&E.n||1, nm=E?E.name:s, has=/^\d/.test(s)||n>1;
       if(!has&&(/:$/.test(s)||PL_SECT.test(s)||numbered&&!(E&&E.res[0]&&E.res[0].s>=80)))return out.push(s); if(!has&&(s.length>70||/[.!?]$/.test(s)))return out.push(s);
-      if(E&&n>1&&n<200)return add(n,nm,s,ind); const z=qSplit(s); z?add(z.n,z.q,s,ind):add(1,s,s,ind) }) });
+      if(E&&n>1&&n<200)return add(n,nm,s,ind); const ft=/^(\d{1,3})\s*x?\s+(\d{1,3}'\s*\S.*|\d\/0\b.*)$/i.exec(s); if(ft)return add(+ft[1],ft[2],s,ind); const z=qSplit(s); z?add(z.n,z.q,s,ind):add(1,s,s,ind) }) });
   /* a few "(accessory)" lines are pieces to put under that light; a long run of them is what's in a package, and stays with it */
   const flat=tail?items.flatMap(x=>x.kids.length&&x.kids.length<=PL_PACK?[{...x,kids:[]},...x.kids.map(k=>({...k,kids:[],raw:k.raw}))]:[x]):items;
   return {items:flat,out,own,est,tail} }
 /* ---- which item it is ---- */
 const PL_KIND=/^(?:snapgrid|snapbag|chimera|softbox|barndoors?|scrims?|speedring|ring|lightsock|intensifier|eggcrate|honeycomb|reflectors?|lantern|adapter|lens|lenses|fresnel|bag|case|plate|frame|grid|umbrella|octopan|octa|beamer|mount|clamp|cart|stand|arm|head|dimmer|splitter|jumpers?|holders?|diffuser|cable|ballast|battery|charger|magnet|holder|water|smart)$/;
 const PL_ACC=new Set(['ledacc','fluoacc','hmiacc','tungacc','soft','grid']);
-const plSay=s=>s.replace(/\s+-\s*|\s*-\s+/g,' ').replace(/\bsource 4\b/ig,'source four').replace(/\b(s(?:30|60|120|360))-?c\b/ig,'$1').replace(/\bhelio\b/ig,'helios').replace(/\badaptor\b/ig,'adapter').replace(/\bspeed rail\b/ig,'speedrail').replace(/\boverhead cloth\b|\bedison\b(?=.*(?:stinger|dimmer|strip))|\bext\b|\bsystem\b/ig,' ')
+/* how some houses write sizes and plugs: "12-ft. x 12-ft.", "48-in. x 48-in.", "50-ft. 100-A Bates Cable (110V)", "Male to Male CamLok" */
+const plSize=s=>s.replace(/(\d),(\d{3})\b/g,'$1$2').replace(/\b(\d+)[\s-]*(?:ft|foot|feet)\b\.?\s*x\s*(\d+)[\s-]*(?:ft|foot|feet)\b\.?/ig,'$1x$2').replace(/\b(\d\d)[\s-]*in\b\.?\s*x\s*(\d\d)[\s-]*in\b\.?/ig,(m,a,b)=>a%12||b%12||a<48||b<48?a+'x'+b:a/12+'x'+b/12)
+    .replace(/\b(\d+)-(?:ft|foot)\b\.?/ig,"$1'").replace(/\b(\d+) (\d)\/(\d)-in\b\.?/ig,(m,a,b,c)=>+a+b/c+'"').replace(/\b(\d+(?:\/\d+)?)-in\b\.?/ig,'$1"').replace(/\b(\d{2,4})-?a\b/ig,'$1 amp').replace(/\bcam-?lok\b/ig,'camlock').replace(/\b(\d{1,2})000-?\s?w(?:atts?)?\b/ig,'$1k')
+    .replace(/^.*\b(110|120|208|220|240) ?v\b.*\bsnake ?bite\b.*$/i,(m,v)=>(v<200?'120v':'220v')+' snakebite').replace(/\(?\b110 ?v\b\)?(?=.*\b(?:bates|gang|lunch|box)|\s*$)/ig,' ').replace(/\bto \((\d+ amp)\s*\/\s*\1\)/ig,'to (2) $1').replace(/\b(male|female) to \1 camlock\b/ig,'$1 camlock suicide pin')
+    .replace(/\bquarter(?= (?:grid|silk|soft))/ig,'1/4').replace(/\bhalf(?= (?:grid|silk))/ig,'1/2').replace(/^(\d+x\d+) (.*)\bfabric egg ?crate\b/i,'$1 $2LCD').replace(/\bultra-?bounce\b/ig,'ultra bounce').replace(/\begg crate\b/ig,'eggcrate').replace(/\beu ?(?:6500|7000)(?:is)?\b/ig,'6500').replace(/\broadrunner\b/ig,'road runner').replace(/\bvortex(\d)/ig,'vortex $1').replace(/\b(\d+)-pack\b/ig,'$1 light').replace(/\bspeed ?rail pipe\s*$/i,'speedrail').replace(/\b(distro box) \([^)]*\d[^)]*\)/i,'$1').replace(/#2 banded 5-wire(?: cable)?/i,'5-wire banded camlock').replace(/\b(snapbag\b.*?) \(w\/[^)]*\)/i,'$1').replace(/^.*\b(very narrow spot|narrow spot|medium|wide)(?: flood)? par ?64\b.*\b(?:bulb|globe)s?\b.*$/i,(m,a)=>'par 64 bulb '+{v:'VNSP',n:'NSP',m:'MFL',w:'WFL'}[a[0].toLowerCase()]).replace(/\bmole-richardson\b/ig,'mole')
+    .replace(/\b(road runner|boa)( low)?( crank)? 220\b/ig,'$1 crank').replace(/\b(?:extendable |extension )?painter'?s? pole\b/ig,"painter's pole").replace(/\bspan set/ig,'spanset');
+/* a word that makes it another thing: when what was found doesn't have it, it asks */
+const PL_MUST=/^(?:remote|eggcrate|snapbag|snapgrid|softbox|barndoors?|bulb|noodle|supply|ladder|muscle|junior|baby|senior|combo)$/, PL_PART=/^(?:eggcrate|snapbag|snapgrid|softbox|barndoors?|bulb|remote)$/;
+const plSay=z=>plSize(z).replace(/\s+-\s*|\s*-\s+/g,' ').replace(/\bsource 4\b/ig,'source four').replace(/\b(s(?:30|60|120|360))-?c\b/ig,'$1').replace(/\bhelio\b/ig,'helios').replace(/\badaptor\b/ig,'adapter').replace(/\bspeed rail\b/ig,'speedrail').replace(/\boverhead cloth\b|\bedison\b(?=.*(?:stinger|dimmer|strip))|\bext\b|\bsystem\b/ig,' ')
     .replace(/\b(\d\d)x(\d\d) (?=flag|bead)/ig,(m,a,b)=>a%24||b%24?m:a/12+'x'+b/12+' ').replace(/\bcam-?\s?lock\b/ig,'camlock').replace(/\bjr\b\.?/ig,'junior').replace(/\bthree-?fer\b/ig,'3-fer').replace(/\bdiffusor\b/ig,'diffuser').replace(/#?\s?\b2\/5\b/g,'5-wire').replace(/\bmatthews\b|\bamerican\b/ig,' ').replace(/\s+/g,' ').trim();
 const plBare=n=>n.replace(/ \([^)]*\)/g,'');
 function plFind(q){ let R=[]; try{ R=nrFits(searchS(q,undefined,6),q); if(!R.length||R[0].s<58)R=[...R.map(r=>({...r,near:true,s:.4})),...nearGear(q,undefined,6).map(r=>({...r,near:true}))] }catch(e){} return R }
@@ -10097,17 +10140,18 @@ function plMatch(it){
   const H=new Set(nrWords(head)), ft=/(\d*\.?\d+)\s*(?:'|ft\b|foot\b|feet\b)/i.exec(t), len=(g,m)=>{const o=m&&LEN_RE.test(g.name)&&lenOpts({id:g.id,name:g.name,cat:g.cat}); return o&&o.st.includes(+m[1])?+m[1]:0};
   const take=(q,lights,long)=>plFind(q).forEach(x=>{ if(lights&&!LIGHT_CATS.includes(x.g.cat)||long&&!len(x.g,ft))return;
     const nm=x.g.name, N=nrWords(plBare(nm)), T=nrWords(lights||long?q:t), box=N.some(w=>/^(?:chimera|octopan|octa|dome|lantern)$/.test(w)); let s=x.near?Math.min(1,x.s):x.s>=95?1.15:x.s>=58?1:.7, miss=0, left=0, lnum=0;
-    N.forEach(w=>{ if(has(w)){ if(PL_KIND.test(w)&&head!==t&&!H.has(w))miss+=1.5; return } miss++; if(PL_KIND.test(w)||w==='kit'&&!LIGHT_CATS.includes(x.g.cat))s-=.3; else if(/\d/.test(w))s-=.14 });   /* the item says something the line doesn't, or only after its "with": "C-Stand with head and arm" is the stand */
+    N.forEach(w=>{ if(w==='grid'&&W.has('eggcrate'))return; if(has(w)){ if(PL_KIND.test(w)&&head!==t&&!H.has(w))miss+=1.5; return } miss++; if(PL_KIND.test(w)||w==='kit'&&!LIGHT_CATS.includes(x.g.cat))s-=.3; else if(/\d/.test(w))s-=.14 });   /* the item says something the line doesn't, or only after its "with": "C-Stand with head and arm" is the stand */
     if(x.near&&N.length>2&&N.filter(has).length<N.length*.4)s-=.4;   /* "Milkcrate, full" isn't a Full Silk */
     T.forEach(w=>{ if(N.some(n=>fit(n,w))||w==='softbox'&&box||w==='kit')return; left++; if(/\d/.test(w))lnum++; if(/^(?:reflectors?|scrims?|barndoors?|snapgrid|chimera|softbox|lantern|honeycomb|eggcrate|splitter|cart|stand|clamp|adapter|lens|frame|holder|honeycrate|charger|diffuser|bracket|post)$/.test(w))s-=.25; else if(/^\d+[va]$/.test(w))s-=.06 });
     if(mount(t)&&mount(nm)&&mount(t)!==mount(nm))s-=.3;
     T.forEach(w=>{ if(/^(?=.*\d)(?=.*[a-z])/.test(w)&&!N.includes(w)&&N.some(n=>fit(n,w)))s-=.1 });   /* 1200B isn't the 1200 */
-    if(lights&&left<2&&!lnum&&miss<2)s=Math.max(s,1.1);   /* what comes before "w/" is the light by name */
+    const P7=w=>PL_PART.test(w)&&(w!=='bulb'||/\b(?:par|hpl|tungsten|mogul|quartz|globe)\b/i.test(t)), part=LIGHT_CATS.includes(x.g.cat)&&[...H].some(w=>P7(w)&&!N.some(n=>fit(n,w))), wire=/\b(\d)-?wire\b/i.exec(t), w2=/\b(\d)-?wire\b/i.exec(nm); if(wire&&w2&&wire[1]!==w2[1])s-=.4;
+    if(part)s-=.5; else if(lights&&left<2&&!lnum&&miss<2)s=Math.max(s,1.1);   /* what comes before "w/" is the light by name */
     if(/\(no truck\)/i.test(nm)&&!/\bno truck|without/i.test(t))miss+=2;
     (nm.match(/\([^)]*\)/g)||[]).forEach(p=>{ const w=nrWords(p); if(w.length&&!KIT_RE.test(' '+p)&&w.every(z=>W.has(z)))miss-=1.5 });   /* "(HPL)" on both */
     const o=C.get(x.g.id); if(!o||o.r<s-miss*.07)C.set(x.g.id,{g:x.g,s,r:s-miss*.07,miss,near:x.near,full:N.every(has),lone:N.filter(w=>!has(w)&&!/\d/.test(w)).length}) });
-  take(t); if(head!==t&&head.length>2)take(head,true); if(bare!==head&&bare.length>2)take(bare,true); if(ft)take(t.replace(ft[0],' ').replace(/\d*\.?\d+\s*"/g,' ').replace(/\s+/g,' ').trim(),false,true);   /* "Speedrail 12ft" is the Speedrail, 12ft long */
-  let L=[...C.values()].sort((a,b)=>b.r-a.r||a.g.name.localeCompare(b.g.name,undefined,{numeric:true})); const fres=plFres(head); if(fres.length)L=[...fres,...L.filter(x=>!fres.some(f=>f.g.id===x.g.id))]; if(!L.length)return {id:null,sure:false,opts:[],plus:[]};
+  take(t); if(/\bkit$/i.test(t))take(t.replace(/\s*\bkit$/i,''),true); if(head!==t&&head.length>2)take(head,true); if(bare!==head&&bare.length>2)take(bare,true); if(ft)take(t.replace(ft[0],' ').replace(/\d*\.?\d+\s*"/g,' ').replace(/\s+/g,' ').trim(),false,true);   /* "Speedrail 12ft" is the Speedrail, 12ft long */
+  let L=[...C.values()].sort((a,b)=>b.r-a.r||a.g.name.localeCompare(b.g.name,undefined,{numeric:true})); const fres=plFres(head); if(fres.length)L=[...fres,...L.filter(x=>!fres.some(f=>f.g.id===x.g.id))]; if(L.length&&!LIGHT_CATS.includes(L[0].g.cat)&&L[0].lone){ const x=L.find(x=>LIGHT_CATS.includes(x.g.cat)&&x.s>=1&&(x.full||x.miss===1&&nrWords(x.g.name).slice(1).every(has))&&![...H].some(w=>PL_PART.test(w)||/^(?:lens|lenses|scrims?|case|cable|stand)$/.test(w))); if(x)L=[x,...L.filter(y=>y!==x)].map((y,i)=>i?{...y,r:Math.min(y.r,x.r-.1)}:y) } if(!L.length)return {id:null,sure:false,opts:[],plus:[]};
   /* a light that comes in kits: the size the line gives, or else the pieces listed under it */
   let id=L[0].g.id, kitOk=true; const F=kitsOf(id), base=x=>KIT_OF[x]||x, top=L[0].s, isL=LIGHT_CATS.includes(L[0].g.cat);
   const plus=isL?L.slice(1).filter(x=>PL_ACC.has(x.g.cat)&&x.full).map(x=>x.g.id):[]; if(plus.length){const A=accRows({id,qty:1,acc:{}}); for(let i=plus.length;i--;)if(!A.includes(plus[i]))plus.splice(i,1)}   /* "Joker 1600 w/ Zoom Beamer" is both */
@@ -10115,10 +10159,19 @@ function plMatch(it){
   if(F){ const nums=[...t.matchAll(/\((\d+)[^)]*\)|\b(\d+)[\s-]*(?:lights?|lamps?|tubes?|bulbs?|heads?|units?|bricks?)\b|\b(?:kit|set) of (\d+)/ig)].map(m=>+(m[1]||m[2]||m[3])), M=nrWords(plBare(BYID[id].name)).filter(w=>/\d/.test(w)||w.length>3).slice(-2), mine=it.kids.filter(x=>{const w=nrWords(x.name); return M.some(m=>w.includes(m))&&!/stand|case|cable|clip|holder|pin|cover|bag|plate|adapter|reflector|sock|grid/i.test(x.name)}).map(x=>x.q), f=F.find(k=>nums.includes(k.n))||F.find(k=>mine.includes(k.n)), one=F.find(k=>k.n===1);
     if(f)id=f.id; else if(one&&!/\bkits?\b/i.test(t)&&!it.kids.length)id=one.id; else kitOk=false }
   const next=L.find(x=>base(x.g.id)!==base(id)), mdl=nrWords(t).filter(w=>/^(?=.*\d)(?=.*[a-z])[a-z0-9]{3,}$/.test(w)), told=next&&mdl.some(w=>nrWords(L[0].g.name).includes(w)&&!nrWords(next.g.name).includes(w)), gap=next?Math.max(L[0].r-next.r,told&&top>=1?.15:0):9, of=/\(set of (\d+)\)/i.exec(BYID[id].name), sure=kitOk&&(!of||/\bset\b/i.test(t))&&!(L[0].near&&L[0].lone>1&&gap<.15)&&(top>=.74&&(gap>=.055||plus.includes(next.g.id))||top>=.69&&gap>=.15), opts=[...new Set([...(top>=.35?[id]:[]),...(F?F.map(k=>k.id):[]),...L.filter(x=>x.s>top-.45&&x.s>=.35).map(x=>x.g.id)])].slice(0,F?5:4);
-  const z={id:top>=.35?id:null,sure,opts,s:+top.toFixed(2),gap:+gap.toFixed(2),plus,pn:say?say.n:{},no:say?say.no.filter(p=>{const w=nrWords(p).filter(x=>!/\d/.test(x)); return w.length<2||!plus.some(a=>w.every(x=>nrWords(accName(a)).includes(x)))}):[]}; z.len=len(BYID[id],ft);
+  /* named something the one it found isn't: a junior stand, a light's egg crate, a remote */
+  const hN=nrWords(BYID[id].name), on=[hN,...plus.map(a=>nrWords(accName(a)))], Z=nrWords(t.replace(/\b(?:baby|junior|senior)\s+(?:pins?|receivers?|studs?)\b/ig,'pin').replace(/(\bpar )?\b\d{1,2}[ -]*bulbs?\b/ig,(m,p)=>p?m:' ')), key=w=>/^[a-z]{4,}$/.test(w);
+  const lack=Z.filter(w=>PL_MUST.test(w)&&(w!=='bulb'||/\b(?:par|hpl|tungsten|mogul|quartz|globe)\b/i.test(t))&&!(isL&&/^(?:junior|baby|senior|combo)$/.test(w))&&!on.some(N=>N.some(n=>fit(n,w)||w==='softbox'&&/^(?:chimera|octopan|octa|dome|lantern|octadome)$/.test(n)))&&(w==='remote'||!(BYID[id].al||[]).some(a=>nrWords(a).includes(w)))),
+    odd=L[0].near&&hN.filter(has).length<2&&!hN.some(n=>/\d/.test(n)&&/[a-z]/.test(n)&&has(n))&&Z.some(w=>key(w)&&!hN.some(n=>fit(n,w)))&&hN.some(n=>key(n)&&!has(n))||/\bpar-? ?cans?\b/i.test(t)&&!/par can/i.test(BYID[id].name)&&L.some(x=>/par can/i.test(x.g.name))||/\bbug-?a-?beam\b/i.test(t)&&isL&&!/\bjo-?leko\b/i.test(t);
+  /* the same kind of thing, but not this one: #2 isn't 2/0, a grip package isn't the electric one, an S2 isn't a Spectrum, an ARRIMAX isn't a Fresnel */
+  const nm0=BYID[id].name, says=x=>x.test(t)&&!x.test(nm0), off=BYID[id].cat==='cable'&&says(/#2\b/)||/\b(?:truck|package)\b/i.test(t)&&/\b(?:truck|package)\b/i.test(nm0)&&!/g&e|combo/i.test(nm0)&&(says(/\bgrip\b/i)&&/\belectric\b/i.test(nm0)||says(/\belectric\b/i)&&/\bgrip\b/i.test(nm0))||isL&&(/litemat/i.test(nm0)&&(says(/\bs2l?\b/i)||says(/\bspectrum\b/i)||says(/\bgemini\b/i))||/\bfresnel\b/i.test(head)&&!/fresnel|tener|junior|senior|baby|tweenie|leko/i.test(nm0)&&!(BYID[id].al||[]).some(a=>/fresnel/i.test(a)));
+  if(lack.includes('junior')&&/\bstand\b/i.test(t)){ const A=plFind((/low ?boy/i.test(t)?'low boy':'combo')+' stand').filter(x=>/\b(?:combo|low boy) stand/i.test(x.g.name)&&!/mombo/i.test(x.g.name)).map(x=>x.g.id); if(A.length)opts.splice(0,opts.length,...A.slice(0,4)) }   /* a junior stand is what most catalogs call a combo stand: offered, not assumed */
+  if(lack.length&&isL){ const A=plWithAcc(id,'x with '+lack.join(' '),1).ids; if(A.length)opts.unshift(...A.filter(a=>!opts.includes(a))); while(opts.length>5)opts.pop() }
+  const z={id:top>=.35?id:null,sure:sure&&!lack.length&&!odd&&!off,opts,s:+top.toFixed(2),gap:+gap.toFixed(2),plus,pn:say?say.n:{},no:say?say.no.filter(p=>{const w=nrWords(p).filter(x=>!/\d/.test(x)); return w.length<2||!plus.some(a=>w.every(x=>nrWords(accName(a)).includes(x)))}):[]}; z.len=len(BYID[id],ft);
   return z }
 /* how many of an item a line comes to: 6 loose AX5s are one 8-light kit, but 2 "8-light kits" are two */
 const plQty=(it,id)=>{ if(it.fix)return it.q; const k=/\bset (?:of )?\(?(\d{1,2})\)?(?![\d'"])/i.exec(it.name); if(id&&k&&!/\b(?:set|kit)\b/i.test(BYID[id].name)&&!KIT_OF[id])return it.q*k[1];   /* "Threefer Set (5)" is five of them */
+  const tot=id&&/\((\d+) total\)/i.exec(it.name), ofN=tot&&/\(set of (\d+)\)/i.exec(BYID[id].name); if(ofN)return Math.ceil(it.q*tot[1]/ofN[1]);
   const of=id&&/\(ea(?:ch)?\)/i.test(it.name)&&/\(set of (\d+)\)/i.exec(BYID[id].name); if(of)return Math.ceil(it.q/of[1]);   /* six cup blocks each are two sets of 3 */
   const n=id&&KIT_OF[id]?inKit(BYID[id].name):1; return n<2||/\bkits?\b|\bset\b|\(\d+\)/i.test(it.name)||it.kids.some(k=>k.q===n)?it.q:Math.ceil(it.q/n) };
 /* ---- the sheet: the text goes in, then everything it found, then onto the list ---- */
@@ -10129,14 +10182,20 @@ function plRow(it){ if(plXp())return pxRow(it); let m={id:null,sure:false,opts:[
   if(/\bpackage\b/i.test(it.name)&&it.kids.length>PL_PACK){ m.opts=m.opts.filter(id=>BYID[id].cat==='truck'); if(!m.opts.includes(m.id)){m.id=null; m.sure=false} }   /* a house's own package is never a kit that happens to sound like it */
   const r={q:it.q,it,raw:it.raw,name:it.name,opts:m.opts,plus:m.plus||[],pn:m.pn||{},no:m.no||[],len:m.len,ask:!m.sure,id:m.sure?m.id:null,on:m.sure,typed:false}; if(r.id)r.q=plQty(it,r.id); return r }
 function plsOpen(mode){ if(roNow())return roTell(); blurAll(); if(plFrom!==(mode||'eq'))$('plT').value=''; plFrom=mode||'eq'; pl=null; $('plSheet').style.setProperty('--k',plXp()?'var(--c-exp)':'var(--c-lighting)');
-  $('plNote').textContent=(plXp()?'Type it in shorthand, one thing to a line, or paste a list from anywhere.':'Type it in shorthand, one thing to a line, or paste the text of an estimate. More than one page? One after the other.')+' The text never leaves this device.';
+  $('plNote').textContent=(plXp()?'Type it in shorthand, one thing to a line, paste a list from anywhere, or pick a PDF.':'Type it in shorthand, one thing to a line, paste the text of an estimate, or pick its PDF.')+' The text or PDF never leaves this device.';
   $('plT').placeholder=plXp()?'4 rolls black gaff\n2 half cto\n1 box sharpies\n10 ft 216':'8 v8s with chimeras\n10 c stands\n4 50\' bates'; plDraw(); document.body.classList.add('plsh'); setTimeout(()=>{fitH(); $('plT').focus({preventScroll:true})},60) }
 function plClose(){ if(!document.body.classList.contains('plsh'))return; blurAll(); document.body.classList.remove('plsh'); plJob++; if(pl&&pl.busy)pl=null }
 let plJob=0;
 /* one line after the other, a few at a time, so the screen can say how far it is */
 function plMany(get,then){ blurAll(); const job=++plJob; pl={busy:1,R:[],out:[]}; plDraw(); setTimeout(()=>{ if(job!==plJob)return; const items=get().slice(0,400), R=[]; let i=0;
   const step=()=>{ if(job!==plJob)return; const end=Date.now()+60; while(i<items.length&&Date.now()<end)R.push(plRow(items[i++])); if(i<items.length){$('plBusy').textContent=`Reading… ${i} of ${items.length}`; return setTimeout(step,0)} pl=then(R); plDraw() }; step() },30) }
-function plGo(){ const t=$('plT').value; if(!t.trim())return toast('Paste the list first'); let A; plMany(()=>(A=(plXp()?pxRead:plRead)(t.slice(0,200000))).items,R=>({R,out:A.out,own:A.own,open:-1,all:false})); $('plB').scrollTop=0 }
+function plGo(t=$('plT').value,notes=[]){ let A; plMany(()=>(A=(plXp()?pxRead:plRead)(t.slice(0,200000))).items,R=>({R,out:[...A.out,...notes],own:A.own,open:-1,all:false})); $('plB').scrollTop=0 }
+/* the same out of a PDF: an estimate, or anyone's list */
+$('plPick').onclick=()=>{ $('plFile').value=''; $('plFile').click() };
+$('plFile').onchange=async ev=>{ const f=(ev.target.files||[])[0]; ev.target.value=''; if(!f||!document.body.classList.contains('plsh'))return; if(!/pdf$/i.test(f.type)&&!/\.pdf$/i.test(f.name))return toast('That needs to be a PDF',3000);
+  blurAll(); const job=++plJob, no=(m,w)=>{ if(job!==plJob)return; pl=null; plDraw(); toast(m,w||4000) }; pl={busy:1,R:[],out:[]}; plDraw();
+  try{ const X=await plPdfText(f); if(job!==plJob)return; if(X.bare)return no('That PDF is only a picture: there are no words in it to read'); plGo(X.t,X.notes); if(X.more)toast('That’s a long one: read the first 30 pages',4000) }
+  catch(e){ console.error('gear list',e); no(e&&e.name==='PasswordException'?'That PDF has a password on it':e&&e.old?'This device can’t open PDFs in the app. Copy the words out of it and paste them here.':'Could not read that file',4500) } };
 /* a package and what's listed in it: one item, unless you ask for the pieces */
 const plPack=r=>!plXp()&&r.it.kids.length>PL_PACK&&(r.typed||!r.id||BYID[r.id].cat==='truck');
 function plPieces(r){ const was=pl; if(r.pcs){ r.pcs=false; was.R=was.R.filter(x=>x.of!==r); return plDraw() }
@@ -10147,7 +10206,7 @@ function plUnder(i){ if(plXp())return null; const r=pl.R[i], g=r.id&&BYID[r.id];
   const e=[...lst()].reverse().find(e=>!e.custom&&LIGHT_CATS.includes(info(e).cat)&&accRows(e).includes(r.id)); return e?{e:e.id,n:info(e).name}:null }
 const plName=r=>r.typed||!r.id?r.name:plXp()?XBYID[r.id].name:r.len?BYID[r.id].name.replace(LEN_RE,`(${lenTxt(r.len,(lenOpts({id:r.id,name:BYID[r.id].name})||{}).u||'ft')})`):BYID[r.id].name;
 const plSame=(a,b)=>norm(a).replace(/ /g,'')===norm(b).replace(/ /g,'');
-function plDraw(){ const two=pl&&!pl.busy; $('plIn').hidden=!!pl; $('plB').hidden=!pl; $('plBack').hidden=!two; $('plT1').textContent=two?'Check it over':'Paste or type a list';
+function plDraw(){ const two=pl&&!pl.busy; $('plIn').hidden=!!pl; $('plB').hidden=!pl; $('plBack').hidden=!two; $('plPick').hidden=!!pl; $('plT1').textContent=two?'Check it over':'Paste, type or import a list';
   if(!pl){ plCount(); return } if(pl.busy){ $('plB').innerHTML='<div class="note" id="plBusy" role="status">Reading…</div>'; $('plAdd').textContent='Reading…'; $('plAdd').disabled=true; return }
   const R=pl.R, ask=R.map((r,i)=>i).filter(i=>R[i].ask), ok=R.map((r,i)=>i).filter(i=>!R[i].ask);
   let h=ask.length?`<div class="plh"><span class="mxtag">check this</span>${ask.length===1?'1 line it isn’t':ask.length+' lines it isn’t'} sure about</div>`+ask.map(plHtml).join(''):'';
@@ -10167,7 +10226,7 @@ function plTap(ev){ const b=ev.target.closest('button'); if(!b||!pl||pl.busy)ret
   else if(b.dataset.pu){ const [t]=pl.out.splice(+b.dataset.pu,1), S=plXp()?null:qSplit(t); pl.R.push({...plRow({q:S?S.n:1,name:(S?S.q:t).trim(),raw:t,kids:[]}),ask:true}); const z=pl.R[pl.R.length-1]; z.on=false; z.id=null; toast('Moved to the lines to check') }
   else if(!r)return;
   else if(b.dataset.pxu)r.u=b.dataset.pxu;
-  else if(b.dataset.po&&plXp()){ r.id=b.dataset.po; r.u=pxUnit(XBYID[r.id],r.it.u,r.q); r.typed=false; r.on=true; r.done=1; pl.open=-1 }
+  else if(b.dataset.po&&plXp()){ r.id=b.dataset.po; { const z=pxMeas(XBYID[r.id],r.it.q,r.it.u||r.it.hu||'',r.it.len); r.q=z.q; r.u=z.u } r.typed=false; r.on=true; r.done=1; pl.open=-1 }
   else if(b.dataset.po){ r.q=plQty(r.it,b.dataset.po); r.id=b.dataset.po; r.typed=false; r.on=true; r.done=1; pl.open=-1; if(r.plus.length&&!accRows({id:r.id,qty:1,acc:{}}).includes(r.plus[0]))r.plus=[]; if(r.len&&!LEN_RE.test(BYID[r.id].name))r.len=0 }
   else if(a==='typed'){ r.typed=true; r.on=true; r.done=1; pl.open=-1 }
   else if(a==='skip'){ r.on=false; r.done=1; pl.open=-1; if(!r.id)r.typed=true }
@@ -10196,15 +10255,16 @@ function plAdd(){ if(roNow())return roTell(); if(plXp())return pxAdd(); const p=
 const PX_U={rolls:'roll',rl:'roll',rls:'roll',sheets:'sheet',sht:'sheet',boxes:'box',bx:'box',packs:'pack',pk:'pack',pks:'pack',pkg:'pack',cases:'case',cs:'case',cans:'can',feet:'ft',foot:'ft',yards:'yd',yard:'yd',yds:'yd',hanks:'hank',spools:'spool',pairs:'pair',pr:'pair',prs:'pair',each:'ea',piece:'ea',pieces:'ea',pcs:'ea',bottles:'bottle',btl:'bottle',pounds:'lb',pound:'lb',lbs:'lb',bags:'bag',bundles:'bundle'}, PX_US='(?:'+[...Object.keys(PX_U),...new Set(Object.values(PX_U))].sort((a,b)=>b.length-a.length).join('|')+')';
 const PX_LEAD=new RegExp("^("+PX_US+")\\b\\.?\\s+(?:of\\s+)?(?:-\\s+)?(\\S.*)$",'i'), PX_TAIL=new RegExp("^(\\d{3}|.*[a-z].*?)\\s+(?:x\\s*)?(\\d{1,4})\\s+("+PX_US+")\\.?$",'i'), pxU=u=>{u=u.toLowerCase(); return PX_U[u]||u};
 const pxIn=s=>s.replace(/(\d)\s*(?:inch(?:es)?|in)\b\.?/gi,'$1"');
-function pxLine(raw){ let s=pxIn(raw.replace(/^[-*•·▪◦☐✓]\s*/,'')).replace(/\s+/g,' ').trim(), q=1, u='', m;
+function pxLine(raw,est){ let s=pxIn(raw.replace(/^[-*•·▪◦☐✓]\s*/,'')).replace(/\s+/g,' ').trim(), q=1, u='', m;
+  if(est&&(m=/^(.*?)\s*\b(?:per|by the)\s+(foot|ft|yard|yd|sheet|roll)\b\.?\s*(.*)$/i.exec(s))){ u=pxU(m[2]); s=(m[1]+' '+m[3]).trim(); return {q:1,u,name:s.replace(/[\s,;:]+$/,''),raw,kids:[]} }
   if(/^(?:1|2|4)\s*x\s*(?:3|4|6|8)(?=\s+[a-z]|$)/i.test(s))s=s.replace(/^(\d)\s*x\s*(\d)/i,'$1x$2');   /* "2 x 4" is lumber */
-  else if((m=PX_TAIL.exec(s))){ q=+m[2]; u=pxU(m[3]); s=m[1] }   /* "250 4 rolls" */
-  else if((m=/^(\d{1,4})\s*'\s*(?:of\s+)?([a-z#].*)$/i.exec(s))){ q=+m[1]; u='ft'; s=m[2] }
-  else if((m=/^(\d{1,4})\s*(?:x\s+|x(?=[a-z])|-\s+|\s)\s*(?!mil\b|ga\b|gauge\b|v\b|volts?\b|w\b|watts?\b)(\S.*)$/i.exec(s))){ q=+m[1]; s=m[2] }
-  else if((m=/^(.*[a-z0-9]{2}.*?)\s+(?:x\s*(\d{1,4})|(\d{1,4})\s*x)$/i.exec(s))||(m=/^(.*[a-z]{2}.*?)\s*(?::|\s-|,)\s*(\d{1,3})$/i.exec(s))){ q=+(m[2]||m[3]); s=m[1] }
+  else if(!est&&(m=PX_TAIL.exec(s))){ q=+m[2]; u=pxU(m[3]); s=m[1] }   /* "250 4 rolls" */
+  else if(!est&&(m=/^(\d{1,4})\s*'\s*(?:of\s+)?([a-z#].*)$/i.exec(s))){ q=+m[1]; u='ft'; s=m[2] }
+  else if(!est&&(m=/^(\d{1,4})\s*(?:x\s+|x(?=[a-z])|-\s+|\s)\s*(?!mil\b|ga\b|gauge\b|v\b|volts?\b|w\b|watts?\b)(\S.*)$/i.exec(s))){ q=+m[1]; s=m[2] }
+  else if(!est&&(m=/^(.*[a-z0-9]{2}.*?)\s+(?:x\s*(\d{1,4})|(\d{1,4})\s*x)$/i.exec(s))||(m=/^(.*[a-z]{2}.*?)\s*(?::|\s-|,)\s*(\d{1,3})$/i.exec(s))){ q=+(m[2]||m[3]); s=m[1] }
   if(!u&&(m=PX_LEAD.exec(s))){ u=pxU(m[1]); s=m[2] } return {q:Math.max(1,Math.min(q,9999)),u,name:s.replace(/^-\s+/,'').replace(/[\s,;:]+$/,''),raw,kids:[]} }
 function pxRead(text){ const L=plClean(text).split('\n').map(x=>x.trim()).filter(Boolean), out=[], items=[], lab=new Set(XCAT_ORDER.map(c=>norm(XCATS[c].label)));
-  if(L.some(x=>/\t|\|/.test(x)||PL_ORD.test(x)||PL_HEAD.test(x)&&/qty|quantity|description/i.test(x))){ const A=plRead(text); return {...A,own:false,items:A.items.flatMap(x=>[x,...x.kids]).map(x=>{const z=pxLine('1 '+x.name); return {...z,q:x.q*z.q,raw:x.raw||x.name}})} }
+  if(L.some(x=>/\t|\|/.test(x)||PL_ORD.test(x)||PL_HEAD.test(x)&&/qty|quantity|description/i.test(x))){ const A=plRead(text); return {...A,own:false,items:A.items.flatMap(x=>[x,...x.kids]).map(x=>{const z=A.est&&!A.tail?pxLine(x.name,1):pxLine('1 '+x.name); return {...z,q:x.q*z.q,raw:x.raw||x.name}})} }
   const mine=L.some(x=>/ - Expendables\b/.test(x)); L.forEach(x=>{ if(/ - Expendables\b/.test(x)||lab.has(norm(x))||/:$/.test(x)||PL_NOISE.test(x)||PL_STREET.test(x)||x.length>90||!/[a-z\d]/i.test(x))return out.push(x);
     if(!/^\d{1,4}(?: [a-z]+)? - /i.test(x))for(const s of plSplit(x)){ const z=pxLine(s); z.name?items.push(z):out.push(s) } else items.push({...pxLine(x),mine}) }); return {items,out,own:false,est:false,tail:false} }
 const PX_C=/^(?:black|white|red|blue|green|yellow|orange|pink|purple|gr[ae]y|brown|clear|natural|silver|gold|teal|fluorescent|fluoro?|neon|shiny|dull)$/, pxNoC=n=>norm(n.replace(/\(\d+'\)/,'')).split(' ').filter(w=>!PX_C.test(w)).join(' ');
@@ -10217,10 +10277,37 @@ function pxMatch(name){ const one=w=>w.length>3&&/[a-z\d]s$/.test(w)&&!/ss$/.tes
   const k0=pxNoC(T[0].name), same=T.every(g=>pxNoC(g.name).startsWith(k0)), G=new Map(); T.forEach(g=>{const k=pxNoC(g.name); if(!G.has(k))G.set(k,g)}); return {id:T[0].id,sure:s>=58&&same,opts:[...new Set([...G.values(),...T])].slice(0,8).map(g=>g.id)} }
 /* the unit they said, or the usual one. Two of something sold by the foot are two rolls */
 const pxUnit=(g,u,q)=>{ const U=g.units; if(!U.length)return ''; if(U.includes(u))return u; const near={roll:['spool','hank'],spool:['roll'],hank:['roll'],pack:['box'],box:['pack'],bag:['pack'],bundle:['pack']}[u]; const n=near&&near.find(x=>U.includes(x)); if(n)return n; return U[0]==='ft'&&U.length>1&&u!=='ft'&&q<20?U[1]:U[0] };
-function pxRow(it){ if(it.u===undefined)it={...pxLine(it.name),raw:it.raw||it.name}; let m={id:null,sure:false,opts:[]}; try{m=pxMatch(it.name); if(!m.sure&&it.u){const w=pxMatch(it.u+' '+it.name); if(w.sure)m=w}}catch(e){}
+/* ---- how a supply house writes it: "Gaffers Tape 2" 672 Black", "Foamcor 4x8 Black/White 3/16"", "Lee-216 White Diffusion 48"x25'". Put in this catalog's words, then every word has to fit; anything less is only offered ---- */
+const PH_SAY=[[/\bgaffer'?s\b/g,'gaffer'],[/\b(?:rosco\s+)?cine ?foil\b|\bblack ?wrap\b(?! tape)/g,'blackwrap'],[/\bfoam ?cor[e]?\b/g,'foamcore'],[/\b(?:art|show) ?card\b/g,'showcard'],[/\bduvetyne?\b|\bduvateen\b/g,'duvetyne'],[/\bzip ?cord\b/g,'zip cord'],[/\bzip ?ties?\b/g,'cable tie'],[/\bgarbage bag/g,'trash bag'],[/\bphoto paper tape\b/g,'paper tape'],[/\bsnot tape\s*\/\s*atg tape\b/g,'atg tape'],[/\bsash cord\b/g,'sash'],[/\badd-a-plug\b/g,'quick-on'],[/\bbead ?board\b/g,'beadboard'],[/\bvisquine\b/g,'visqueen'],[/\bpin ?clips?\b/g,'grip clip'],
+  [/\b(?:duracell|energizer|pro ?cell|3m|rosco|permacel|pro ?gaff|shurtape|krylon|lee filters)\b/g,' '],[/\bsuper (?:33|88)\+?/g,' ']],
+  PH_NO=new Set('each ea hank roll individual economy opened package pack pk with and adhesive hook loop cord50 of the bulb lamp tungsten med base medium50 practical bottle can qty'.split(' ')), PH_COL=new Set('black white red blue green yellow orange pink purple grey brown clear natural silver gold tan violet teal'.split(' '));
+/* words, with sizes kept whole: 3/4in, 4x8, #6 */
+function phTok(s){ return [...new Set(s.toLowerCase().replace(/gray/g,'grey').replace(/(\d)\s*(?:"|inch(?:es)?\b|in\b)/g,'$1in ').replace(/([a-z])\/(?=[a-z])/g,'$1 ').replace(/(\d)\s*w(?:atts?)?\b/g,'$1w').split(/[^a-z0-9/.#]+/).map(w=>w.replace(/^[./]+|[./]+$/g,'')).filter(Boolean).map(w=>w.length>3&&/[a-z]s$/.test(w)&&!/ss$/.test(w)?w.slice(0,-1):w))] }
+let PH=null;
+function pxHouse(raw){ PH=PH||XGEAR.map(g=>({g,t:phTok(g.name.replace(/\(\s*(?:\d[^)]*|ft|yd|gross)\)/g,' ').replace(/\bw\/ /g,''))})); const no={id:null,sure:false,opts:[]};   /* u, len: how it's sold, and how long */
+  let s=' '+plClean(raw).toLowerCase()+' ', u='', len=0, soft=false, m; const byName=a=>PH.find(x=>x.g.name.toLowerCase().startsWith(a)), one=x=>x?{id:x.g.id,sure:true,opts:[x.g.id],u,len}:null;
+  if(/\bhank\b/.test(s))u='hank'; else if(/\b\d+\s*-?\s*(?:pack|pk)\b/.test(s))u='pack'; else if(/\bbox\b/.test(s))u='box'; else if(/\brolls?\b/.test(s))u='roll'; else if((m=/(?:^|[\sx])(\d{1,3})\s?(?:'|ft\b|feet\b)(?!\s*x)/.exec(s)))len=+m[1]; no.u=u; no.len=len;
+  if(/\b(?:lee|gel|filter)\b/.test(s)&&(m=/\b(?:lee\s*#?-?\s*)(\d{3})\b/.exec(s)))return one(byName('lee '+m[1]+' '))||no;
+  if((m=/\b(bca|eca|ect|bba|ebw|ebv|eal)\b/.exec(s)))return one(byName(m[1]+' '))||no; if((m=/\b(?:ph|photo ?flood)\s*-?(21[123])\b/.exec(s)))return one(byName('ph'+m[1]))||no;
+  if(/\b(?:duracell|energizer|pro ?cell|batter(?:y|ies))\b/.test(s)&&(m=/\b(aaaa|aaa|aa|9v|c|d)\b/.exec(s.replace(/["']/g,' ').replace(/\bpro cell\b/,' '))))return one(byName(m[1])&&PH.find(x=>x.g.name.toLowerCase()===m[1]))||no;
+  if((m=/\b(\d{2,3}) ?-?w(?:atts?)?\b.*\b(?:practical|household|a19|a21)\b|\b(?:practical|household)\b.*\b(\d{2,3}) ?w(?:atts?)?\b/.exec(s))&&!/candelabra|globe|edison|led\b|3-?way/.test(s)){ const x=byName((m[1]||m[2])+'w household'); return x?{...no,opts:[x.g.id]}:no }   /* clear or frosted: theirs to say */
+  s=s.replace(/\(([^)]*)\)/g,(a,b)=>/^[a-z]+$/.test(b.trim())?' '+b+' ':' '); PH_SAY.forEach(([a,b])=>{s=s.replace(a,b)});
+  if(/\btape\b/.test(s)){ s=s.replace(/\b(?:p|pa)?-?\d{3}\b/g,' ').replace(/(^|\s)\.75(?=\s*")/g,'$13/4').replace(/(^|\s)\.5(?=\s*")/g,'$11/2').replace(/\bcloth\b/g,' '); if(/gaffer tape/.test(s)&&/(?:^|\s)1\s*"/.test(s)){s=s.replace(/gaffer tape/,'camera tape'); soft=true} }
+  if(/foamcore|showcard/.test(s)){ s=s.replace(/\b3\/16\s*"|\b32\s*"?\s*x\s*40\s*"?|\b30\s*"?\s*x\s*40\s*"?/g,' ').replace(/\bmatte\b/g,'dull').replace(/\b(gold|silver)\s*\/\s*white\b/g,'$1') } if(/foamcore|beadboard/.test(s))s=s.replace(/\b4\s*'?\s*x\s*8\s*'?(?:\s*x\s*(?=1\s*"))?/g,' 4x8 ');
+  if(/quick-on/.test(s))soft=true;
+  if(/blackwrap/.test(s))s=s.replace(/\bmatte\b|\bblack\b(?! ?wrap)/g,' '); if(/trick line/.test(s))s=s.replace(/#\d+/g,' '); if(/duvetyne/.test(s))s=s.replace(/\b(?:54|48)\s*"|\b(?:per|by the) (?:foot|ft|yard|yd)\b/g,' ');
+  s=s.replace(/\bx?\s*\d+(?:\.\d+)?\s*(?:yds?|yards?)\b\.?/g,' ').replace(/(\d)\s*"\s*x\s*\d+(?:\.\d+)?\s*(?:'|ft\b)/g,'$1" ').replace(/\b\d+(?:\.\d+)?\s*"?\s*x\s*\d+\s*"(?!\s*x)/g,a=>/bag/.test(s)?' ':a).replace(/\b\d+(?:\.\d+)?\s?(?:'|ft\b|feet\b|lbs?\b|oz\b)\.?/g,' ').replace(/\b\d+\s*-?\s*(?:pack|pk|ea|ct)\b|\bqty\.?\s*\d+|\bbox\s*\/\s*\d+|\bbox(?: of \d+)?\b/g,' ').replace(/\sx\s/g,' ');
+  const T=phTok(s).filter(w=>!PH_NO.has(w)); if(!T.length)return no; const has=x=>x.t.filter(w=>T.includes(w)).length, full=PH.filter(x=>x.t.every(w=>T.includes(w))), ex=full.find(x=>x.t.length===T.length); let hit=ex;
+  if(!hit){ const B=PH.filter(x=>T.every(w=>x.t.includes(w))); if(B.length===1&&T.some(w=>/^[a-z]{4,}$/.test(w)&&!PH_COL.has(w)))hit=B[0] }   /* the only thing it can be */
+  if(!hit){ const C=T.filter(w=>!PH_COL.has(w)), B=PH.filter(x=>x.t.length===C.length&&C.every(w=>x.t.includes(w))); if(B.length===1&&C.length<T.length&&C.some(w=>/^[a-z]{3,}$/.test(w))&&!PH.some(x=>x!==B[0]&&C.every(w=>x.t.includes(w))&&x.t.some(w=>PH_COL.has(w))))hit=B[0] }   /* a color this catalog doesn't tell apart */
+  if(hit)return {id:hit.g.id,sure:!soft,opts:[hit.g.id],u,len};
+  const noun=T.filter(w=>/^[a-z]{3,}$/.test(w)&&!PH_COL.has(w)); if(!noun.length)return no; const gel=/\b(?:lee|rosco|gel|filter|diffusion|frost|ct[obs]|grid|density)\b/i.test(raw), O=PH.filter(x=>gel||x.g.cat!=='g-gel').map(x=>({x,n:has(x),k:noun.filter(w=>x.t.includes(w)).length})).filter(o=>o.k>=noun.length*.6).sort((a,b)=>b.k-a.k||b.n-a.n||a.x.t.length-b.x.t.length), top=O[0]; return {...no,opts:top?O.filter(o=>o.k===top.k&&o.n>=top.n-1).slice(0,6).map(o=>o.x.g.id):[]} }
+/* sold by the yard, asked for by the foot; or pieces of so many feet */
+const pxMeas=(g,q,u,len)=>{ const U=g.units; if(u==='ft'&&!U.includes('ft')&&U.includes('yd'))return {q:Math.ceil(q/3),u:'yd',say:`${q} ft`}; if(!u&&len&&len<=100&&U.includes('hank'))u='hank'; if(!u&&len&&U.includes('ft')&&(len<=20||U.includes('spool')&&len<100))return {q:q*len,u:'ft',say:`${q} × ${len} ft`}; return {q,u:pxUnit(g,u,q)} };
+function pxRow(it){ if(it.u===undefined)it={...pxLine(it.name),raw:it.raw||it.name}; let m={id:null,sure:false,opts:[]}; try{m=pxMatch(it.name); if(!m.sure&&it.u){const w=pxMatch(it.u+' '+it.name); if(w.sure)m=w} if(!m.sure){ const h=pxHouse(it.name); it={...it,hu:h.u,len:h.len}; if(h.sure)m=h; else if(h.opts.length)m.opts=[...new Set([...h.opts,...m.opts])].slice(0,8) }}catch(e){}
   if(!m.sure){ const z=/^(.*[a-z]{2}.*?)\s+(\d{1,2})$/i.exec(it.name); if(z&&it.q===1){let w; try{w=pxMatch(z[1])}catch(e){} if(w&&w.sure){m=w; it={...it,q:+z[2],name:z[1]}}} }   /* "gaff 4" */
   if(it.mine&&!m.sure)return {q:it.q,it,raw:it.raw,name:it.name,opts:m.opts,plus:[],pn:{},no:[],ask:false,id:null,u:it.u||'',on:true,typed:true};   /* something of their own, out of this app's own list */
-  const g=m.sure&&XBYID[m.id]; return {q:it.q,it,raw:it.raw,name:it.name,opts:m.opts,plus:[],pn:{},no:[],ask:!m.sure,id:g?m.id:null,u:g?pxUnit(g,it.u,it.q):it.u||'',on:!!g,typed:false} }
+  const g=m.sure&&XBYID[m.id], z=g?pxMeas(g,it.q,it.u||it.hu||'',it.len):{q:it.q,u:it.u||''}; return {q:z.q,it,raw:it.raw,name:it.name+(z.say?` (${z.say})`:''),opts:m.opts,plus:[],pn:{},no:[],ask:!m.sure,id:g?m.id:null,u:z.u,on:!!g,typed:false} }
 const pxN=r=>{const u=r.typed||!r.id?r.it.u:r.u; return u&&u!=='ea'?r.q+' '+unitTxt(u,r.q):r.q+'×'};
 const pxHad=r=>xl().find(e=>r.typed||!r.id?e.custom&&slug(e.name)===slug(pxAs(r)):e.id===r.id&&(e.unit||'')===r.u), pxAs=r=>(r.name+(r.it.u&&r.it.u!=='ea'?` (${unitTxt(r.it.u,2)})`:'')).slice(0,120);
 function pxAdd(){ const p=P(), c=lsD('x').cur, was=JSON.stringify(xl()), R=pl.R.filter(r=>r.on), stamp=Date.now().toString(36); let k=0, first=null;
@@ -10229,7 +10316,7 @@ function pxAdd(){ const p=P(), c=lsD('x').cur, was=JSON.stringify(xl()), R=pl.R.
     first=first||e.id });
   $('plT').value=''; plClose(); pl=null; xLast=first; save(); $('xq').value=''; renderExp();
   gUndoShow(`Added ${plPl(R.length,'item')}`,()=>{ if(P()!==p||lsD('x').cur!==c)return toast('Switched lists, can’t undo'); p.exp=JSON.parse(was); save(); if(!$('exp').hidden)renderExp() }); clearTimeout(gUndoShow.t); gUndoShow.t=setTimeout(gUndoHide,20000) }
-$('plB').onclick=plTap; $('plT').oninput=plCount; $('plAdd').onclick=()=>pl?plAdd():plGo(); $('plBack').onclick=()=>{pl=null; plDraw()};
+$('plB').onclick=plTap; $('plT').oninput=plCount; $('plAdd').onclick=()=>pl?plAdd():$('plT').value.trim()?plGo($('plT').value):toast('Paste the list first'); $('plBack').onclick=()=>{pl=null; plDraw()};
 
 /* ---------- Clear all: EQ list, Tab, L&D, TIME days, crew (two taps, then Undo) ---------- */
 const gUndo=document.createElement('div'); gUndo.id='gUndo'; gUndo.setAttribute('role','status'); document.body.appendChild(gUndo);
@@ -16127,7 +16214,7 @@ function renderExp(){
   if(!L.length){
     B.innerHTML=`<div class="note empty xempty">${TAPE_SVG}<br>Nothing on the list yet.<br>Type above — shorthand works:<br>`+
       `<span class="eg">gaff</span><span class="eg">c47</span><span class="eg">1/2 cto</span><span class="eg">216</span><span class="eg">6x aa</span><br><br>`+
-      (lsSrc('x').length?'<button type="button" class="cpfrom" style="margin:0 auto 14px" data-cpl="1">Copy a list from another job</button>':'')+(PL_ON?'<button type="button" class="cpfrom" style="margin:0 auto 14px" data-paste="1">Paste or type a list</button>':'')+
+      (lsSrc('x').length?'<button type="button" class="cpfrom" style="margin:0 auto 14px" data-cpl="1">Copy a list from another job</button>':'')+(PL_ON?'<button type="button" class="cpfrom" style="margin:0 auto 14px" data-paste="1">Paste, type or import a list</button>':'')+
       `<button type="button" class="gbopen" data-gbopen="1">${GEL_SVG}LEE gel book · ${LEE.length} filters</button><br>`+
       `<small style="font-size:13px">${CL_N} expendables · ${LEE.length} LEE filters</small></div>`;
     return;
